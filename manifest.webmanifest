@@ -1,7 +1,7 @@
 {
-  "name": "장원 한자",
-  "short_name": "한자앱",
-  "description": "장원급제Ⅲ(준4급) 한자 학습·쪽지시험 대비",
+  "name": "태이 한자",
+  "short_name": "태이 한자",
+  "description": "태이 한자 — 한자 학습·쪽지시험·문장 만들기",
   "lang": "ko",
   "id": "./",
   "start_url": "./",

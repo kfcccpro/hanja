@@ -1,4 +1,4 @@
-# CLAUDE.md — 장원 한자 학습앱 작업 지침
+# CLAUDE.md — 태이 한자 학습앱 작업 지침
 
 ## 프로젝트
 
@@ -65,3 +65,9 @@
 - revealText → attachSpeech: 명시적 버튼으로 한국어 OS 음성을 재생, 최대 3어절 단위의 실제 시작 이벤트에 강조. boundary 이벤트 지원 시 어절 세분화. 화면 이탈·숨김 시 정지. 음성 미지원·오류는 텍스트 학습을 막지 않는다.
 - TOPIC_EXAMPLES: 원본 96단어의 별도 관심사 예문. 데이터가 없는 주제는 선택하지 않는다. 교재 데이터 원문 및 이전 KID_WORDS 유지.
 - db.reviewV41: 교재별 날짜 기반 복습 기록. 첫 학습 다음 날부터, 정답 후 3·7·14일, 오답 후 1일. 동일 단어의 같은 날짜 중복 기록 금지. 최초 간격 복습 정답 스티커는 유지. earnPoints와 연동하지 않는다.
+
+## V4.4 문장 만들기
+- 앱 이름 태이 한자. 교재명 장원급제Ⅲ와 기존 KEY/PREF_KEY/WALLET_KEY 유지.
+- sentenceHub, sentenceEditor, parentSentences: 학습 완료 단어에서 선택, OS 키보드 받아쓰기 또는 직접 입력, 부모 승인. 자동 AI 판정 없음.
+- wallet.sentences와 awards는 같은 localStorage 저장 동작으로 기록. sentenceKey(학습일,교재 ID,단어 ID)로 중복 방지. 재도전 허용, 승인당 50P, 일별 최대 5개. 기본 적립 1000P는 baseToday로 계산, sentence는 별도. 부모 비밀번호 인증 화면을 거치며 부모 모드를 나갈 때 parentOK 초기화.
+- 사용자 작성 문장은 esc 또는 textContent로만 화면에 표시. 외부 전송 금지, ChatGPT 검토용 텍스트는 보호자가 식별정보를 제거해 수동 복사. 자동 API 및 녹음은 개인정보·연령 요건·ZDR 및 비밀키 관리 검증 없이는 추가하지 않는다.
