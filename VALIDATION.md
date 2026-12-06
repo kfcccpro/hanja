@@ -105,3 +105,8 @@ jsdom 통합 검사 13개를 통과했습니다.
 - 실제 원본 데이터·낭독 함수 추출, 모의 Blob/base64로 순수 함수 검증 24개 통과: source corpus 96 / 192; catalog 1039; unique IDs; 187 char meanings; 187 char examples; 96 shared introductions; 96 life examples; 192 original text clips; complete metadata; no unresolved Han characters; Korean reading normalization; favorite change invalidates source; correct source and pack acceptance; stale source rejected; wrong book rejected; wrong pack book; wrong revision; duplicate IDs; wrong source; unreviewed pronunciation; wrong mime; invalid base64; empty and oversized batch; cost total.
 - 1,039개 원고, 미치환 한자 0개. 실제 발음·음색은 수동 청취 검수 필요.
 - V4.7 획순/삭제 로직 변경 없음. 실제 브라우저, IndexedDB, MP3 팩 등록·재생, iPad/Galaxy, 음성 생성 및 계정 잔액은 미실시.
+
+## V4.8.1 — 2026-12-06
+- C항목 96개 중 첫 가공(加工, word-core-52a0-5de5) 실제 해인_태이·Eleven v4 음성 1개 생성 완료(9.76초, 75크레딧). 원본 다운로드는 실행 환경 네트워크 제한으로 실패. 나머지 95개는 실제 기기 등록 검증 전 비용을 쓰지 않음(기존 견적 6,475 중 6,400크레딧 남은 범위). 개인 음성·다운로드 서명 URL·API키를 공개 저장소에 보관하지 않음.
+- 부모 모드 → 설정 → 교재 전체 낭독 → C. 단원 시작 음성 등록: 단어 선택, MP3 직접 등록(1개 또는 ID 파일명 최대 50개), 실제 미디어 검사, 등록 ID 현황, 등록 음성 직접 미리 듣기, C 원고만 내려받기. IndexedDB와 기존 팩 호환, 학습 화면 자동 연결.
+- 전체 JS 문법 및 C파일 매핑/오류 모의 검사 12개 통과. 실제 MP3 파일 등록·청취·학습 화면·기기 테스트 및 Pages 배포 확인은 미실시.

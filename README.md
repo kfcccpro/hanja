@@ -1,4 +1,4 @@
-# 태이 한자 · V4.8
+# 태이 한자 · V4.8.1
 
 초등 4~5학년이 한자 한 글자를 쓰고, 쉬운 낱말과 문장에서 뜻을 배우는 학습앱입니다.
 
@@ -121,3 +121,6 @@
 부모 모드 → 설정 → 교재 전체 낭독. 단어 시작, 한자 뜻/쓰임, 단어 설명/예문 자동 낭독과 수동 듣기. 기존 50개 안내 팩은 그대로 유지. 새 낭독 팩이 등록되고 원문이 일치할 때 해인 목소리, 미등록 시 선택한 기기 오프라인 한국어 음성을 사용합니다. 실제 음성 제작/발음 검수 별도.
 - [원고·낭독 팩](NARRATION_PACK_GUIDE.md) · [비용](NARRATION_PLAN.md)
 - 개발 인계: [PROJECT_STATE.md](PROJECT_STATE.md), [REQUIREMENTS.md](REQUIREMENTS.md), [TODO.md](TODO.md), [CHANGELOG.md](CHANGELOG.md), [TEST_REPORT.md](TEST_REPORT.md).
+
+### C 음성 MP3 직접 등록
+부모 모드 → 설정 → 교재 전체 낭독 → C. 단원 시작 음성 등록에서 단어를 선택하고 MP3 파일을 등록하세요. 기존 JSON 팩은 유지되며 별도 변환이 필요 없습니다. ID 파일명은 여러 개 동시 등록 가능합니다.
