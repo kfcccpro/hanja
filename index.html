@@ -420,6 +420,14 @@ body[data-theme="character"] .collection-tile{border:2px solid var(--comic-edge)
 .sentence-word{width:100%;display:flex;align-items:center;gap:12px;margin-bottom:8px;text-align:left;padding:12px 14px;min-height:64px}.sentence-word strong{font-size:28px}.sentence-word small{margin-left:auto;font-size:14px;text-align:right}.sentence-word:disabled{opacity:.7}
 .sentence-editor{text-align:center}.sentence-target{display:flex;flex-direction:column;align-items:center;gap:4px}.sentence-target strong{font-size:clamp(64px,12vw,106px)}.sentence-target span{font-size:32px;font-weight:750}.sentence-simple{font-size:clamp(20px,3vw,27px)}.sentence-editor label{display:block;text-align:left;font-weight:750;margin-top:15px}.sentence-editor textarea,.sentence-parent textarea{display:block;font-family:inherit;font-size:clamp(20px,3vw,28px);line-height:1.65;min-height:140px;width:100%;resize:vertical;user-select:text;-webkit-user-select:text}.sentence-parent textarea{font-size:17px;min-height:75px;margin:10px 0}
 .sentence-state{font-size:14px;padding:4px 9px;border-radius:99px;background:var(--paper);border:1px solid var(--line)}.sentence-state.approved{color:var(--leaf);border-color:var(--leaf)}.sentence-history,.sentence-parent{border-top:1px solid var(--line);padding:16px 0;overflow-wrap:anywhere}.sentence-parent h3{margin:0}.sentence-child-text{font-size:22px;line-height:1.65;background:var(--paper);padding:15px;border-radius:14px}.sentence-feedback{font-size:16px;color:var(--sub)}.sentence-parent details{margin-top:14px}.sentence-parent summary{cursor:pointer;color:var(--sub)}.sentence-editor .hint{min-height:1.5em}
+
+/* Haein V4.5: compact portrait and speech, calm animation only. */
+.haein-bar[hidden]{display:none!important}.haein-bar{max-width:1060px;margin:12px auto 0;padding:8px 12px;display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:18px;background:var(--card);width:calc(100% - 32px);box-sizing:border-box}
+.haein-bar img{width:62px;height:62px;flex:0 0 62px;object-fit:contain;object-position:center bottom;border-radius:15px;background:#fff7d8}.haein-bubble{flex:1;min-width:0}.haein-bubble b{font-size:13px;color:var(--sub)}.haein-text{font-size:clamp(15px,2.8vw,19px);line-height:1.45;margin:2px 0;font-weight:650;word-break:keep-all}.haein-replay{min-height:44px;font-size:14px;white-space:nowrap;padding:8px 12px}.haein-bar.speaking img{animation:haeinNod 1.5s ease-in-out infinite}.haein-bar[data-mood="happy"]{border-color:#77a78c}.haein-bar[data-mood="gentle"]{border-color:#e4bc70}
+@keyframes haeinNod{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}body[data-motion="reduce"] .haein-bar img{animation:none!important}body[data-theme="serious"] .haein-bar{display:none!important}
+.haein-settings label{display:block;margin:10px 0}.haein-settings input[type="file"]{display:block;max-width:100%;font-size:15px}.haein-settings select{max-width:100%}.haein-settings .haein-import{border-top:1px solid var(--line);padding-top:10px;margin-top:16px}.haein-settings h4{margin:12px 0 4px}.haein-settings #haeinCatalog p{font-size:15px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.hero-art[data-haein-portrait]{object-fit:contain;max-height:235px;object-position:center bottom}.sentence-hero img[data-haein-portrait],.collection-head img[data-haein-portrait]{object-fit:contain}
+@media(max-width:550px){.haein-bar{gap:8px;margin-top:8px;padding:6px 9px}.haein-bar img{width:48px;height:48px;flex-basis:48px}.haein-replay{padding:6px 10px}.haein-text{font-size:15px}}
 </style>
 </head>
 <body data-theme="character">
@@ -690,7 +698,7 @@ pauseOv.innerHTML=`<div class="card" style="text-align:center;max-width:320px">
   <button class="pri big" id="resumeBtn" style="margin:0">이어서 하기</button>
 </div>`;
 document.body.appendChild(pauseOv);
-pauseOv.querySelector('#resumeBtn').onclick=()=>{wasAway=false;lastActive=Date.now();pauseOv.hidden=true};
+pauseOv.querySelector('#resumeBtn').onclick=()=>{wasAway=false;lastActive=Date.now();pauseOv.hidden=true;haeinSay('resume',{force:true})};
 function paintFocus(){
   const s=db.sess,el=$('#focusTime');if(!s||!el)return;
   const goal=(db.focusGoalMin||30)*60000,ms=s.activeMs||0;
@@ -703,7 +711,7 @@ setInterval(()=>{
   if(curView!=='daily'||!s){if(!pauseOv.hidden){wasAway=false;pauseOv.hidden=true}return}
   const away=document.hidden||(Date.now()-lastActive>90000);
   if(!wasAway){
-    if(away){wasAway=true;s.awayN=(s.awayN||0)+1;pauseOv.hidden=false}
+    if(away){wasAway=true;s.awayN=(s.awayN||0)+1;pauseOv.hidden=false;haeinSay('pause',{force:true})}
     else s.activeMs=(s.activeMs||0)+1000;
   }
   paintFocus();
@@ -896,6 +904,7 @@ function stepWrite(...args){return stepWriteV4(...args)}
 const normHE=s=>String(s||'').normalize('NFKC').replace(/[\s.,·!?~。、，]/g,'');
 function heMatches(input,answers){return String(answers||'').split(/[\/|]/).some(x=>normHE(x)===normHE(input)&&normHE(x)!=='')}
 function stepHE(card,{c},next){
+  haeinSay('meaning');
   let fails=0,done=false,composing=false;
   card.innerHTML='<div class="stepTag">훈·음 쓰기</div><div class="hePrompt"><div id="hc"></div><div class="grid" style="gap:12px;flex:1;min-width:0"><label class="jua">훈 (뜻)<input id="hun" class="heIn" '+FIELD+' lang="ko" type="text" placeholder="펜으로 뜻 쓰기"></label><label class="jua">음 (소리)<input id="eum" class="heIn" '+FIELD+' lang="ko" type="text" placeholder="펜으로 소리 쓰기"></label></div></div><p class="muted">애플펜슬·S펜으로 칸에 쓰고 변환된 글자를 확인해요. 글씨 모양은 채점하지 않아요.</p><div id="hint" class="hint" aria-live="polite"></div><button class="pri big" id="ck">확인</button><button class="ghost" id="heHelp" style="width:100%;margin-top:10px">펜 인식이 안 돼요 / 힌트 받기</button><div id="heAlt"></div>';
   const vp=makePad(card.querySelector('#hc'),{cells:1,size:130,trace:c.ch,alpha:1,grid:false});vp.lock(true);vp.el.classList.add('view');
@@ -906,7 +915,7 @@ function stepHE(card,{c},next){
     db.he[d]=db.he[d]||{};db.he[d][c.id]=mode==='assisted'?Math.max(1,fails):fails;
     db.heAssist[d]=db.heAssist[d]||{};db.heAssist[d][c.id]=mode;
     if(fails||mode==='assisted')addWrong(c.id);save();btn.disabled=true;get('heHelp').disabled=true;
-    toast(mode==='assisted'?'✓ 복습할 글자로 기록했어요':'✓ 정답!');next();
+    haeinSay(mode==='assisted'?'wrong':'correct');toast(mode==='assisted'?'✓ 복습할 글자로 기록했어요':'✓ 정답!');next();
   };
   function help(){
     if(done||!alive(card))return;const alt=get('heAlt');if(alt.childElementCount)return;
@@ -921,7 +930,7 @@ function stepHE(card,{c},next){
     const okH=heMatches(h,c.hun),okE=heMatches(e,c.eum);if(okH&&okE)return finish('text');
     fails++;hun.classList.toggle('bad',!okH);eum.classList.toggle('bad',!okE);
     hint.textContent='인식된 '+(!okH&&!okE?'뜻과 소리':!okH?'뜻':'소리')+'가 달라요. 글자가 맞게 변환됐는지 확인해요.';
-    if(fails>=2)help();
+    haeinSay('wrong');if(fails>=2)help();
   };
   btn.onclick=ck;get('heHelp').onclick=help;eum.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)ck()};
 }
@@ -941,7 +950,7 @@ function stepQuiz(card,{k,start},next){
       <div class="score" style="text-align:center">읽기 ${okN} / ${rn}</div>
       <p style="text-align:center">한자 쓰기 ${rn}문제는 부모님이 채점해요.</p>
       <button class="pri big" id="go">${k<sessionWords(start).length-1?'다음 단어 배우기':'오늘 학습 마치기'}</button>`;
-      $('#go').onclick=()=>{if(earnPoints('quiz',k,20)!==null)next()};return;
+      haeinSay('wordDone');$('#go').onclick=()=>{if(earnPoints('quiz',k,20)!==null)next()};return;
     }
     const it=items[i],w=it.w;
     const head=`<div class="row" style="justify-content:space-between"><div class="stepTag">누적 쪽지 · ${i+1} / ${items.length}</div><span class="jua">${it.type==='read'?'한자 → 한글':'한글 → 한자'}</span></div>
@@ -954,7 +963,7 @@ function stepQuiz(card,{k,start},next){
       const ck=()=>{
         if(!alive(card)||$('#ck').disabled)return;
         const v=$('#ans').value.replace(/\s/g,'');if(!v)return toast('답을 써 주세요');
-        const ok=v===w.read;if(ok)okN++;else{addWrong(w.id);addWrong(w.id+1)}
+        const ok=v===w.read;document.activeElement?.blur();haeinSay(ok?'correct':'wrong');if(ok)okN++;else{addWrong(w.id);addWrong(w.id+1)}
         db.qz[date].push({tag,type:'read',wid:w.id,ans:v,ok});save();
         $('#fb').innerHTML=ok?'<span class="okMsg">정답! 👏</span>':`<span class="badMsg">정답은 "${w.read}"</span>`;
         $('#ck').disabled=true;setTimeout(()=>{i++;show()},ok?800:1800);
@@ -1094,13 +1103,13 @@ function recall(){
   const queue=shuffle(pool).slice(0,5).map(d=>({d,retry:false}));let i=0,correct=0;
   const show=()=>{
     if(curView!=='recall')return;
-    if(i>=queue.length){save();app.innerHTML='<div class="card" style="text-align:center"><h2>복습 완료</h2><div class="score">'+correct+' / '+queue.length+'</div><p>틀린 글자는 다시 복습 목록에서 만나요.</p><button class="pri big" onclick="go(\'home\')">홈으로</button></div>';return}
+    if(i>=queue.length){haeinSay('reviewDone',{force:true});save();app.innerHTML='<div class="card" style="text-align:center"><h2>복습 완료</h2><div class="score">'+correct+' / '+queue.length+'</div><p>틀린 글자는 다시 복습 목록에서 만나요.</p><button class="pri big" onclick="go(\'home\')">홈으로</button></div>';return}
     const item=queue[i],d=item.d,answer=d.hun+' '+d.eum;
     const distract=[...new Set(DATA.map(x=>x.hun+' '+x.eum))].filter(x=>x!==answer);
     const opts=shuffle([answer,...shuffle(distract).slice(0,3)]);
     app.innerHTML='<div class="row" style="justify-content:space-between"><b>기억 꺼내기</b><span>'+ (i+1)+' / '+queue.length+'</span></div><div class="prog" style="margin:12px 0"><div style="width:'+i/queue.length*100+'%"></div></div><div class="card"><p class="q">'+(item.retry?'다시 도전 · ':'')+'이 한자의 뜻과 소리는?</p><div class="bigchar">'+d.ch+'</div><div class="choice" style="margin-top:18px"></div><div class="reviewFeedback" id="recFb" aria-live="polite">정답을 선택해 보세요.</div><button class="pri big" id="recNext" disabled>다음</button></div>';
     const buttons=opts.map(o=>{const b=document.createElement('button');b.textContent=o;app.querySelector('.choice').appendChild(b);return b});
-    buttons.forEach(b=>b.onclick=()=>{buttons.forEach(x=>x.disabled=true);const ok=b.textContent===answer;if(ok){correct++;addWrong(d.id,-1)}else{addWrong(d.id);if(!item.retry)queue.push({d,retry:true})}save();b.style.borderColor=ok?'var(--leaf)':'var(--seal)';$('#recFb').textContent=(ok?'정답! ':'정답은 '+answer+'. ')+d.word+' ('+d.read+') · '+d.mean;$('#recNext').disabled=false});
+    buttons.forEach(b=>b.onclick=()=>{buttons.forEach(x=>x.disabled=true);const ok=b.textContent===answer;haeinSay(ok?'correct':'wrong');if(ok){correct++;addWrong(d.id,-1)}else{addWrong(d.id);if(!item.retry)queue.push({d,retry:true})}save();b.style.borderColor=ok?'var(--leaf)':'var(--seal)';$('#recFb').textContent=(ok?'정답! ':'정답은 '+answer+'. ')+d.word+' ('+d.read+') · '+d.mean;$('#recNext').disabled=false});
     $('#recNext').onclick=()=>{i++;show()};
   };show();
 }
@@ -1239,7 +1248,7 @@ function parent(){
     <button data-t="range">시험 범위</button><button data-t="grade">채점${pend?` (${pend})`:''}</button>
     <button data-t="status">학습 현황</button><button data-t="sentences">문장 채점${sentenceRecords(readWallet()).filter(x=>x.status==="pending").length?` (${sentenceRecords(readWallet()).filter(x=>x.status==="pending").length})`:""}</button><button data-t="wallet">포인트·용돈</button><button data-t="set">설정</button>
     <button class="ghost" id="out" style="margin-left:auto">나가기</button></div><div id="pv"></div>`;
-  app.querySelectorAll('[data-t]').forEach(b=>{b.classList.toggle('on',b.dataset.t===ptab);b.onclick=()=>{ptab=b.dataset.t;parent()}});
+  app.querySelectorAll('[data-t]').forEach(b=>{b.classList.toggle('on',b.dataset.t===ptab);b.onclick=()=>{haeinStop();ptab=b.dataset.t;parent()}});
   $('#out').onclick=()=>{parentOK=false;go('home')};
   ({range:pRange,grade:pGrade,status:pStatus,sentences:parentSentences,wallet:parentWallet,set:pSet})[ptab]($('#pv'));
 }
@@ -1371,7 +1380,7 @@ function pSet(v){
   $('#setfg').onclick=()=>{const m=+$('#fg').value;if(!m||m<5)return toast('5분 이상으로 정해 주세요');db.focusGoalMin=m;save();toast(`목표를 ${m}분으로 정했습니다`)};
   $('#sp').onclick=()=>{const p=$('#np').value.trim();if(p.length<4)return toast('4자리 이상 입력하세요');db.pw=p;save();toast('비밀번호를 바꿨습니다')};
   $('#rs').onclick=()=>{if(confirm('학습·시험 기록을 모두 지울까요? 포인트·용돈 기록은 별도로 보관됩니다.')){const pw=db.pw;db=blank();db.pw=pw;save();toast('초기화했습니다')}};
-  addLearningPreferences(v);
+  addLearningPreferences(v);addHaeinSettings(v);
 }
 
 /* ===== 책으로 찾기 ===== */
@@ -1817,7 +1826,7 @@ function stepWriteV4(card,{c},next){
     guideGroup.appendChild(mk('path',{d:'M '+start[0]+' '+start[1]+' L '+ex+' '+ey+' M '+(ex-dx/len*20-dy/len*13)+' '+(ey-dy/len*20+dx/len*13)+' L '+ex+' '+ey+' L '+(ex-dx/len*20+dy/len*13)+' '+(ey-dy/len*20-dx/len*13),stroke:'#cb3c36','stroke-width':9,fill:'none','stroke-linecap':'round','stroke-linejoin':'round'}));
   }
   function noteMistake(isBackwards=false){
-    rec.mistakes++;hinted=true;status.textContent=isBackwards?'출발점과 방향을 다시 볼까요? 빨간 점부터 써요.':'지금은 '+(rec.paths.length+1)+'번째 획이에요. 빨간 점부터 다시 써요.';showGuide(true);persist();
+    rec.mistakes++;if(rec.mistakes===1||rec.mistakes%3===0)haeinSay('mistake');hinted=true;status.textContent=isBackwards?'출발점과 방향을 다시 볼까요? 빨간 점부터 써요.':'지금은 '+(rec.paths.length+1)+'번째 획이에요. 빨간 점부터 다시 써요.';showGuide(true);persist();
   }
   function startQuiz(){
     if(!current()||!writer||saveBlocked)return;locked=true;correcting=false;const token=++generation;
@@ -1829,20 +1838,21 @@ function stepWriteV4(card,{c},next){
         if(d.strokeNum!==rec.paths.length||d.isBackwards||!v4StrokeOrderMatches(path,data.medians,rec.paths.length)){
           correcting=true;locked=true;noteMistake(!!d.isBackwards);later(()=>{if(!saveBlocked)startQuiz()},0);return;
         }
-        rec.paths.push(compactStrokeV4(path));hinted=false;paintProgress();showGuide();status.textContent=rec.paths.length===c.hoek?'한 글자 완성!':('좋아요! 다음은 '+(rec.paths.length+1)+'번째 획이에요.');persist();
+        rec.paths.push(compactStrokeV4(path));haeinSay('stroke');hinted=false;paintProgress();showGuide();status.textContent=rec.paths.length===c.hoek?'한 글자 완성!':('좋아요! 다음은 '+(rec.paths.length+1)+'번째 획이에요.');persist();
       },
       onComplete:()=>{
         if(!current()||correcting||rec.paths.length!==c.hoek)return;
         locked=true;rec.rounds.push({paths:rec.paths.map(p=>p.map(v=>({...v}))),mistakes:rec.mistakes});rec.paths=[];rec.mistakes=0;paintProgress();
         if(!persist())return;
-        if(rec.rounds.length===6){finish();return}
+        if(rec.rounds.length===6){haeinSay('writeDone',{force:true});finish();return}
+        haeinSay(rec.rounds.length===3?'half':rec.rounds.length===5?'final':'round',{force:rec.rounds.length===5});
         status.textContent=rec.rounds.length+'번 완료! 다음 칸을 준비해요.';roundTimer=later(beginRound,650);
       }
     }).then(()=>{if(!current()||token!==generation||saveBlocked)return;locked=false;hint.disabled=reset.disabled=replay.disabled=false;showGuide(hinted)}).catch(()=>{if(current())showLoadError('쓰기 칸을 준비하지 못했어요. 다시 불러와 주세요.')});
   }
   function fullDemo(){
     if(!current()||!writer||!data||saveBlocked||demoPlaying||rec.rounds.length>=6)return;
-    demoPlaying=true;locked=true;generation++;writer.cancelQuiz();hint.disabled=reset.disabled=replay.disabled=true;
+    haeinSay('demo');demoPlaying=true;locked=true;generation++;writer.cancelQuiz();hint.disabled=reset.disabled=replay.disabled=true;
     overlay.style.visibility='hidden';mount.style.visibility='hidden';if(guideGroup)guideGroup.style.visibility='hidden';
     demo.hidden=false;status.textContent='먼저 한 글자의 전체 획순을 봐요.';
     if(demoStop)demoStop();
@@ -1850,7 +1860,7 @@ function stepWriteV4(card,{c},next){
       if(!current()||!demoPlaying)return;demoPlaying=false;if(demoStop)demoStop();demoStop=null;
       demo.hidden=true;demo.replaceChildren();overlay.style.visibility='';mount.style.visibility='';if(guideGroup)guideGroup.style.visibility='';
       beginRound();
-      if(!ok)status.textContent='시범 재생이 어려워요. 다음 획 안내를 보고 써 보세요.';
+      if(ok)haeinSay(rec.rounds.length===5?'final':'write');else status.textContent='시범 재생이 어려워요. 다음 획 안내를 보고 써 보세요.';
     }});
   }
   replay.onclick=()=>{if(!locked&&activePointer===null)fullDemo()};
@@ -1889,7 +1899,7 @@ function stepWriteV4(card,{c},next){
      second finger/palm lifts elsewhere. Only our accepted pointerup ends it. */
   for(const ev of ['touchend','mouseup'])listen(document,ev,e=>{if(activePointer!==null&&e.isTrusted){e.preventDefault();e.stopImmediatePropagation()}},{capture:true,passive:false});
   listen(document,'visibilitychange',()=>{if(!current()||!writer)return;if(document.hidden){cancelInput();writer.pauseAnimation()}else writer.resumeAnimation()});
-  hint.onclick=()=>{if(!current()||!writer||locked)return;hinted=true;showGuide(true);writer.highlightStroke(rec.paths.length);status.textContent=(rec.paths.length+1)+'번째 획을 보고, 빨간 점부터 써요.'};
+  hint.onclick=()=>{if(!current()||!writer||locked)return;haeinSay('hint',{force:true});hinted=true;showGuide(true);writer.highlightStroke(rec.paths.length);status.textContent=(rec.paths.length+1)+'번째 획을 보고, 빨간 점부터 써요.'};
   reset.onclick=()=>{if(!current()||!writer||locked)return;cancelInput();rec.paths=[];rec.mistakes=0;if(persist())beginRound()};
   retry.onclick=()=>{if(!current())return;saveBlocked=false;retry.hidden=true;if(!persist())return;if(rec.rounds.length===6)return finish();if(writer)beginRound();else load()};
   function showLoadError(message){locked=true;hint.disabled=reset.disabled=replay.disabled=true;status.textContent=message;retry.hidden=false;retry.textContent='획순 자료 다시 불러오기';mount.innerHTML='<div class="strictWriteUnavailable"><strong class="hz">'+escapeText(c.ch)+'</strong><p>획순 자료를 확인해야<br>이 글자를 쓸 수 있어요.</p></div>'}
@@ -1921,7 +1931,7 @@ function stepWriteV4(card,{c},next){
 const PREF_KEY='hanja_app_v4_preferences', WALLET_KEY='hanja_app_v4_wallet';
 const REWARD_LABELS={observe:'획순 관찰',write:'획순 6번 쓰기',meaning:'글자 뜻·소리',word:'단어 이해',quiz:'누적 쪽지 완료',complete:'하루 학습 완주',sentence:'나만의 문장 보너스'};
 const REWARD_VALUES={observe:10,write:50,meaning:15,word:20,quiz:20,complete:50};
-let preferences={theme:'character',defaultTheme:'character',studentChoice:true,motion:'normal',favorite:'흔한남매',interest:'star',speech:true,speechRate:0.9};
+let preferences={theme:'character',defaultTheme:'character',studentChoice:true,motion:'normal',favorite:'흔한남매',interest:'star',speech:true,speechRate:0.9,haeinVoice:true,haeinVolume:.7,haeinFrequency:'low'};
 try{Object.assign(preferences,JSON.parse(localStorage.getItem(PREF_KEY)||'{}'))}catch(_){}
 if(!['character','serious'].includes(preferences.theme))preferences.theme='character';
 if(!['character','serious'].includes(preferences.defaultTheme))preferences.defaultTheme='character';
@@ -1929,6 +1939,7 @@ preferences.favorite=String(preferences.favorite||'').trim().slice(0,24);
 if(!['life','game','sport','food','school','star'].includes(preferences.interest))preferences.interest='star';
 preferences.speech=preferences.speech!==false;
 preferences.speechRate=Math.min(1.15,Math.max(.7,Number(preferences.speechRate)||.9));
+preferences.haeinVoice=preferences.haeinVoice!==false;preferences.haeinVolume=Number.isFinite(Number(preferences.haeinVolume))?Math.max(0,Math.min(1,Number(preferences.haeinVolume))):.7;preferences.haeinFrequency=preferences.haeinFrequency==='normal'?'normal':'low';
 function applyPreferences(){
   document.body.dataset.theme=preferences.theme;
   document.body.dataset.motion=preferences.motion==='reduce'?'reduce':'normal';
@@ -1936,6 +1947,135 @@ function applyPreferences(){
 }
 function savePreferences(){try{localStorage.setItem(PREF_KEY,JSON.stringify(preferences));applyPreferences();return true}catch(_){toast('설정을 저장하지 못했어요. 기기 저장 공간을 확인해 주세요.');return false}}
 const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
+/* V4.5: private, optional Haein voice/portrait pack. No API key, no network upload.
+   Original study and wallet keys are untouched. */
+const HAEIN_LINES=[["H01","home","태이야! 왔어? 오늘도 같이 해 보자!"],["H02","home","태이야, 오늘 배울 단어들이야. 하나씩 해 보자."],["H03","resume","오, 태이 왔네. 하던 곳부터 이어서 할까?"],["H04","start","태이, 준비됐어? 자, 시작해 보자."],["H05","start","오늘도 한 단어씩. 태이, 같이 가 보자."],["S01","observe","태이야, 새로운 한자네. 모양을 한번 볼까?"],["S02","observe","태이야, 어디서 시작하는지 잘 봐. 방향도 같이!"],["S03","write","자, 태이 차례야. 이제 직접 써 볼까?"],["S04","demo","태이야, 내가 먼저 보여 줄게. 잘 봐."],["S05","hint","여기서 시작해서 화살표 방향으로 가면 돼."],["W01","write","태이야, 천천히 써도 돼. 순서랑 방향만 기억해!"],["W02","stroke","오, 태이. 바로 그거지."],["W03","stroke","좋은데? 딱 맞았어."],["W04","mistake","앗, 태이야. 이번 획만 다시 해 볼까?"],["W05","mistake","방향을 한번 더 살펴보자. 천천히 해도 돼."],["W06","hint","태이야, 다음 획이 어디인지 같이 볼까?"],["W07","round","태이, 한 번 완성했네. 잘했어."],["W08","half","태이야, 벌써 반이나 했네."],["W09","final","태이야, 이제 마지막이네. 혼자 한번 써 볼까?"],["W10","writeDone","태이야, 여섯 번 다 썼네. 잘했어."],["W11","stroke","그렇지. 태이야, 다음 획으로."],["W12","stroke","오, 태이 잘 쓰는데?"],["W13","mistake","괜찮아. 태이야, 순서만 한번 더 확인해."],["W14","round","또 하나 완성했네. 태이, 꽤 하는데?"],["W15","round","좋아. 차근차근 잘하고 있어."],["W16","writeDone","태이야, 혼자서도 썼네. 멋지다."],["M01","meaning","태이야, 이 글자의 뜻이랑 소리 기억나?"],["M02","word","태이야, 두 글자가 만나면 무슨 뜻일까?"],["M03","word","태이야, 이거 어디서 들어 본 것 같지 않아?"],["M04","meaning","아는 것부터 써 보자. 천천히 생각해도 돼."],["M05","meaning","뜻하고 음까지. 태이, 한번 떠올려 봐."],["Q01","correct","그렇지. 태이, 잘 기억하고 있네."],["Q02","wrong","아깝다! 태이야, 힌트를 보고 다시 생각해 보자."],["Q03","review","태이야, 전에 배운 단어 기억나? 한번 확인해 볼까?"],["Q04","correct","오, 태이. 기억이 잘 나나 봐."],["Q05","wrong","괜찮아. 이번에 알았으니까 다음엔 해 볼 수 있어."],["Q06","correct","태이, 딱 맞혔네."],["Q07","reviewDone","복습 끝. 태이야, 오늘도 잘했어."],["T01","sentence","태이는 어떤 문장을 만들지 궁금하네."],["T02","sentence","태이야, 배운 단어를 넣어서 네 이야기로 말해 봐."],["T03","submit","태이, 제출했네. 부모님이 확인해 주실 거야."],["T04","approved","태이야, 네가 만든 문장이 인정됐어. 보너스도 받았네."],["T05","revise","태이야, 문장을 조금만 바꿔서 다시 도전해 볼까?"],["T06","dictate","마이크를 눌러서 태이의 이야기를 말해 봐."],["R01","points","오, 태이 포인트 또 쌓였네."],["R02","wordDone","태이야, 단어 하나 끝냈네. 잘했어."],["R03","dayDone","태이야, 오늘 미션 다 끝냈네. 수고했어."],["R04","dayDone","태이야, 오늘도 해냈네. 잘했어."],["R05","sticker","태이야, 기억 스티커 하나 더 모았네."],["R06","pause","태이야, 잠깐 쉬어도 돼. 준비되면 이어서 하자."]];
+const HAEIN_MAP=Object.fromEntries(HAEIN_LINES.map(([id,event,text])=>[id,{event,text}]));
+const HAEIN_GROUPS=HAEIN_LINES.reduce((a,[id,event])=>{(a[event]||(a[event]=[])).push(id);return a},{});
+const HAEIN_DB='taei_haein_assets_v1',HAEIN_MAX_AUDIO=2*1024*1024,HAEIN_MAX_PORTRAIT=2*1024*1024;
+const HAEIN_FALLBACK='icons/haein-placeholder.svg';
+let haeinBar=null,haeinAudio=null,haeinLastId=null,haeinPriority=0,haeinAt=0,haeinEpoch=0,haeinUrls=new Map(),haeinCursors={},haeinLoading=null,haeinSeen=new Set(),haeinAutoUnlocked=false;
+function haeinFileId(name){const m=String(name).toUpperCase().match(/^(H|S|W|M|Q|T|R)\d{2}(?=[ ._-]|$)/);return m&&HAEIN_MAP[m[0]]?m[0]:null}
+function haeinChoose(event,available,cursors){
+  const group=HAEIN_GROUPS[event]||[],ready=group.filter(id=>available.has(id)),pool=ready.length?ready:group;
+  if(!pool.length)return null;const n=(cursors[event]||0)%pool.length;cursors[event]=n+1;return pool[n];
+}
+function haeinMime(mime){return ['audio/mpeg','audio/mp3','audio/wav','audio/x-wav','audio/mp4','audio/x-m4a','audio/aac'].includes(mime)}
+function haeinInferMime(file){const e=String(file.name||'').toLowerCase();return haeinMime(file.type)?file.type:e.endsWith('.mp3')?'audio/mpeg':e.endsWith('.wav')?'audio/wav':e.endsWith('.m4a')?'audio/mp4':''}
+function haeinDecodeAsset(a){
+  if(!a||typeof a.id!=='string'||typeof a.data!=='string'||typeof a.mime!=='string'||!(/^[A-Za-z0-9+/]+={0,2}$/).test(a.data)||a.data.length>4*Math.ceil(Math.max(HAEIN_MAX_AUDIO,HAEIN_MAX_PORTRAIT)/3))throw Error('잘못된 음성 팩 형식이에요.');
+  const portrait=a.id==='portrait';
+  if(portrait?!['image/png','image/webp','image/jpeg'].includes(a.mime):!HAEIN_MAP[a.id]||!haeinMime(a.mime))throw Error('지원하지 않는 파일 ID 또는 형식이에요.');
+  const raw=atob(a.data);if(!raw.length||raw.length>(portrait?HAEIN_MAX_PORTRAIT:HAEIN_MAX_AUDIO))throw Error('파일 크기를 확인해 주세요.');
+  return {id:a.id,blob:new Blob([Uint8Array.from(raw,c=>c.charCodeAt(0))],{type:a.mime})};
+}
+function haeinOpenDB(){
+  return new Promise((resolve,reject)=>{
+    if(!window.indexedDB){reject(Error('기기 저장소를 사용할 수 없어요.'));return}
+    const req=indexedDB.open(HAEIN_DB,1);
+    req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('assets'))req.result.createObjectStore('assets',{keyPath:'id'})};
+    req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||Error('기기 저장소 오류'));req.onblocked=()=>reject(Error('다른 탭을 닫고 다시 시도해 주세요.'));
+  });
+}
+async function haeinReadAssets(){
+  const d=await haeinOpenDB();
+  try{return await new Promise((res,rej)=>{const tx=d.transaction('assets','readonly'),q=tx.objectStore('assets').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)})}finally{d.close()}
+}
+async function haeinStoreAssets(assets){
+  if(!Array.isArray(assets)||!assets.length||new Set(assets.map(a=>a.id)).size!==assets.length)throw Error('중복 파일 또는 빈 파일 목록이에요.');
+  const d=await haeinOpenDB();
+  try{await new Promise((res,rej)=>{const tx=d.transaction('assets','readwrite'),store=tx.objectStore('assets');tx.oncomplete=res;tx.onabort=tx.onerror=()=>rej(tx.error||Error('저장 실패'));for(const a of assets)store.put(a)})}finally{d.close()}
+}
+function haeinPortrait(){return haeinUrls.get('portrait')||HAEIN_FALLBACK}
+function haeinRefreshPortrait(){
+  document.querySelectorAll('[data-haein-portrait]').forEach(el=>{const src=haeinPortrait();if(el.getAttribute('src')!==src)el.setAttribute('src',src)});
+}
+function haeinStop(){
+  haeinEpoch++;haeinPriority=0;
+  if(haeinAudio){try{haeinAudio.pause();haeinAudio.currentTime=0}catch(_){}}
+  if(haeinBar)haeinBar.classList.remove('speaking');
+}
+async function haeinRefreshAssets(){
+  if(haeinLoading)return haeinLoading;
+  haeinLoading=(async()=>{const rows=await haeinReadAssets(),next=new Map();for(const row of rows){if(row.blob instanceof Blob&&(row.id==='portrait'||HAEIN_MAP[row.id]))next.set(row.id,URL.createObjectURL(row.blob))}
+    haeinStop();for(const u of haeinUrls.values())URL.revokeObjectURL(u);haeinUrls=next;haeinRefreshPortrait();return rows.length;
+  })().finally(()=>haeinLoading=null);
+  return haeinLoading;
+}
+function haeinIsTyping(){
+  const a=document.activeElement;return !!(a&&(a.matches('input,textarea,[contenteditable="true"]')));
+}
+function haeinShow(id,event){
+  if(!haeinBar||!HAEIN_MAP[id])return;
+  haeinLastId=id;haeinBar.hidden=preferences.theme!=='character'||curView==='parent';
+  haeinBar.dataset.mood=['correct','stroke','round','half','writeDone','wordDone','dayDone','reviewDone','approved','points','sticker'].includes(event)?'happy':['wrong','mistake','pause','revise'].includes(event)?'gentle':'guide';
+  haeinBar.querySelector('.haein-text').textContent=HAEIN_MAP[id].text;
+  const replay=haeinBar.querySelector('.haein-replay');replay.disabled=!haeinUrls.has(id)||preferences.haeinVoice===false;replay.title=replay.disabled?'부모 모드에서 이 음성을 등록해 주세요.':'해인의 대사 다시 듣기';
+  haeinRefreshPortrait();
+}
+function haeinPlay(id,manual=false,priority=1){
+  if(!haeinAudio||!haeinUrls.has(id)||preferences.haeinVoice===false||document.hidden||haeinIsTyping()||(!manual&&!haeinAutoUnlocked)||(!manual&&preferences.theme!=='character'))return false;
+  if(!manual&&typeof activeSpeechStop!=='undefined'&&activeSpeechStop)return false;
+  if(!haeinAudio.paused&&priority<=haeinPriority&&!manual)return false;
+  haeinStop();const epoch=haeinEpoch;haeinAudio.src=haeinUrls.get(id);haeinAudio.volume=Math.max(0,Math.min(1,Number(preferences.haeinVolume??.7)));haeinPriority=priority;
+  if(haeinBar)haeinBar.classList.add('speaking');
+  haeinAudio.onended=()=>{if(epoch===haeinEpoch){haeinPriority=0;haeinBar?.classList.remove('speaking')}};
+  haeinAudio.onerror=()=>{if(epoch===haeinEpoch){haeinPriority=0;haeinBar?.classList.remove('speaking')}};
+  try{const promise=haeinAudio.play();if(promise&&promise.catch)promise.catch(()=>{if(epoch===haeinEpoch){haeinPriority=0;haeinBar?.classList.remove('speaking')}});return true}catch(_){haeinPriority=0;haeinBar?.classList.remove('speaking');return false}
+}
+function haeinPriorityFor(event){return ['final','dayDone','approved','pause','writeDone'].includes(event)?3:['resume','start','demo','hint','half','wordDone','submit','sticker','reviewDone'].includes(event)?2:1}
+function haeinSay(event,opts={}){
+  if(!haeinBar||curView==='parent'||preferences.theme!=='character'||document.hidden)return false;
+  if(haeinIsTyping()&&!opts.textOnly)return false;
+  const priority=haeinPriorityFor(event),now=Date.now(),gap=preferences.haeinFrequency==='low'?12000:6500;
+  if(haeinAudio&&!haeinAudio.paused&&priority<=haeinPriority)return false;
+  if(!opts.force&&priority===1&&now-haeinAt<gap)return false;
+  if(!opts.force&&priority===2&&now-haeinAt<1800)return false;
+  const id=haeinChoose(event,haeinUrls,haeinCursors);if(!id)return false;
+  haeinShow(id,event);haeinAt=now;
+  if(!opts.textOnly)haeinPlay(id,false,priority);
+  return true;
+}
+function haeinNoticeApproved(){
+  try{
+    const w=readWallet(),seenKey='taei_haein_sentence_notices_v1';
+    const seen=new Set(JSON.parse(localStorage.getItem(seenKey)||'[]'));
+    const rec=Object.values(w.sentences||{}).find(x=>x.status==='approved'&&!seen.has(x.key));
+    if(!rec)return false;
+    if(haeinSay('approved',{force:true})){seen.add(rec.key);localStorage.setItem(seenKey,JSON.stringify([...seen].slice(-500)));return true}
+  }catch(_){}
+  return false;
+}
+function haeinInit(){
+  haeinAudio=new Audio();haeinAudio.preload='none';haeinAudio.setAttribute('playsinline','');
+  haeinBar=document.createElement('aside');haeinBar.className='haein-bar';haeinBar.hidden=true;haeinBar.innerHTML='<img data-haein-portrait src="'+HAEIN_FALLBACK+'" width="64" height="64" alt="해인"><div class="haein-bubble"><b>해인</b><p class="haein-text" aria-live="polite">태이야, 같이 공부해 보자.</p></div><button type="button" class="ghost haein-replay" aria-label="해인 대사 다시 듣기" disabled>듣기</button>';
+  app.before(haeinBar);
+  haeinBar.querySelector('.haein-replay').onclick=()=>{haeinAutoUnlocked=true;if(typeof activeSpeechStop!=='undefined'&&activeSpeechStop)activeSpeechStop();if(haeinLastId)haeinPlay(haeinLastId,true,3)};
+  document.addEventListener('pointerdown',()=>{haeinAutoUnlocked=true},{capture:true,passive:true});
+  document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')haeinAutoUnlocked=true},{capture:true});
+  document.addEventListener('focusin',e=>{if(e.target.matches('input,textarea,[contenteditable="true"]'))haeinStop()});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)haeinStop()});
+  if(typeof MutationObserver!=='undefined')new MutationObserver(haeinRefreshPortrait).observe(app,{childList:true,subtree:true});
+  haeinRefreshAssets().then(()=>{if(haeinLastId)haeinShow(haeinLastId,HAEIN_MAP[haeinLastId].event)}).catch(()=>{});
+}
+function addHaeinSettings(v){
+  if(!parentOK||curView!=='parent')return;
+  const panel=document.createElement('section');panel.className='preference-panel haein-settings';
+  panel.innerHTML='<h3>해인 음성 · 캐릭터</h3><p class="muted">태이 전용 음성과 그림은 이 기기에만 저장됩니다. GitHub 또는 음성 API에 업로드하지 않습니다.</p><label><input type="checkbox" id="haeinEnabled" style="width:auto"> 해인 음성 사용</label><label>음량 <input type="range" id="haeinVolume" min="0" max="1" step=".05"><span id="haeinVolText"></span></label><label>대사 빈도 <select id="haeinFrequency"><option value="low">낮음 (차분하게)</option><option value="normal">보통</option></select></label><button type="button" class="pri" id="haeinSave">설정 저장</button><div class="haein-import"><h4>개인용 팩 가져오기</h4><label>캐릭터와 음성 팩(JSON)<input type="file" id="haeinPack" accept=".json,application/json"></label><button type="button" class="pri" id="haeinPackImport">팩 가져오기</button><h4>추가 음성 등록</h4><label>H01.mp3처럼 대사 ID로 이름을 붙인 파일<input type="file" id="haeinFiles" accept=".mp3,.wav,.m4a,audio/*" multiple></label><label>한 파일만 등록할 때 ID 지정 <select id="haeinManual"><option value="">파일명으로 자동 연결</option></select></label><button type="button" class="ghost" id="haeinFilesImport">음성 저장</button><label>남자 캐릭터 그림(PNG/WebP/JPEG)<input type="file" id="haeinPortraitFile" accept="image/png,image/webp,image/jpeg"></label><button type="button" class="ghost" id="haeinPortraitImport">캐릭터 저장</button></div><p id="haeinLoaded" aria-live="polite"></p><div class="row"><select id="haeinPreviewId"></select><button type="button" class="ghost" id="haeinPreview">미리 듣기</button></div><details><summary>50개 대사와 등록 상태</summary><div id="haeinCatalog"></div></details><p id="haeinResult" class="muted" role="status"></p>';
+  v.firstElementChild.prepend(panel);const q=id=>panel.querySelector('#'+id),live=()=>parentOK&&curView==='parent'&&panel.isConnected;
+  q('haeinEnabled').checked=preferences.haeinVoice!==false;q('haeinVolume').value=preferences.haeinVolume??.7;q('haeinFrequency').value=preferences.haeinFrequency||'low';
+  const updateVolume=()=>q('haeinVolText').textContent=Math.round(Number(q('haeinVolume').value)*100)+'%';q('haeinVolume').oninput=updateVolume;updateVolume();
+  const renderCatalog=()=>{if(!live())return;q('haeinLoaded').textContent=HAEIN_LINES.filter(x=>haeinUrls.has(x[0])).length+' / 50개 등록 · 캐릭터 '+(haeinUrls.has('portrait')?'등록':'미등록');q('haeinCatalog').replaceChildren();q('haeinPreviewId').replaceChildren();while(q('haeinManual').options.length>1)q('haeinManual').remove(1);for(const [id,event,line] of HAEIN_LINES){const div=document.createElement('p');div.textContent=(haeinUrls.has(id)?'✓ ':'○ ')+id+' · '+line;q('haeinCatalog').appendChild(div);const opt=document.createElement('option');opt.value=id;opt.textContent=id+' · '+line;q('haeinManual').appendChild(opt);if(haeinUrls.has(id))q('haeinPreviewId').appendChild(opt.cloneNode(true))}q('haeinPreview').disabled=!q('haeinPreviewId').options.length};
+  const run=async fn=>{if(!live())return;const buttons=[...panel.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);q('haeinResult').textContent='이 기기에 저장 중…';try{const assets=await fn();if(!live())return;if(haeinLoading)await haeinLoading.catch(()=>{});await haeinStoreAssets(assets);await haeinRefreshAssets();if(live())q('haeinResult').textContent=assets.length+'개 파일을 저장했습니다.'}catch(e){if(live())q('haeinResult').textContent='저장하지 못했어요. '+String(e.message||e)}finally{if(live()){buttons.forEach(b=>b.disabled=false);renderCatalog()}}};
+  q('haeinSave').onclick=()=>{preferences.haeinVoice=q('haeinEnabled').checked;preferences.haeinVolume=Number(q('haeinVolume').value);preferences.haeinFrequency=q('haeinFrequency').value;haeinStop();if(savePreferences())q('haeinResult').textContent='해인 설정을 저장했어요.'};
+  q('haeinPackImport').onclick=()=>run(async()=>{const f=q('haeinPack').files[0];if(!f||f.size>20*1024*1024)throw Error('20MB 이하의 JSON 팩을 선택하세요.');const pack=JSON.parse(await f.text());if(pack.format!=='taei-haein-v1'||!Array.isArray(pack.assets)||!pack.assets.length||pack.assets.length>51)throw Error('태이 한자 전용 팩이 아니에요.');return pack.assets.map(haeinDecodeAsset)});
+  q('haeinFilesImport').onclick=()=>run(async()=>{const files=[...q('haeinFiles').files],manual=q('haeinManual').value;if(!files.length||files.length>50||(manual&&files.length!==1))throw Error('파일 개수와 대사 ID를 확인하세요.');return files.map(f=>{const id=manual||haeinFileId(f.name),mime=haeinInferMime(f);if(!id||!mime||!f.size||f.size>HAEIN_MAX_AUDIO)throw Error('파일명, 형식 또는 크기를 확인하세요: '+f.name);return {id,blob:new Blob([f],{type:mime})}})});
+  q('haeinPortraitImport').onclick=()=>run(async()=>{const f=q('haeinPortraitFile').files[0];if(!f||!['image/png','image/webp','image/jpeg'].includes(f.type)||!f.size||f.size>HAEIN_MAX_PORTRAIT)throw Error('2MB 이하의 그림을 선택하세요.');return [{id:'portrait',blob:f}]});
+  q('haeinPreview').onclick=()=>{haeinAutoUnlocked=true;if(typeof activeSpeechStop!=='undefined'&&activeSpeechStop)activeSpeechStop();const id=q('haeinPreviewId').value;if(!haeinPlay(id,true,3))q('haeinResult').textContent='음성 사용 설정을 켜거나 입력칸에서 나온 뒤 다시 눌러 주세요.'};
+  renderCatalog();haeinRefreshAssets().then(renderCatalog).catch(()=>{if(live())q('haeinResult').textContent='기기 저장소를 열지 못했어요.'});
+}
+
 function newWallet(){return {version:1,awards:{},payouts:[],sentences:{}}}
 function readWallet(){
   try{const w=JSON.parse(localStorage.getItem(WALLET_KEY)||'null');if(w&&w.version===1&&w.awards&&typeof w.awards==='object'&&!Array.isArray(w.awards)&&Array.isArray(w.payouts)){w.sentences=w.sentences&&typeof w.sentences==='object'&&!Array.isArray(w.sentences)?w.sentences:{};return w}}catch(_){}
@@ -1954,7 +2094,7 @@ function earnPoints(stage,id,amount){
   const date=today(),points=Math.min(amount,Math.max(0,1000-walletSummary(w).baseToday));
   w.awards[key]={date,session:s.rewardId,book:activeBook.id,bookTitle:activeBook.title,stage,item:String(id),points};
   try{localStorage.setItem(WALLET_KEY,JSON.stringify(w))}catch(_){toast('포인트를 저장하지 못했어요. 저장 공간을 확인한 뒤 다시 눌러 주세요.');return null}
-  if(points){const pop=document.createElement('div');pop.className='points-pop';pop.setAttribute('role','status');pop.textContent='+'+points+'P · '+REWARD_LABELS[stage];document.body.appendChild(pop);setTimeout(()=>pop.remove(),1900)}
+  if(points){haeinSay('points');const pop=document.createElement('div');pop.className='points-pop';pop.setAttribute('role','status');pop.textContent='+'+points+'P · '+REWARD_LABELS[stage];document.body.appendChild(pop);setTimeout(()=>pop.remove(),1900)}
   paintWallet();return points;
 }
 function paintWallet(){const w=walletSummary();document.querySelectorAll('[data-wallet-today]').forEach(el=>el.textContent=w.today.toLocaleString());document.querySelectorAll('[data-wallet-balance]').forEach(el=>el.textContent=w.balance.toLocaleString());document.querySelectorAll('[data-wallet-bar]').forEach(el=>el.style.width=Math.min(100,w.baseToday/10)+'%')}
@@ -1983,7 +2123,7 @@ function attachSpeech(host,bits,spans,revealAll){
   const stop=()=>{run++;clearTimeout(watchdog);if(playing){playing=false;try{synth.cancel()}catch(_){}}utterances=[];clear();play.textContent='▶ 문장 듣기';if(activeSpeechStop===stop)activeSpeechStop=null};
   const end=message=>{stop();msg.textContent=message||''};
   play.onclick=()=>{
-    if(playing)return end('');if(activeSpeechStop)activeSpeechStop();
+    if(playing)return end('');haeinStop();if(activeSpeechStop)activeSpeechStop();
     revealAll();const chunks=speechChunks(bits);if(!chunks.length)return;
     let voices=[];try{voices=synth.getVoices()}catch(_){}
     const voice=voices.find(v=>/^ko(?:-|_|$)/i.test(v.lang)&&v.localService)||voices.find(v=>/^ko(?:-|_|$)/i.test(v.lang));
@@ -2182,8 +2322,9 @@ function decideSentence(w,key,decision,feedback,reviewDate){
 function persistSentenceWallet(w){try{localStorage.setItem(WALLET_KEY,JSON.stringify(w));paintWallet();return true}catch(_){toast('기록을 저장하지 못했어요. 저장 공간을 확인해 주세요.');return false}}
 const sentenceLabels={pending:'부모님 확인 중',approved:'완료 · +50P',revise:'다시 도전'};
 function sentenceHub(){
+  if(!haeinNoticeApproved())haeinSay('sentence');
   const w=readWallet(),date=today(),words=completedTodayWords(),records=sentenceRecords(w).filter(x=>x.book===activeBook.id).sort((a,b)=>b.date.localeCompare(a.date)||b.submittedAt-a.submittedAt);
-  app.innerHTML='<div class="card sentence-hero"><img src="icons/character-duo.png" width="180" height="120" alt=""><div><h2>나만의 문장 만들기</h2><p>오늘 배운 단어로 내 이야기를 만들어 봐요!</p><strong class="sentence-bonus">부모님 확인 후 +50P</strong></div></div><div class="card sentence-list"><h3>오늘 배운 단어</h3><div id="sentenceWords"></div><p class="muted">하루 최대 5문장 · 선택 미션이에요.</p></div><div class="card sentence-list"><h3>나의 문장</h3><div id="sentenceHistory"></div></div><button class="ghost big" data-go="home">첫 화면으로</button>';
+  app.innerHTML='<div class="card sentence-hero"><img data-haein-portrait src="icons/haein-placeholder.svg" width="180" height="120" alt=""><div><h2>나만의 문장 만들기</h2><p>오늘 배운 단어로 내 이야기를 만들어 봐요!</p><strong class="sentence-bonus">부모님 확인 후 +50P</strong></div></div><div class="card sentence-list"><h3>오늘 배운 단어</h3><div id="sentenceWords"></div><p class="muted">하루 최대 5문장 · 선택 미션이에요.</p></div><div class="card sentence-list"><h3>나의 문장</h3><div id="sentenceHistory"></div></div><button class="ghost big" data-go="home">첫 화면으로</button>';
   const wordsBox=$('#sentenceWords');
   if(!words.length)wordsBox.textContent='오늘 단어 미션을 먼저 끝내면 문장을 만들 수 있어요.';
   words.forEach(item=>{
@@ -2206,8 +2347,8 @@ function sentenceEditor(id,date=today()){
   if(!item)return sentenceHub();
   if(old&&old.status!=='revise')return sentenceHub();
   app.innerHTML='<div class="card sentence-editor"><span class="stepTag">나만의 문장</span><div class="sentence-target"><strong class="hz">'+esc(item.word)+'</strong><span>'+esc(item.read)+'</span></div><p class="sentence-simple">'+esc(kidWord(item).plain)+'</p><button type="button" class="pri big" id="dictationFocus">🎙 말로 입력하기</button><p class="muted">키보드의 마이크를 눌러 말해요. 펜이나 키보드로 적어도 돼요.</p><label for="mySentence">나의 문장</label><textarea id="mySentence" lang="ko" maxlength="300" rows="4" placeholder="내가 만든 문장을 여기에 적어요." '+FIELD+'></textarea><p id="sentenceMsg" class="hint" aria-live="polite"></p><button class="pri big" id="sentenceSubmit">부모님께 제출하기</button><button class="ghost big" id="sentenceBack">돌아가기</button><p class="muted">이름·주소·전화번호 등 개인정보는 적지 않아요. 문장은 이 기기에 저장돼요.</p></div>';
-  const field=$('#mySentence'),msg=$('#sentenceMsg');field.value=old?old.text:'';
-  $('#dictationFocus').onclick=()=>{field.focus();msg.textContent='키보드에 있는 마이크를 눌러 말하고, 글자로 바뀐 문장을 확인해요.'};
+  const field=$('#mySentence'),msg=$('#sentenceMsg');field.value=old?old.text:'';haeinSay(old?'revise':'dictate');
+  $('#dictationFocus').onclick=()=>{haeinStop();field.focus();msg.textContent='키보드에 있는 마이크를 눌러 말하고, 글자로 바뀐 문장을 확인해요.'};
   $('#sentenceBack').onclick=()=>go('sentenceHub');
   $('#sentenceSubmit').onclick=()=>{
     const text=field.value.trim(),latest=readWallet();
@@ -2215,7 +2356,7 @@ function sentenceEditor(id,date=today()){
     if(!sentenceWordCheck(text,item.read,item.word)&&!confirm('배운 단어가 문장에 그대로 보이지 않아요. 관련 낱말이나 뜻을 활용했다면 제출해도 괜찮아요. 제출할까요?'))return;
     const result=submitSentence(latest,item,text,date,activeBook.id,activeBook.title);if(!result.ok){msg.textContent=result.error;return}
     if(!persistSentenceWallet(latest))return;
-    toast('문장 제출 완료! 부모님이 확인하면 50P를 받아요.');go('sentenceHub');
+    toast('문장 제출 완료! 부모님이 확인하면 50P를 받아요.');go('sentenceHub');haeinSay('submit',{force:true});
   };
 }
 function parentSentences(v){
@@ -2254,12 +2395,13 @@ function homeV4(){
   const cta=s?'이어서 공부하기':doneToday?'더 공부하기':'오늘 공부 시작';
   const mainButton=words.length?'<button class="pri student-start" id="start">'+cta+' <span aria-hidden="true">→</span></button>':'<button class="pri student-start" data-go="bookIdx">한자 다시 보기 →</button>';
   const progress=s?'<div class="student-progress"><span>오늘 학습 '+pct+'%</span><div class="prog"><div style="width:'+pct+'%"></div></div></div>':'<p class="student-sub">'+(doneToday?'오늘 공부를 해냈어요!':words.length?'한 단어씩 차근차근!':'교재를 모두 배웠어요!')+'</p>';
-  const hero=preferences.theme==='character'?'<section class="adventure-hero student-hero"><div class="hero-copy"><h2 class="hero-title"><span>태이 한자</span><span>탐험대</span></h2>'+progress+'</div><img class="hero-art" src="icons/character-duo.png" width="1536" height="1024" alt="한자 탐험 친구들"><div class="student-main-action">'+mainButton+'</div></section>':'<section class="card practiceHero student-hero serious-hero"><div class="hero-copy"><h2>오늘의 한자</h2>'+progress+'</div><div class="student-main-action">'+mainButton+'</div></section>';
+  const hero=preferences.theme==='character'?'<section class="adventure-hero student-hero"><div class="hero-copy"><h2 class="hero-title"><span>태이 한자</span><span>탐험대</span></h2>'+progress+'</div><img class="hero-art" data-haein-portrait src="icons/haein-placeholder.svg" width="1536" height="1024" alt="한자 탐험 친구들"><div class="student-main-action">'+mainButton+'</div></section>':'<section class="card practiceHero student-hero serious-hero"><div class="hero-copy"><h2>오늘의 한자</h2>'+progress+'</div><div class="student-main-action">'+mainButton+'</div></section>';
   const modes=preferences.studentChoice?'<div class="student-modes" role="group" aria-label="공부 화면 선택"><button class="ghost" data-mode="character" aria-pressed="'+(preferences.theme==='character')+'">캐릭터 모드</button><button class="ghost" data-mode="serious" aria-pressed="'+(preferences.theme==='serious')+'">진지 모드</button></div>':'';
   const wallet=walletSummary();
-  app.innerHTML=hero+homeWordChecklist(words,s,doneToday)+'<button class="pri big sentence-entry" data-go="sentenceHub">🎙 나만의 문장 만들기 <small>+50P</small></button><div class="student-actions"><button class="step" data-go="reviewHub"><span class="student-action-icon hz">復</span><span class="t">복습하기</span></button><button class="step" data-go="studyCheck"><span class="student-action-icon hz">試</span><span class="t">시험 점검</span></button></div><button class="student-wallet ghost" data-go="wallet"><span>오늘 모은 포인트</span><strong><b data-wallet-today>'+wallet.today.toLocaleString()+'</b>P</strong></button>'+modes+'<details class="student-more"><summary>다른 기능</summary><div class="student-actions"><button class="ghost" data-go="bookIdx">책 속 한자 찾기</button><button class="ghost" data-go="record">나의 성장 기록</button>'+(doneToday?'<button class="ghost" id="rep">학습 리포트 공유</button>':'')+'</div></details><p class="muted app-version">V4.4 · '+esc(activeBook.title)+'</p>';
+  app.innerHTML=hero+homeWordChecklist(words,s,doneToday)+'<button class="pri big sentence-entry" data-go="sentenceHub">🎙 나만의 문장 만들기 <small>+50P</small></button><div class="student-actions"><button class="step" data-go="reviewHub"><span class="student-action-icon hz">復</span><span class="t">복습하기</span></button><button class="step" data-go="studyCheck"><span class="student-action-icon hz">試</span><span class="t">시험 점검</span></button></div><button class="student-wallet ghost" data-go="wallet"><span>오늘 모은 포인트</span><strong><b data-wallet-today>'+wallet.today.toLocaleString()+'</b>P</strong></button>'+modes+'<details class="student-more"><summary>다른 기능</summary><div class="student-actions"><button class="ghost" data-go="bookIdx">책 속 한자 찾기</button><button class="ghost" data-go="record">나의 성장 기록</button>'+(doneToday?'<button class="ghost" id="rep">학습 리포트 공유</button>':'')+'</div></details><p class="muted app-version">V4.5 · '+esc(activeBook.title)+'</p>';
   app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{preferences.theme=b.dataset.mode;if(savePreferences())homeV4()});
-  if($('#start'))$('#start').onclick=()=>s?daily():startDay();if($('#rep'))$('#rep').onclick=()=>sendReport(today());bindNavigation();
+  if(!haeinNoticeApproved())haeinSay(s?'resume':'home',{force:true,textOnly:true});
+  if($('#start'))$('#start').onclick=()=>{haeinSay(s?'resume':'start',{force:true});return s?daily():startDay()};if($('#rep'))$('#rep').onclick=()=>sendReport(today());bindNavigation();
 }
 /* V4.3: date-based review, no extra cash points; each book keeps its own review log. */
 function reviewAddDays(date,n){
@@ -2305,7 +2447,7 @@ function spacedReview(){
   let i=0,correctN=0,stickerN=0;
   const show=()=>{
     if(curView!=='spacedReview')return;
-    if(i>=queue.length){app.innerHTML='<div class="card review-hub"><h2>오늘 복습 완료!</h2><div class="review-medal">✓</div><h3>'+correctN+' / '+queue.length+'단어 기억했어요</h3><p>'+(stickerN?'새 탐험 스티커 '+stickerN+'개를 모았어요!':'다음 복습에서 또 만나요.')+'</p><button class="pri big" data-go="collection">나의 도감 보기</button><button class="ghost big" data-go="home">첫 화면으로</button></div>';bindNavigation();return}
+    if(i>=queue.length){haeinSay('reviewDone',{force:true});app.innerHTML='<div class="card review-hub"><h2>오늘 복습 완료!</h2><div class="review-medal">✓</div><h3>'+correctN+' / '+queue.length+'단어 기억했어요</h3><p>'+(stickerN?'새 탐험 스티커 '+stickerN+'개를 모았어요!':'다음 복습에서 또 만나요.')+'</p><button class="pri big" data-go="collection">나의 도감 보기</button><button class="ghost big" data-go="home">첫 화면으로</button></div>';bindNavigation();return}
     const w=queue[i],d=kidWord(w),original=d.choices[d.answer],options=[...new Set([original,...d.choices.filter((_,j)=>j!==d.answer)])].filter(x=>typeof x==='string'&&x.trim());
     app.innerHTML='<div class="card spaced-card"><div class="row" style="justify-content:space-between"><span class="stepTag">기억 탐험</span><b>'+(i+1)+' / '+queue.length+'</b></div><div class="prog" style="margin:14px 0"><div style="width:'+i/queue.length*100+'%"></div></div><div class="wordBig">'+esc(w.word)+'</div><div class="wordRead">'+esc(w.read)+'</div><h2>'+esc(d.question)+'</h2><div class="choice" id="reviewChoices"></div><p class="reviewFeedback" id="reviewMsg" aria-live="polite">알맞은 답을 골라요.</p><button class="pri big" id="reviewNext" disabled>다음</button></div>';
     let settled=false;
@@ -2315,7 +2457,7 @@ function spacedReview(){
         if(settled)return;const old=db.reviewV41.items[w.id],isCorrect=opt===original,updated=reviewTransition(old,date,isCorrect);
         if(!updated){toast('이 단어의 오늘 복습은 이미 기록됐어요.');return go('reviewHub')}
         db.reviewV41.items[w.id]=updated;if(!save()){db.reviewV41.items[w.id]=old;return}
-        settled=true;if(isCorrect){correctN++;if(!old.stickerOn&&updated.stickerOn)stickerN++}
+        settled=true;haeinSay(isCorrect?(!old.stickerOn&&updated.stickerOn?'sticker':'correct'):'wrong');if(isCorrect){correctN++;if(!old.stickerOn&&updated.stickerOn)stickerN++}
         $('#reviewChoices').querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.textContent===original)x.classList.add('ok');else if(x===b)x.classList.add('no')});
         $('#reviewMsg').textContent=(isCorrect?(!old.stickerOn?'정답! 탐험 스티커를 모았어요. ':'정답! 기억이 더 단단해졌어요. '):'정답은 '+original+'예요. 내일 다시 만나요. ')+d.plain;
         $('#reviewNext').disabled=false;
@@ -2326,7 +2468,7 @@ function spacedReview(){
 }
 function collection(){
   const stats=reviewSummary(),earned=stats.entries.filter(x=>x.r.stickerOn),waiting=stats.entries.filter(x=>!x.r.stickerOn),labels=['다시 만나요','기억 씨앗','기억 새싹','기억 나무'];
-  app.innerHTML='<div class="card collection-head"><div><h2>나의 탐험 도감</h2><p>하루 뒤에 기억해 낸 단어마다 스티커를 모아요.</p><div class="score">'+stats.stickers+' / '+WL.length+'</div><p class="muted">단단한 기억 '+stats.mastered+'단어</p></div><img src="icons/character-duo.png" alt="" width="220" height="147"></div><div class="collection-grid">'+earned.map(({w,r})=>'<div class="collection-tile"><span class="collection-star" aria-hidden="true">★</span><strong class="hz">'+esc(w.word)+'</strong><span>'+esc(w.read)+'</span><small>'+labels[Math.min(3,Math.max(0,Number(r.level)||0))]+'</small></div>').join('')+'</div>'+(waiting.length?'<details class="card collection-waiting"><summary>다음 복습에서 만날 단어 · '+waiting.length+'개</summary><div class="collection-grid">'+waiting.map(({w,r})=>'<div class="collection-tile waiting"><strong class="hz">'+esc(w.word)+'</strong><span>'+esc(w.read)+'</span><small>'+esc(r.due)+'</small></div>').join('')+'</div></details>':'')+(!stats.total?'<p class="muted">공부를 마치면 도감에 새 단어가 나타나요.</p>':'')+'<div class="row"><button class="pri" data-go="reviewHub">복습하기</button><button class="ghost" data-go="home">홈으로</button></div><p class="muted">스티커는 기억을 기르는 보상이에요. 기본 학습은 하루 최대 1,000P, 문장 보너스는 별도예요.</p>';bindNavigation();
+  app.innerHTML='<div class="card collection-head"><div><h2>나의 탐험 도감</h2><p>하루 뒤에 기억해 낸 단어마다 스티커를 모아요.</p><div class="score">'+stats.stickers+' / '+WL.length+'</div><p class="muted">단단한 기억 '+stats.mastered+'단어</p></div><img data-haein-portrait src="icons/haein-placeholder.svg" alt="" width="220" height="147"></div><div class="collection-grid">'+earned.map(({w,r})=>'<div class="collection-tile"><span class="collection-star" aria-hidden="true">★</span><strong class="hz">'+esc(w.word)+'</strong><span>'+esc(w.read)+'</span><small>'+labels[Math.min(3,Math.max(0,Number(r.level)||0))]+'</small></div>').join('')+'</div>'+(waiting.length?'<details class="card collection-waiting"><summary>다음 복습에서 만날 단어 · '+waiting.length+'개</summary><div class="collection-grid">'+waiting.map(({w,r})=>'<div class="collection-tile waiting"><strong class="hz">'+esc(w.word)+'</strong><span>'+esc(w.read)+'</span><small>'+esc(r.due)+'</small></div>').join('')+'</div></details>':'')+(!stats.total?'<p class="muted">공부를 마치면 도감에 새 단어가 나타나요.</p>':'')+'<div class="row"><button class="pri" data-go="reviewHub">복습하기</button><button class="ghost" data-go="home">홈으로</button></div><p class="muted">스티커는 기억을 기르는 보상이에요. 기본 학습은 하루 최대 1,000P, 문장 보너스는 별도예요.</p>';bindNavigation();
 }
 
 function studyCheck(){
@@ -2349,6 +2491,7 @@ function dailyV4(){
   ({learn:stepLearnV4,write:stepWriteV4,he:stepHEV4,word:stepWordV4,quiz:stepQuiz})[cur.t](card,cur,next);paintFocus();
 }
 function stepLearnV4(card,{c},next){
+  haeinSay('observe');
   resetCard(card,rewardHeader('획순을 눈으로 따라가요','observe')+'<div class="microContent"><div class="hunEum" style="font-size:32px">'+esc(c.hun)+' <span>'+esc(c.eum)+'</span></div><div id="strokeLessonHost"></div><p class="muted" id="observeMsg">끝나면 바로 획순대로 쓰기를 시작해요.</p></div><button class="ghost" id="observeRetry" hidden>획순 다시 불러오기</button>');
   const run=()=>{if(card._cleanup)card._cleanup();card.querySelector('#observeRetry').hidden=true;
     card._cleanup=playStrokeLesson(card.querySelector('#strokeLessonHost'),c,{repeat:Math.min(5,Math.max(1,Number(db.strokeRepeats)||3)),size:Math.min(280,Math.max(210,card.clientWidth-60)),onEnd:ok=>{
@@ -2359,6 +2502,7 @@ function stepLearnV4(card,{c},next){
   };card.querySelector('#observeRetry').onclick=run;run();
 }
 function charStory(card,c,onDone,finishLabel='뜻과 소리 떠올리기'){
+  haeinSay('meaning');
   const d=kidChar(c);let phase=0;
   const render=()=>{
     resetCard(card,rewardHeader('한 글자, 쉬운 이야기 · '+(phase+1)+'/2','meaning')+'<div class="microContent"><div class="kid-card" id="kidContent"></div></div><div class="row story-controls"><button class="ghost" id="showAll">한눈에 보기</button><button class="pri" id="storyNext">'+(phase?esc(finishLabel):'어떤 낱말에 쓸까?')+'</button></div>');
@@ -2370,6 +2514,7 @@ function charStory(card,c,onDone,finishLabel='뜻과 소리 떠올리기'){
 }
 function stepHEV4(card,{c},next){charStory(card,c,()=>{resetCard(card,'');stepHE(card,{c},()=>{if(earnPoints('meaning',c.id,15)!==null)next();else{const b=document.createElement('button');b.className='pri big';b.textContent='포인트 저장 후 이어서';b.onclick=()=>{if(earnPoints('meaning',c.id,15)!==null)next()};card.appendChild(b)}})})}
 function stepWordV4(card,{w},next,finishLabel='누적 쪽지 풀기'){
+  haeinSay('word');
   w=WL.find(x=>x.word===w.word)||w;
   const d=kidWord(w);let phase=0,settled=false,theme=preferences.interest;const available=interestExamples(w,d,preferences.favorite);if(!Object.prototype.hasOwnProperty.call(available,theme))theme=available.star?'star':'life';
   const render=()=>{
@@ -2377,7 +2522,7 @@ function stepWordV4(card,{w},next,finishLabel='누적 쪽지 풀기'){
     const area=card.querySelector('#wordContent'),btn=card.querySelector('#wordGo'),all=card.querySelector('#wordAll');btn.disabled=true;
     if(phase===3){
       all.hidden=true;btn.hidden=true;area.innerHTML='<span class="kid-label">뜻을 알아맞혀요</span><h2>'+esc(d.question)+'</h2><div class="choice wordChoices"></div><p id="wordFeedback" class="hint" role="status"></p>';
-      shuffle(d.choices.map((text,i)=>({text,i}))).forEach(opt=>{const b=document.createElement('button');b.textContent=opt.text;area.querySelector('.choice').appendChild(b);b.onclick=()=>{if(settled)return;if(opt.i!==d.answer){b.disabled=true;b.classList.add('no');area.querySelector('#wordFeedback').textContent='다시 생각해 봐요. '+d.plain;return}settled=true;b.classList.add('ok');area.querySelector('#wordFeedback').textContent='맞아요! '+w.read+'의 뜻을 이해했어요.';btn.hidden=false;btn.disabled=false;btn.textContent=finishLabel;btn.onclick=()=>{if(earnPoints('word',w.id,20)!==null)next()}}});return;
+      shuffle(d.choices.map((text,i)=>({text,i}))).forEach(opt=>{const b=document.createElement('button');b.textContent=opt.text;area.querySelector('.choice').appendChild(b);b.onclick=()=>{if(settled)return;if(opt.i!==d.answer){haeinSay('wrong');b.disabled=true;b.classList.add('no');area.querySelector('#wordFeedback').textContent='다시 생각해 봐요. '+d.plain;return}settled=true;haeinSay('correct');b.classList.add('ok');area.querySelector('#wordFeedback').textContent='맞아요! '+w.read+'의 뜻을 이해했어요.';btn.hidden=false;btn.disabled=false;btn.textContent=finishLabel;btn.onclick=()=>{if(earnPoints('word',w.id,20)!==null)next()}}});return;
     }
     let text,highlight=w.read;
     if(phase===0){
@@ -2406,7 +2551,7 @@ function finishDayV4(){
   const words=sessionWords(s.start),ids=words.flatMap(w=>[w.id,w.id+1]);ids.forEach(id=>{if(!db.learned.includes(id))db.learned.push(id)});
   db.days[s.date]=[...new Set([...(db.days[s.date]||[]),...ids])];db.wordNext=Math.min(WL.length,Math.max(db.wordNext,s.start+WPD));const ms=s.activeMs||0;db.focus[s.date]={ms,awayN:s.awayN||0};
   const sessionPoints=walletSummary().entries.filter(e=>e.session===s.rewardId).reduce((n,e)=>n+e.points,0);db.lastCompletion={date:s.date,ids,points:sessionPoints};db.pendingReport=null;db.sess=null;if(!save()){db.sess=s;return}ensureReviewItems();
-  curView='complete';app.innerHTML=`<div class="card completion-card"><span class="stampOk">오늘 미션<br>모두 완료!</span><h2>${ids.length}자 × 6번 = ${ids.length*6}번!</h2><p>획순을 지키며 끝까지 써냈어요.</p><div class="score">이번 학습 ${sessionPoints.toLocaleString()}P</div><p class="muted">집중 시간 ${Math.floor(ms/60000)}분 ${Math.floor(ms%60000/1000)}초 · 기본 학습 한도 1,000P</p><p class="hz" style="font-size:28px">${words.map(w=>w.word).join(' · ')}</p><div class="row" style="justify-content:center"><button class="sun" id="rep">부모님께 리포트 공유</button><button class="pri" data-go="sentenceHub">나만의 문장 만들기 · +50P</button><button class="ghost" data-go="home">첫 화면으로</button></div></div>${walletHTML()}`;$('#rep').onclick=()=>sendReport(s.date);bindNavigation();
+  curView='complete';haeinSay('dayDone',{force:true});app.innerHTML=`<div class="card completion-card"><span class="stampOk">오늘 미션<br>모두 완료!</span><h2>${ids.length}자 × 6번 = ${ids.length*6}번!</h2><p>획순을 지키며 끝까지 써냈어요.</p><div class="score">이번 학습 ${sessionPoints.toLocaleString()}P</div><p class="muted">집중 시간 ${Math.floor(ms/60000)}분 ${Math.floor(ms%60000/1000)}초 · 기본 학습 한도 1,000P</p><p class="hz" style="font-size:28px">${words.map(w=>w.word).join(' · ')}</p><div class="row" style="justify-content:center"><button class="sun" id="rep">부모님께 리포트 공유</button><button class="pri" data-go="sentenceHub">나만의 문장 만들기 · +50P</button><button class="ghost" data-go="home">첫 화면으로</button></div></div>${walletHTML()}`;$('#rep').onclick=()=>sendReport(s.date);bindNavigation();
 }
 function learnV4(list,i=0,onDone){
   disposeLesson();list=list||[];if(!list.length)return go('bookIdx');const c=list[i];
@@ -2432,11 +2577,14 @@ applyPreferences();
 
 /* ===== 라우터 ===== */
 let curView='home';
+haeinInit();
 function go(v){
+  haeinStop();if(haeinBar)haeinBar.hidden=true;
   window.scrollTo(0,0);
   disposeLesson();
   if(v!=='parent')parentOK=false;
-  curView=v;({home,daily,bookIdx,fast,exam,record,recall,studyCheck,reviewHub,spacedReview,collection,sentenceHub,wallet:walletView,parent:parentLogin})[v]()
+  curView=v;({home,daily,bookIdx,fast,exam,record,recall,studyCheck,reviewHub,spacedReview,collection,sentenceHub,wallet:walletView,parent:parentLogin})[v]();
+  if(['recall','spacedReview','reviewHub','fast','exam'].includes(v))haeinSay('review',{force:true});
 }
 $('#homeBtn').onclick=()=>go('home');
 $('#parentBtn').onclick=()=>go('parent');

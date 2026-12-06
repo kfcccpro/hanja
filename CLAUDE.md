@@ -71,3 +71,8 @@
 - sentenceHub, sentenceEditor, parentSentences: 학습 완료 단어에서 선택, OS 키보드 받아쓰기 또는 직접 입력, 부모 승인. 자동 AI 판정 없음.
 - wallet.sentences와 awards는 같은 localStorage 저장 동작으로 기록. sentenceKey(학습일,교재 ID,단어 ID)로 중복 방지. 재도전 허용, 승인당 50P, 일별 최대 5개. 기본 적립 1000P는 baseToday로 계산, sentence는 별도. 부모 비밀번호 인증 화면을 거치며 부모 모드를 나갈 때 parentOK 초기화.
 - 사용자 작성 문장은 esc 또는 textContent로만 화면에 표시. 외부 전송 금지, ChatGPT 검토용 텍스트는 보호자가 식별정보를 제거해 수동 복사. 자동 API 및 녹음은 개인정보·연령 요건·ZDR 및 비밀키 관리 검증 없이는 추가하지 않는다.
+
+## V4.5 해인 도우미
+- HAEIN_LINES/HAEIN_GROUPS/haeinSay: 50개 고정 ID, 학습·보상 이벤트에만 연결. 음색이나 음성을 앱 내에서 합성하지 않는다. ID는 H01~R06 범위의 실제 목록에서만 허용.
+- IndexedDB taei_haein_assets_v1, assets(id,blob)로 저장. 사용자가 등록한 음성 및 그림을 공개 GitHub, 외부 서비스에 전송하지 않는다. JSON 팩 format=taei-haein-v1, assets=[{id,mime,data(base64)}]. 기존 PREF_KEY, WALLET_KEY, 교재 및 기록 KEY 변경 금지.
+- 사용자 동작으로 재생 허용, 음성 1개만 재생, 중요 이벤트 우선. 문장 입력·탭 숨김·화면 전환 시 정지, TTS와 겹치지 않음. 낮은 빈도 기본. 음성 누락 시 말풍선만 표시. 기존 듀오 이미지를 학생 화면에서 사용하지 않는다.
