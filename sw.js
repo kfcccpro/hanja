@@ -2,9 +2,9 @@
    - index.html: 인터넷 먼저(최신 버전 우선), 안 되면 저장본
    - 글꼴·획순 데이터(jsdelivr, Google Fonts): 저장본 먼저, 뒤에서 새로 받아 갱신
    앱 파일 구성을 바꾸면 VERSION 숫자를 올릴 것 */
-const VERSION = 'hanja-v3';
+const VERSION = 'hanja-v4-character-1';
 const CORE = ['./', './index.html', './manifest.webmanifest',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/icon-maskable-512.png'];
+  './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/icon-maskable-512.png', './icons/character-duo.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

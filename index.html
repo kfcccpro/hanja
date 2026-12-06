@@ -232,9 +232,161 @@ button.big{font-size:24px;padding:18px}.stepTag{background:#e8e0f3;color:#302449
 .microExplain{background:var(--paper);color:var(--ink);font-size:clamp(21px,3.4vw,32px);font-weight:650;line-height:1.6;border-radius:18px;padding:20px;text-align:center;max-width:720px;width:100%;box-sizing:border-box}
 .microContent .wordBig{font-size:clamp(70px,13vw,128px)}.hePrompt{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.hePrompt .grid{flex-basis:220px}.heIn{min-height:90px;max-width:100%;font-size:30px}.pad.done{border-color:var(--leaf)}.pad.done:after{color:var(--leaf)}
 @media(max-width:550px){.hePrompt{gap:12px}.hePrompt .grid{flex-basis:100%}.microContent{min-height:200px}.note5{gap:8px}}
+/* V4: shared learning components and optional comic character theme. */
+.mode-switch{display:flex;align-items:stretch;gap:8px;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:22px;max-width:520px}
+.mode-option{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;background:transparent;border:1px solid transparent;font-size:16px;padding:10px 14px;line-height:1.35;text-align:center}
+.mode-option small{display:block;font-family:inherit;font-size:12px;font-weight:500;letter-spacing:0;color:var(--sub)}
+.mode-option[aria-pressed="true"],.mode-option.selected,.mode-option.on{background:var(--ink);color:var(--card)}
+.mode-option[aria-pressed="true"] small,.mode-option.selected small,.mode-option.on small{color:inherit;opacity:.85}
+.mode-caption{margin:8px 2px 18px;font-size:13px;color:var(--sub)}
+.adventure-hero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(230px,.9fr);align-items:center;gap:16px;overflow:hidden;padding:32px;border-radius:28px;background:var(--ink);color:var(--card)}
+.hero-copy{position:relative;z-index:2;min-width:0}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;background:#e8e0f3;color:#302449;font-size:13px;font-weight:750;letter-spacing:.02em}
+.hero-title{font-size:clamp(34px,5.4vw,58px);line-height:1.2;letter-spacing:-.055em;margin:16px 0 12px;word-break:keep-all}
+.hero-title span{display:block}.hero-title em{font-style:normal}
+.hero-description{font-size:16px;line-height:1.7;margin:0 0 18px;max-width:33em;word-break:keep-all}
+.hero-art{display:block;width:100%;max-width:460px;height:auto;max-height:340px;object-fit:contain;align-self:end;justify-self:center;position:relative;z-index:1}
+div.hero-art{aspect-ratio:3/2}.hero-art img{width:100%;height:100%;object-fit:contain;display:block}
+.hero-bubble{display:inline-block;position:relative;background:#fff;color:#202024;padding:9px 15px;border:2px solid #202024;border-radius:18px;font-size:15px;font-weight:750;max-width:260px;line-height:1.5;margin-bottom:8px}
+.hero-bubble:after{content:"";position:absolute;bottom:-8px;right:26px;width:12px;height:12px;background:#fff;border-right:2px solid #202024;border-bottom:2px solid #202024;transform:skewY(18deg) rotate(35deg)}
+.hero-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:18px}.hero-actions button{min-height:54px}
+.adventure-hero button.pri{background:#fff;color:#202024}.adventure-hero .muted{color:#e5e1ed}.adventure-hero .streak{margin-top:14px}
+.wallet-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px 18px;background:var(--card);border:1px solid var(--line);padding:20px 24px;border-radius:22px;margin:18px 0}
+.wallet-bar h2,.wallet-bar h3{margin:0;font-size:18px}.wallet-bar p{margin:3px 0;font-size:14px}.wallet-amount{font-family:'Jua',sans-serif;font-size:30px;line-height:1.25;letter-spacing:-.02em;white-space:nowrap}.wallet-amount small{font-family:inherit;font-size:16px}.wallet-bar .prog{grid-column:1/-1;margin:0}.wallet-meta{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--sub)}
+.section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:24px 0 12px}.section-heading h2{margin:0;font-size:22px}.section-heading p{margin:0;font-size:13px;color:var(--sub)}
+.mission-map{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;padding:20px 0 8px;margin:0 0 16px}
+.mission-map:before{content:"";position:absolute;left:9%;right:9%;top:45px;border-top:3px dashed var(--line);z-index:0}
+.mission-node{position:relative;z-index:1;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:flex-start;border:0;background:transparent;min-width:0;min-height:90px;padding:0 3px;line-height:1.35;text-align:center;font-size:15px;box-shadow:none!important}
+.mission-node .node-number,.mission-node>i{display:grid;place-items:center;min-width:50px;width:50px;height:50px;border-radius:50%;font-size:23px;background:var(--card);color:var(--sub);border:2px solid var(--line);font-family:'Jua',sans-serif;font-style:normal}
+.mission-node small{display:block;font-size:12px;color:var(--sub);font-weight:500}.mission-node.done .node-number,.mission-node.done>i{background:var(--leaf);border-color:var(--leaf);color:white}.mission-node.current .node-number,.mission-node.now .node-number,.mission-node.current>i,.mission-node.now>i{background:var(--sky);border-color:var(--sky);color:white;box-shadow:0 0 0 5px color-mix(in srgb,var(--sky) 15%,transparent)}
+.mission-node:disabled{opacity:1;cursor:default}.mission-node:disabled .node-number{color:var(--sub)}
+.kid-card{padding:22px;border-radius:22px;background:var(--paper);text-align:center;border:1px solid var(--line);width:100%;max-width:740px;margin:0 auto}
+.kid-card h2,.kid-card h3{margin:0 0 12px}.kid-card p{margin:10px 0;font-size:clamp(20px,3vw,28px);line-height:1.75;word-break:keep-all;overflow-wrap:anywhere}.kid-card .muted{font-size:14px}.kid-card .hz{color:var(--ink)}
+.kid-label{display:inline-block;background:var(--card);color:var(--sub);font-size:13px;font-weight:750;padding:3px 10px;border-radius:8px;margin-bottom:8px}
+.kid-word{font-family:'Jua','Gowun Dodum',sans-serif;font-size:clamp(34px,6vw,54px);line-height:1.3;margin:8px 0}.kid-meaning{font-size:clamp(23px,3.8vw,32px);font-weight:750;line-height:1.7;word-break:keep-all;margin:10px 0}
+.kid-card mark,.story-panel mark{background:#fff1a9;color:inherit;border-radius:5px;padding:1px 5px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.kid-reveal{animation:kid-slide .42s ease-out both}.kid-reveal.pop{animation:kid-pop .48s cubic-bezier(.2,.8,.35,1.15) both}.kid-reveal.ink{animation:kid-ink .5s ease-out both}
+.word-combine{display:flex;gap:clamp(10px,3vw,30px);align-items:center;justify-content:center;margin:16px 0;flex-wrap:wrap}
+.word-combine .char-token,.word-combine>span.hz,.word-combine>b.hz{font-family:var(--hanja);font-size:clamp(58px,10vw,100px);line-height:1.15;display:grid;place-items:center;min-width:96px;padding:12px 18px;border-radius:18px;background:var(--paper);color:var(--ink)}
+.word-combine .plus{font-family:'Jua',sans-serif;font-size:30px;color:var(--sub)}.word-combine small{display:block;font-family:'Gowun Dodum',sans-serif;font-size:18px;line-height:1.5;letter-spacing:0;margin-top:10px}
+.story-panel{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:22px;max-width:740px;width:100%;margin:12px auto;position:relative;color:var(--ink)}
+.story-panel p{font-size:clamp(20px,3vw,28px);line-height:1.8;margin:10px 0;word-break:keep-all}.story-panel .muted{font-size:13px}.story-panel .story-avatar{width:70px;height:60px;object-fit:contain;display:block}.story-panel .story-tag{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--card);font-size:13px;font-weight:750}
+.sentence-bit{display:inline-block;margin-right:.24em;animation:kid-slide .35s both}.sentence-bit:last-child{margin-right:0}
+.points-pop{position:fixed;left:50%;top:82px;z-index:40;pointer-events:none;transform:translateX(-50%);padding:10px 20px;border-radius:99px;background:#fff1a9;color:#24221c;font-family:'Jua',sans-serif;font-size:24px;border:2px solid #24221c;box-shadow:3px 4px 0 #24221c;animation:points-arrive 1.8s ease both;white-space:nowrap}
+.stage-reward{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;border-radius:99px;padding:4px 10px;background:var(--paper);color:var(--sub);font-size:13px;font-weight:750}.stage-heading{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}.stage-heading .stepTag{margin:0}
+.reward-ledger{margin-top:16px}.reward-ledger li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:10px 0;line-height:1.5;font-size:15px}.reward-ledger ul{padding:0;list-style:none}.reward-ledger strong{white-space:nowrap}.ledger-detail{color:var(--sub);font-size:12px;display:block}
+.parent-choice{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.parent-choice select{font:inherit;max-width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}.parent-choice input{width:min(100%,280px)}
+.empty-wallet{text-align:center;padding:24px 16px;color:var(--sub);font-size:16px}.status-note{padding:12px 16px;border:1px solid var(--line);border-radius:14px;font-size:14px;line-height:1.7;background:var(--paper)}
+@keyframes kid-slide{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes kid-pop{from{opacity:0;transform:scale(.84) rotate(-3deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes kid-ink{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+@keyframes points-arrive{0%{opacity:0;transform:translate(-50%,12px) scale(.9)}18%,75%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-22px) scale(.95)}}
+
+/* Character mode keeps decoration outside the writing area. */
+body[data-theme="character"]{--paper:#fffbee;--card:#fffef9;--ink:#242824;--sub:#596359;--line:#d7dfcd;--sky:#007b62;--seal:#b83b48;--leaf:#008569;--sun:#ffe74a;--comic-pink:#ffc0d5;--comic-blue:#bce6f5;--comic-orange:#ffb75e;--comic-edge:#232924;background-color:var(--paper);background-image:radial-gradient(#dce5c5 .9px,transparent .9px);background-size:16px 16px;font-family:'Gowun Dodum',system-ui,sans-serif;font-weight:600}
+body[data-theme="character"] h1,body[data-theme="character"] h2,body[data-theme="character"] h3,body[data-theme="character"] button,body[data-theme="character"] .jua,body[data-theme="character"] .heroDay,body[data-theme="character"] .step span.t,body[data-theme="character"] .stepTag{font-family:'Jua','Gowun Dodum',sans-serif;font-weight:400;letter-spacing:0}
+body[data-theme="character"] header{background:#fffdf5;border-bottom:3px solid var(--comic-edge);padding-top:13px;padding-bottom:13px}
+body[data-theme="character"] header h1{font-size:23px;letter-spacing:-.03em}
+body[data-theme="character"] header .seal{background:#ffe74a;color:var(--comic-edge);border:2px solid var(--comic-edge);border-radius:12px;transform:rotate(-5deg);box-shadow:2px 2px 0 var(--comic-edge)}
+body[data-theme="character"] header button{background:#fffdf5;border:2px solid var(--comic-edge);font-size:16px;padding:8px 14px;min-height:44px;box-shadow:2px 2px 0 var(--comic-edge)}
+body[data-theme="character"] main{max-width:1090px}
+body[data-theme="character"] button{border:2px solid var(--comic-edge);background:#fffdf5;border-radius:16px;color:var(--comic-edge);box-shadow:3px 3px 0 var(--comic-edge);transition:transform .12s,box-shadow .12s}
+body[data-theme="character"] button:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--comic-edge)}
+body[data-theme="character"] button:focus-visible{outline:3px solid #e28318;outline-offset:4px}
+body[data-theme="character"] button.pri,body[data-theme="character"] button.sun{background:#ffe74a;color:#242824}
+body[data-theme="character"] button.ok{background:#007b62;color:white}body[data-theme="character"] button.no{background:#a63142;color:#fff}
+body[data-theme="character"] button.ghost{background:#fffdf5;border:2px solid var(--comic-edge)}
+body[data-theme="character"] button:disabled{box-shadow:none;opacity:.48;transform:none}
+body[data-theme="character"] .card,body[data-theme="character"] .step{border:2px solid var(--comic-edge);border-radius:24px;box-shadow:4px 4px 0 #242824;background:var(--card)}
+body[data-theme="character"] .stepCard{box-shadow:4px 4px 0 #cbd7bd;background:#fffef9}
+body[data-theme="character"] .stepTag{background:#ffe74a;color:var(--comic-edge);border:2px solid var(--comic-edge);border-radius:10px;padding:5px 12px;font-size:17px;transform:rotate(-1deg)}
+body[data-theme="character"] .muted{color:#586254}
+body[data-theme="character"] .mode-switch{border:2px solid var(--comic-edge);border-radius:18px;background:white;box-shadow:3px 3px 0 #dce6ce}
+body[data-theme="character"] .mode-option{border:0;box-shadow:none;font-size:18px;border-radius:12px;min-height:52px;background:transparent}
+body[data-theme="character"] .mode-option[aria-pressed="true"],body[data-theme="character"] .mode-option.selected,body[data-theme="character"] .mode-option.on{background:#007b62;color:#fff;box-shadow:none}
+body[data-theme="character"] .adventure-hero{background:#00876f;border:3px solid var(--comic-edge);box-shadow:6px 6px 0 var(--comic-edge);border-radius:28px;color:#fff;min-height:340px;padding:30px 28px 24px;gap:4px}
+body[data-theme="character"] .adventure-hero:before{content:"";position:absolute;width:270px;height:270px;border:2px dashed #ffffff38;border-radius:50%;right:-100px;top:-140px;z-index:-1;transform:rotate(-20deg)}
+body[data-theme="character"] .adventure-hero:after{content:"";position:absolute;inset:auto -35px -95px 44%;height:190px;background:#73b83a;border:3px solid var(--comic-edge);border-radius:50% 50% 0 0;transform:rotate(-10deg);z-index:-1}
+body[data-theme="character"] .hero-eyebrow{background:#ffc0d5;color:#242824;border:2px solid var(--comic-edge);border-radius:11px;box-shadow:2px 2px 0 var(--comic-edge);font-family:'Jua',sans-serif;font-size:14px;padding:5px 12px;transform:rotate(-3deg);letter-spacing:0}
+body[data-theme="character"] .hero-title{font-family:'Jua',sans-serif;letter-spacing:-.015em;line-height:1.15;font-size:clamp(38px,5.7vw,64px);font-weight:400;color:#ffe74a;text-shadow:3px 3px 0 #232924, -1px -1px 0 #232924,1px -1px 0 #232924,-1px 1px 0 #232924;margin:17px 0 14px}
+body[data-theme="character"] .hero-title span:nth-child(2){color:#fffdf1}
+body[data-theme="character"] .hero-description{color:#fffef3;font-size:17px;font-weight:600;line-height:1.8}
+body[data-theme="character"] .adventure-hero .muted{color:#f0f8e9}
+body[data-theme="character"] .hero-art{max-width:470px;max-height:320px;filter:drop-shadow(3px 5px 0 #003f3b33);margin-bottom:-4px}
+body[data-theme="character"] .hero-bubble{font-family:'Jua',sans-serif;border:2px solid var(--comic-edge);color:#242824;font-size:17px;box-shadow:3px 3px 0 #004b3e;transform:rotate(2deg)}
+body[data-theme="character"] .hero-actions button.pri,body[data-theme="character"] .adventure-hero>button.pri{background:#ffe74a;color:#242824;font-size:21px;padding:13px 25px}
+body[data-theme="character"] .hero-actions button.ghost{color:#242824;background:#fffdf5}
+body[data-theme="character"] .adventure-hero .streak{background:#fff8b4;border:1px solid #242824;color:#242824}
+body[data-theme="character"] .practiceHero{background:#00876f;color:#fff;border:3px solid var(--comic-edge);box-shadow:5px 5px 0 var(--comic-edge)}
+body[data-theme="character"] .practiceHero .muted{color:#f0f8e9}body[data-theme="character"] .practiceHero button.pri{background:#ffe74a;color:#242824}
+body[data-theme="character"] .wallet-bar{background:#fff6bf;border:2px solid var(--comic-edge);box-shadow:4px 4px 0 #e1c85d;border-radius:21px;padding:18px 22px;margin-top:22px}
+body[data-theme="character"] .wallet-bar h2,body[data-theme="character"] .wallet-bar h3{font-size:21px;color:#242824}.wallet-bar .wallet-icon{display:inline-block;font-size:25px;margin-right:5px;vertical-align:middle}
+body[data-theme="character"] .wallet-amount{font-size:32px;color:#193c2b}body[data-theme="character"] .wallet-meta{color:#63561b}
+body[data-theme="character"] .prog{height:11px;border:1.5px solid var(--comic-edge);background:#eeeedd;border-radius:99px}
+body[data-theme="character"] .prog>div{background:#00a078;border-right:1px solid var(--comic-edge)}
+body[data-theme="character"] .wallet-bar .prog{background:#fffdf0}.wallet-bar .prog>div{min-width:0}
+body[data-theme="character"] .mission-map:before{border-top:3px dashed #92ac73}
+body[data-theme="character"] .mission-node{background:transparent;border:0;box-shadow:none!important;border-radius:10px;font-size:17px;min-height:98px;color:#242824}
+body[data-theme="character"] .mission-node:disabled{opacity:1}
+body[data-theme="character"] .mission-node .node-number,body[data-theme="character"] .mission-node>i{background:#f4f4e7;color:#677560;border:2px solid var(--comic-edge);box-shadow:2px 3px 0 #cad4b9}
+body[data-theme="character"] .mission-node.done .node-number,body[data-theme="character"] .mission-node.done>i{background:#00876f;color:#fff;box-shadow:2px 3px 0 #242824}
+body[data-theme="character"] .mission-node.current .node-number,body[data-theme="character"] .mission-node.now .node-number,body[data-theme="character"] .mission-node.current>i,body[data-theme="character"] .mission-node.now>i{background:#ffe74a;color:#242824;transform:rotate(-5deg);box-shadow:3px 3px 0 #242824}
+body[data-theme="character"] .path .step{background:#fffef9;padding:22px;box-shadow:4px 4px 0 #cbd7bd;gap:6px}
+body[data-theme="character"] .path .step:nth-child(2){background:#fff4de}body[data-theme="character"] .path .step:nth-child(3){background:#eaf7ff}body[data-theme="character"] .path .step:nth-child(4){background:#ffedf3}
+body[data-theme="character"] .path .step span.t{font-size:23px}body[data-theme="character"] .path .step .big{display:grid;place-items:center;width:54px;height:54px;border:2px solid var(--comic-edge);border-radius:16px;background:#fffef9;transform:rotate(-5deg);font-size:30px;margin-bottom:5px}
+body[data-theme="character"] .kid-card{background:#fff8d6;border:2px solid var(--comic-edge);border-radius:22px;box-shadow:4px 4px 0 #e3d7a1}
+body[data-theme="character"] .kid-label{background:#ffe74a;color:#242824;border:1.5px solid var(--comic-edge);font-family:'Jua',sans-serif;font-size:15px;transform:rotate(-2deg)}
+body[data-theme="character"] .kid-word{color:#006b57}.kid-card .word-read{color:var(--ink)}
+body[data-theme="character"] .kid-card mark,body[data-theme="character"] .story-panel mark{background:#ffe74a;border-bottom:2px solid #c58d22;color:#242824}
+body[data-theme="character"] .word-combine .char-token,body[data-theme="character"] .word-combine>span.hz,body[data-theme="character"] .word-combine>b.hz{background:#e3f2e9;border:2px solid var(--comic-edge);box-shadow:4px 4px 0 #c4dbc5;transform:rotate(-3deg)}
+body[data-theme="character"] .word-combine .char-token:nth-of-type(2),body[data-theme="character"] .word-combine>span.hz:last-child{background:#fff0ba;transform:rotate(3deg)}
+body[data-theme="character"] .story-panel{background:#eaf7ff;border:2px solid var(--comic-edge);box-shadow:4px 4px 0 #b8d8e6;border-radius:22px}
+body[data-theme="character"] .story-panel.star{background:#fff0f6;box-shadow:4px 4px 0 #e7bed0}
+body[data-theme="character"] .story-panel .story-tag{background:#ffc0d5;border:1.5px solid var(--comic-edge);color:#242824;font-family:'Jua',sans-serif;font-size:15px}
+body[data-theme="character"] .stage-reward{background:#fff3b6;border:1px solid #c0a44b;color:#5c4b0a}
+body[data-theme="character"] .microExplain{background:#fff8d6;border:1px solid #e5d798}
+body[data-theme="character"] .microProgress i{background:#dfe7d5}body[data-theme="character"] .microProgress i.on{background:#00876f}
+body[data-theme="character"] .choice button{background:#fffef9;border:2px solid #50634c;box-shadow:3px 3px 0 #d0d9c5;border-radius:18px;font-size:23px}
+body[data-theme="character"] .choice button.ok{background:#d8f5e8;color:#164c35}body[data-theme="character"] .choice button.no{background:#ffe7ed;color:#922b40}
+body[data-theme="character"] .heIn{background:#fff;border-color:#a6b79b;border-radius:16px}.heIn::placeholder{font-size:22px}
+body[data-theme="character"] .wchip{font-family:'Jua',sans-serif;font-weight:400;font-size:22px;background:#fafaf0;border:2px solid #c3d1b7;border-radius:14px;padding:8px 16px}
+body[data-theme="character"] .wchip.now{background:#fff6bc;border-color:#242824;box-shadow:2px 2px 0 #242824}body[data-theme="character"] .wchip.done{background:#007b62;border-color:#007b62;color:white}
+body[data-theme="character"] .flow .fl.now{color:#006c56}body[data-theme="character"] .focusTime{color:#006a55}
+body[data-theme="character"] .strokeSquare{border:2px solid #65735f;border-radius:14px;box-shadow:none;background:white}
+body[data-theme="character"] .strokePause{font-size:14px;box-shadow:none;border-color:#a0b293;min-height:44px}
+body[data-theme="character"] .tabs button.on{background:#007b62;color:white}
+body[data-theme="character"] .toast{background:#242824;color:#fffdf0;border:2px solid #fffdf0;box-shadow:0 3px 12px #0002}
+body[data-theme="character"] .book{background:#fff1a8;color:#53430b;border:1px solid #bca15a}
+body[data-theme="character"] .pill.wait{background:#fff0ad;color:#574714;border-color:#c1a45b}
+body[data-theme="character"] .points-pop{background:#ffe74a;color:#242824}
+
+@media(min-width:760px) and (max-width:1024px){.adventure-hero{grid-template-columns:minmax(0,1fr) minmax(220px,.9fr)}body[data-theme="character"] .hero-title{font-size:52px}body[data-theme="character"] .hero-art{max-height:295px}.hero-description{font-size:16px}}
+@media(max-width:700px){.adventure-hero{grid-template-columns:minmax(0,1fr) minmax(155px,.75fr);padding:22px;gap:0}.hero-title{font-size:36px}.hero-description{font-size:14px}.hero-art{max-height:250px}.hero-eyebrow{font-size:12px}.hero-bubble{font-size:13px}.wallet-bar{padding:17px 18px}.mission-map{gap:6px}.mission-node{font-size:14px}.mission-node .node-number,.mission-node>i{width:44px;min-width:44px;height:44px}.mission-map:before{top:42px}.mission-node small{font-size:11px}.kid-card,.story-panel{padding:18px}.kid-card p,.story-panel p{font-size:21px}.section-heading h2{font-size:20px}body[data-theme="character"] .hero-title{font-size:42px}body[data-theme="character"] .hero-description{font-size:15px}body[data-theme="character"] .hero-art{max-height:260px}body[data-theme="character"] .adventure-hero{min-height:290px;padding:24px 20px}body[data-theme="character"] .path .step{padding:16px}body[data-theme="character"] .path .step span.t{font-size:21px}}
+@media(max-width:500px){.mode-switch{max-width:100%;border-radius:18px}.mode-option{font-size:14px;padding:8px 10px}.mode-option small{font-size:11px}.mode-caption{font-size:12px;margin-bottom:14px}.adventure-hero{grid-template-columns:1fr;padding:22px 20px}.hero-copy{z-index:2}.hero-title{font-size:40px}.hero-description{font-size:15px;max-width:100%}.hero-art{max-width:260px;max-height:190px;justify-self:end;margin-top:-5px}.hero-actions{margin-top:15px}.hero-actions button{width:100%}.hero-bubble{margin-top:8px}.wallet-bar{gap:8px 12px}.wallet-amount{font-size:26px}.wallet-bar h2{font-size:17px}.wallet-bar p{font-size:12px}.wallet-meta{font-size:12px}.section-heading{align-items:flex-start}.section-heading p{font-size:11px;max-width:120px;text-align:right}.mission-map{gap:3px;padding-top:16px;margin-bottom:6px}.mission-node .node-number,.mission-node>i{width:42px;min-width:42px;height:42px;font-size:20px}.mission-map:before{top:36px}.mission-node{font-size:13px;padding:0;min-height:86px}.mission-node small{font-size:10px}.kid-card,.story-panel{padding:17px 14px;border-radius:18px}.kid-card p,.story-panel p{font-size:20px;line-height:1.8}.word-combine{gap:12px}.word-combine .char-token,.word-combine>span.hz,.word-combine>b.hz{min-width:80px;padding:12px 15px;font-size:64px}.word-combine small{font-size:16px}.points-pop{top:76px;font-size:20px}body[data-theme="character"] header h1{font-size:17px}body[data-theme="character"] header button{padding:7px 10px;font-size:13px;min-height:40px;box-shadow:2px 2px 0 #242824}body[data-theme="character"] main{padding-left:14px;padding-right:16px}body[data-theme="character"] .mode-option{font-size:16px}body[data-theme="character"] .adventure-hero{padding:22px 22px 8px;min-height:0;box-shadow:4px 4px 0 #242824}body[data-theme="character"] .hero-title{font-size:43px;margin:16px 0 10px}body[data-theme="character"] .hero-title span{display:inline}body[data-theme="character"] .hero-title span+span:before{content:' ';white-space:pre}body[data-theme="character"] .hero-description{font-size:15px;line-height:1.8;margin-bottom:8px}body[data-theme="character"] .hero-art{max-width:270px;max-height:185px;justify-self:center;margin-top:4px;margin-bottom:-6px}body[data-theme="character"] .adventure-hero:after{inset:auto -20px -100px 10%}body[data-theme="character"] .hero-actions button.pri{font-size:21px;min-height:53px;padding:10px 16px}body[data-theme="character"] .wallet-bar{padding:16px 16px;box-shadow:3px 3px 0 #e1c85d}body[data-theme="character"] .wallet-amount{font-size:28px}body[data-theme="character"] .wallet-bar h2,body[data-theme="character"] .wallet-bar h3{font-size:19px}body[data-theme="character"] .mission-node{font-size:15px}body[data-theme="character"] .path .step{padding:15px;min-height:160px}body[data-theme="character"] .path .step span.t{font-size:20px}body[data-theme="character"] .path .step .big{width:46px;height:46px;font-size:27px;border-radius:12px}body[data-theme="character"] .choice button{font-size:20px;padding:15px 12px}body[data-theme="character"] .card{padding:19px}}
+@media(prefers-reduced-motion:reduce){.kid-reveal,.sentence-bit,.points-pop{animation:none!important;transform:none}.points-pop{transform:translateX(-50%)}body[data-theme="character"] button{transition:none!important}}
+body[data-motion="reduce"] *,html[data-motion="reduce"] *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+body[data-motion="reduce"] .points-pop,html[data-motion="reduce"] .points-pop{transform:translateX(-50%)}
+
+.strictWriteHead{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin:14px 0}.strictWriteTitle{font-size:24px;margin:0 0 9px}.strictWriteTip{margin:0;color:var(--muted,#67727e);line-height:1.6}.strictWriteChar{display:flex;align-items:center;gap:12px}.strictWriteChar>.hz{font-size:44px}.strictWriteChar>b{font-size:20px}.strictWriteRounds{display:flex;justify-content:center;gap:12px;margin:22px auto}.strictRound{width:36px;height:36px;border:2px solid #dce0e7;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#737d88;background:#fff}.strictRound.active{background:#fff1b9;border-color:#b48b17;color:#4a3700;box-shadow:0 0 0 4px #fff9e5}.strictRound.done{background:#d7f0e4;border-color:#287a59;color:#1b6949}.strictWriteLayout{display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap}.strictWriteBoard{position:relative;max-width:100%;flex:none;border:2px solid #9ca9b2;border-radius:20px;background-color:#fff;background-image:linear-gradient(90deg,transparent calc(50% - .5px),#eed7d7 calc(50% - .5px),#eed7d7 calc(50% + .5px),transparent calc(50% + .5px)),linear-gradient(0deg,transparent calc(50% - .5px),#eed7d7 calc(50% - .5px),#eed7d7 calc(50% + .5px),transparent calc(50% + .5px));overflow:hidden;box-sizing:content-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.strictWriteMount,.strictWriteGuide,.strictWritePointer{position:absolute;inset:0;width:100%;height:100%}.strictWriteMount>svg{display:block;overflow:visible}.strictWriteGuide{pointer-events:none}.strictWritePointer{z-index:2;touch-action:none;cursor:crosshair}.strictWriteSide{max-width:270px;min-width:220px;flex:1}.strictWriteCount{font-weight:800;font-size:22px}.strictWriteMessage{min-height:52px;font-size:17px;line-height:1.65}.strictWriteSide button{display:block;width:100%;margin:10px 0}.strictWriteSide .strictWriteInput{font-size:13px;line-height:1.6}.strictWriteUnavailable{display:flex;align-items:center;justify-content:center;flex-direction:column;height:100%;text-align:center;padding:20px}.strictWriteUnavailable strong{font-size:110px;line-height:1.2;color:#c8ced5}.strictWriteUnavailable p{font-size:16px;line-height:1.6}.strictWriteCompletion{margin-top:24px;padding:20px;border-radius:18px;background:#e6f6eb;text-align:center}.strictWriteCompletion strong,.strictWriteCompletion span{display:block;margin-bottom:12px}.strictWriteCompletion strong{font-size:24px}.strictWriteCompletion button{min-height:48px}.strictWriteRetry[hidden],.strictWriteCompletion[hidden]{display:none!important}@media(max-width:620px){.strictWriteSide{max-width:100%;width:100%;text-align:center}.strictWriteTitle{font-size:21px}.strictWriteChar>.hz{font-size:35px}.strictWriteRounds{gap:10px}.strictWriteHead{margin:10px 0}.strictWriteLayout{gap:16px}.strictWriteMessage{min-height:0}.strictWriteBoard{border-radius:15px}}@media(prefers-reduced-motion:reduce){.strictWriteCompletion,.strictRound{animation:none!important;transition:none!important}}
+
+/* Shared V4 layout. Drawing remains on a white, undecorated surface. */
+[hidden]{display:none!important}
+.daily-top{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}
+.daily-wallet{white-space:nowrap;font-size:16px;background:var(--card);padding:8px 14px;border:1px solid var(--line);border-radius:99px}
+.story-controls{justify-content:space-between;margin-top:20px}.story-controls>.pri{min-width:180px}
+.wordChoices{grid-template-columns:1fr;width:100%;max-width:620px}.wordChoices button{font-size:22px;text-align:left}
+.original-example{width:100%;font-size:15px;color:var(--sub);text-align:left}.original-example p{font-size:17px;line-height:1.8}
+.completion-card{text-align:center}.completion-card .stampOk{width:125px;height:125px;font-size:24px}.completion-card h2{font-size:28px}
+.wallet-link{min-height:32px;font-size:13px;padding:3px 10px!important;box-shadow:none!important}.app-version{text-align:center;margin-top:28px;font-size:12px}
+.preference-panel{padding-bottom:24px;border-bottom:2px solid var(--line);margin-bottom:8px}.preference-panel>label{display:block;margin:18px 0 8px}.preference-panel .parent-choice{margin:10px 0}
+.payout-list{font-size:16px;line-height:2}.mission-card .mission-map{margin-bottom:0}
+.strictWriteTip{color:var(--sub)}
+body[data-theme="serious"] .kid-reveal,body[data-theme="serious"] .sentence-bit{animation-name:kid-slide;animation-duration:.2s}
+@media(max-width:500px){.daily-top{font-size:16px}.daily-wallet{font-size:13px;padding:7px 10px}.story-controls{gap:10px}.story-controls>.pri{flex:1;min-width:130px;font-size:17px}.story-controls>.ghost{font-size:14px;padding:10px 12px}.wallet-meta{align-items:center}.wordChoices button{font-size:19px}.completion-card .score{font-size:30px}}
+
 </style>
 </head>
-<body>
+<body data-theme="character">
 <header>
   <h1><span class="seal">漢</span>장원 한자</h1>
     <button class="ghost" id="homeBtn">처음으로</button>
@@ -478,7 +630,7 @@ const blank=()=>({wordNext:0,sess:null,learned:[],days:{},wrong:{},exam:null,sub
 let db;
 try{db=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){db=blank()}
 function prune(){for(const k of ['notes','qz','he','heAssist']){const ks=Object.keys(db[k]).sort();while(ks.length>KEEP_DAYS)delete db[k][ks.shift()]}}
-function save(){prune();try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('저장 공간이 부족합니다. 부모 모드 → 설정에서 기록을 정리하세요.')}}
+function save(){prune();try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){toast('저장 공간이 부족합니다. 부모 모드 → 설정에서 기록을 정리하세요.');return false}}
 
 const today=()=>new Date().toLocaleDateString('sv-SE');
 function streakDays(){ // 오늘 아직 안 했으면 어제까지 연속일로 계산(학습 전에 스트릭이 끊긴 것처럼 보이지 않게)
@@ -528,7 +680,7 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.te
 const book=d=>`<span class="book">📖 ${d.page}쪽 · <b>${d.word}</b></span>`;
 function addWrong(id,n=1){db.wrong[id]=Math.max(0,(db.wrong[id]||0)+n);if(!db.wrong[id])delete db.wrong[id]}
 const alive=el=>document.body.contains(el);
-const WL=uniqWords(DATA);          // 단어 48개 (각 단어의 첫 글자 항목)
+const WL=uniqWords(DATA);          // 원본 교재 96단어 (각 단어의 첫 글자 항목)
 const WPD=5;                        // 하루 5단어 = 10자
 const charsOf=w=>[byId(w.id),byId(w.id+1)];
 
@@ -557,8 +709,9 @@ function strokeBox(host,ch,size,opts={}){
 const lessonCache=new Map();let lessonSerial=0;
 function strokeDuration(n,min=3,per=.55){return Math.max(3000,(Math.max(3,Number(min)||3))*1000,n*Math.max(.25,Number(per)||.55)*1000)}
 async function lessonData(c){
+  const override=KOREAN_STROKE_OVERRIDES[c.ch];if(override&&override.strokes.length===Number(c.hoek))return override;
   const key=c.ch+':'+c.hoek;if(lessonCache.has(key))return lessonCache.get(key);
-  const pending=(async()=>{for(const base of ['https://cdn.jsdelivr.net/npm/hanzi-writer-data-jp@0/','https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0/']){
+  const pending=(async()=>{for(const base of ['https://cdn.jsdelivr.net/npm/hanzi-writer-data-acjk@1.0.0/animCJK/Ko/','https://cdn.jsdelivr.net/npm/hanzi-writer-data-jp@0/','https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0/']){
     const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),4500);
     try{const r=await fetch(base+encodeURIComponent(c.ch)+'.json',{signal:ctrl.signal});if(!r.ok)continue;const d=await r.json();
       if(Array.isArray(d.strokes)&&d.strokes.length===Number(c.hoek)&&d.strokes.every(x=>typeof x==='string'&&x.length)&&Array.isArray(d.medians)&&d.medians.length===d.strokes.length&&d.medians.every(m=>Array.isArray(m)&&m.length>=2&&m.every(v=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite))))return d;
@@ -596,7 +749,7 @@ function playStrokeLesson(host,c,{repeat=3,size=220,onEnd=()=>{}}={}){
     function reset(){for(const p of parts){p.shape.setAttribute('mask','url(#'+p.id+')');p.shape.setAttribute('opacity',0);p.median.setAttribute('stroke-dashoffset',p.len)}previous=-1}
     function frame(now){
       if(stopped||!alive(root))return;
-      const dt=last===null?0:Math.min(100,Math.max(0,now-last));last=now;if(!paused&&!document.hidden)elapsed+=dt;
+      const dt=last===null?0:Math.min(100,Math.max(0,now-last));last=now;if(!paused&&!document.hidden&&!(curView==='daily'&&wasAway))elapsed+=dt;
       const k=Math.min(parts.length-1,Math.floor(elapsed/slot));
       for(let i=0;i<parts.length;i++){const p=parts[i],f=Math.max(0,Math.min(1,(elapsed-i*slot)/(slot*(i===parts.length-1?1:.88))));
         if(f>=1){p.shape.removeAttribute('mask');p.shape.setAttribute('opacity',1)}
@@ -677,110 +830,32 @@ const cho=s=>{const c=s.charCodeAt(0)-0xAC00;return c>=0&&c<11172?CHO[(c/588)|0]
 const FIELD='autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"';
 
 /* ===== 오늘의 학습: 한 컬럼 흐름 ===== */
-// 단어마다: [글자: 배우기 → 5번 쓰기 → 훈·음 쓰기] × 2 → 단어 익히기 → 누적 쪽지(1번 단어부터)
+// 단어마다: [글자: 획순 보기 → 6번 쓰기 → 쉬운 이야기·훈음] × 2 → 단어 익히기 → 누적 쪽지(1번 단어부터)
 function buildSteps(start){
   const st=[];
-  WL.slice(start,start+WPD).forEach((w,k)=>{
+  sessionWords(start).forEach((w,k)=>{
     charsOf(w).forEach(c=>{st.push({t:'learn',c,k});st.push({t:'write',c,k});st.push({t:'he',c,k})});
     st.push({t:'word',w,k});st.push({t:'quiz',k,start});
   });
   return st;
 }
-const STEP_NAME={learn:'배우기',write:'5번 쓰기',he:'훈·음 쓰기',word:'단어 익히기',quiz:'누적 쪽지'};
-function startDay(){
-  if(db.wordNext>=WL.length)return toast('교재 끝까지 모두 배웠어요!');
-  db.sess={date:today(),start:db.wordNext,step:0,maxStep:0};save();daily();
-}
+const STEP_NAME={learn:'획순 보기',write:'획순 6번 쓰기',he:'글자 뜻·소리',word:'단어 미션',quiz:'누적 쪽지'};
+function startDay(){return startDayV4()}
+
 function gotoStep(i){ // 뒤로 갔던 단계 범위(maxStep) 안에서만 이동: 안 풀어본 단계로 건너뛰기는 막음
   const s=db.sess;if(!s)return;
   s.step=Math.max(0,Math.min(i,s.maxStep||0));save();daily();
 }
-function daily(){
-  curView='daily'; // home()/startDay()에서 라우터(go) 없이 직접 호출되므로 여기서 명시적으로 표시
-  const s=db.sess;if(!s)return home();
-  const steps=buildSteps(s.start);
-  if(s.step>=steps.length)return finishDay();
-  const canForward=s.step<(s.maxStep||0); // 이전에 도달했던 지점까지만 "다음"으로 되돌아갈 수 있음
-  s.maxStep=Math.max(s.maxStep||0,s.step);save();
-  const cur=steps[s.step],words=WL.slice(s.start,s.start+WPD);
-  const pct=Math.round(s.step/steps.length*100);
-  const firstStepOfWord=k2=>steps.findIndex(st=>st.k===k2);
-  let flow='';
-  words.slice(0,cur.k).forEach((w,i)=>flow+=`<div class="fl">✓ ${i+1}단어 <b class="hz">${w.word}</b> 배우기·쪽지 완료</div>`);
-  steps.forEach((st,i)=>{if(i<s.step&&st.k===cur.k)flow+=`<div class="fl nav" onclick="gotoStep(${i})">✓ ${st.c?`<b class="hz">${st.c.ch}</b> `:st.w?`<b class="hz">${st.w.word}</b> `:''}${STEP_NAME[st.t]}</div>`});
-  flow+=`<div class="fl now">▶ ${cur.c?`<b class="hz">${cur.c.ch}</b> `:cur.w?`<b class="hz">${cur.w.word}</b> `:''}${STEP_NAME[cur.t]}${cur.t==='quiz'?` (1~${cur.k+1}단어)`:''}</div>`;
-  app.innerHTML=`
-  <div class="card">
-    <div class="row" style="justify-content:space-between"><b class="jua" style="font-size:22px">오늘의 학습 · ${Math.floor(s.start/WPD)+1}일차</b><span class="muted">${pct}%</span></div>
-    <div id="focusTime" class="focusTime"></div>
-    <div class="prog" style="margin:8px 0"><div style="width:${pct}%"></div></div>
-    <div class="wchips">${words.map((w,k)=>{const canJump=k<cur.k&&firstStepOfWord(k)<=(s.maxStep||0);
-      return `<span class="wchip ${k<cur.k?'done':k===cur.k?'now':''}${canJump?' nav':''}"${canJump?` onclick="gotoStep(${firstStepOfWord(k)})"`:''}>${k<cur.k?'✓ '+(k+1):k===cur.k?'현재 '+(k+1)+'번째':(k+1)+'번째'}<small>${k<cur.k?'완료':k===cur.k?'학습 중':'예정'}</small></span>`}).join('')}</div>
-    <div class="row navRow" style="justify-content:space-between;margin-top:10px">
-      <button class="ghost" id="prevBtn" ${s.step<=0?'disabled':''}>◀ 이전</button>
-      <button class="ghost" id="nextBtn" ${canForward?'':'disabled'}>다음 ▶</button>
-    </div>
-  </div>
-  <div class="flow">${flow}</div>
-  <div class="card stepCard" id="stepCard"></div>`;
-  $('#prevBtn').onclick=()=>gotoStep(s.step-1);
-  $('#nextBtn').onclick=()=>gotoStep(s.step+1);
-  const card=$('#stepCard');
-  const next=()=>{if(!alive(card))return;s.step++;save();daily()};
-  ({learn:stepLearn,write:stepWrite,he:stepHE,word:stepWord,quiz:stepQuiz})[cur.t](card,cur,next);
-  paintFocus();
-  setTimeout(()=>{if(alive(card))card.scrollIntoView({behavior:'smooth',block:'start'})},60);
-}
+function daily(){return dailyV4()}
 
-function stepLearn(card,{c},next,finishLabel='5번 쓰기 시작'){
-  let phase=0,stop=()=>{};
-  const render=()=>{
-    stop();if(!alive(card))return;
-    card.innerHTML='<div class="stepTag">한자 배우기 · '+(phase+1)+' / 3</div><div class="microProgress"><i class="on"></i><i class="'+(phase>=1?'on':'')+'"></i><i class="'+(phase>=2?'on':'')+'"></i></div><div class="microContent" id="micro"></div><button class="pri big" id="microGo"></button>';
-    const area=card.querySelector('#micro'),btn=card.querySelector('#microGo');
-    if(phase===0){
-      area.innerHTML='<h2>획순을 눈으로 따라가요</h2><div id="strokeLessonHost"></div>';
-      btn.disabled=true;btn.textContent='획순 보는 중…';
-      const replay=document.createElement('button');replay.className='ghost';replay.textContent='다시 보기';replay.hidden=true;area.appendChild(replay);
-      const start=()=>{stop();btn.disabled=true;btn.textContent='획순 보는 중…';replay.hidden=true;stop=playStrokeLesson(area.querySelector('#strokeLessonHost'),c,{repeat:Math.min(5,Math.max(1,Number(db.strokeRepeats)||3)),size:240,onEnd:()=>{if(!alive(btn))return;btn.disabled=false;btn.textContent='뜻과 소리 보기';replay.hidden=false}})};
-      replay.onclick=start;start();
-    }else if(phase===1){
-      area.innerHTML='<div class="microGlyph hz">'+c.ch+'</div><div class="hunEum">'+c.hun+' <span>'+c.eum+'</span></div><p class="say">소리 내어 3번 읽어요.</p>';
-      btn.textContent='글자 이야기 보기';
-    }else{
-      area.innerHTML='<div class="microGlyph hz small">'+c.ch+'</div><div class="meta">부수 <b>'+c.bu+'</b> · <b>'+c.hoek+'</b>획</div><div class="microExplain">'+c.cmp+'</div><p>'+book(c)+'</p>';btn.textContent=finishLabel;
-    }
-    btn.onclick=()=>{if(phase<2){phase++;render()}else{stop();next()}};
-  };render();
-}
+function stepLearn(...args){return stepLearnV4(...args)}
 
 const ALPHA=[0.26,0.13,0.05,0,0]; // 1칸 연하게 → 2칸 더 연하게 → 3칸 아주 희미 → 4·5칸 없음
 function calcCellSize(card){ // 아이패드 기준 큼직하게: 한 줄 최소 3칸(5칸이면 3+2로 줄바꿈) 기준으로 크기 계산
   const w=card.clientWidth||700;
   return Math.min(180,Math.max(125,Math.floor((w-24)/3)-14));
 }
-function stepWrite(card,{c},next){
-  const cs=calcCellSize(card);
-  card.innerHTML='<div class="stepTag">5번 쓰기</div><div class="row" style="gap:18px;align-items:center;flex-wrap:wrap"><div id="mdl"></div><div><div class="hunEum" style="font-size:36px">'+c.hun+' <span>'+c.eum+'</span></div><div class="meta">목표 '+c.hoek+'획 · 한 칸을 쓰면 바로 ✓<br>획을 이어 썼다면 다 썼어요 버튼을 눌러요.</div></div></div><div class="note5" id="g"></div><div class="row" style="justify-content:space-between;margin-top:16px;flex-wrap:wrap;gap:10px"><span class="cnt" id="cnt" aria-live="polite"></span><div class="row" style="gap:10px"><button class="ghost" id="clr">이 칸 지우기</button><button class="pri" id="doneBtn">다 썼어요</button></div></div>';
-  const stop=playStrokeLesson(card.querySelector('#mdl'),c,{repeat:Infinity,size:Math.round(cs*.85)});
-  const pads=[];let cur=0,finished=false;
-  const stat=()=>{const p=pads[cur];card.querySelector('#cnt').textContent=cur>=5?'5 / 5칸 완료':cur+' / 5칸 · 이번 칸 '+(p?p.strokes():0)+'획 (목표 '+c.hoek+'획)'};
-  const setCur=()=>{pads.forEach((p,i)=>{p.lock(i!==cur);p.el.classList.toggle('active',i===cur)});stat()};
-  const advance=()=>{
-    if(finished||cur>=5||!alive(card))return;
-    const p=pads[cur];if(!p.strokes())return toast('한 획 이상 쓴 다음 눌러 주세요');
-    p.lock(true);p.el.classList.remove('active');p.el.classList.add('done');cur++;
-    if(cur<5){setCur();return}
-    finished=true;stop();stat();const d=db.sess.date;db.notes[d]=db.notes[d]||{};db.notes[d][c.id]=joinImg(pads,64,1,1,c.ch);save();toast('✓ 5칸 모두 완료!');next();
-  };
-  for(let k=0;k<5;k++){
-    const p=makePad(card.querySelector('#g'),{cells:1,size:cs,trace:c.ch,alpha:ALPHA[k],onChange:()=>{
-      if(k!==cur||finished)return;stat();if(pads[cur].strokes()>=Math.max(1,Number(c.hoek)))advance();
-    }});
-    const b=document.createElement('div');b.className='num';b.textContent=k+1;p.el.appendChild(b);pads.push(p);
-  }
-  setCur();card.querySelector('#clr').onclick=()=>{if(cur<5){pads[cur].clear();stat()}};card.querySelector('#doneBtn').onclick=advance;
-}
+function stepWrite(...args){return stepWriteV4(...args)}
 
 const normHE=s=>String(s||'').normalize('NFKC').replace(/[\s.,·!?~。、，]/g,'');
 function heMatches(input,answers){return String(answers||'').split(/[\/|]/).some(x=>normHE(x)===normHE(input)&&normHE(x)!=='')}
@@ -815,23 +890,12 @@ function stepHE(card,{c},next){
   btn.onclick=ck;get('heHelp').onclick=help;eum.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)ck()};
 }
 
-function stepWord(card,{w},next,finishLabel='누적 쪽지 풀기'){
-  let phase=0;
-  const stages=[{title:'단어 읽기',html:'<div class="wordBig">'+w.word+'</div><div class="wordRead">'+w.read+'</div>'},{title:'뜻 알아보기',html:'<div class="wordBig">'+w.word+'</div><div class="microExplain">'+w.mean+'</div>'},{title:'문장에서 만나기',html:'<div class="wordRead">'+w.read+'</div><div class="microExplain">'+(w.sent||'교재 예문이 아직 없어요.')+'</div>'}];
-  const render=()=>{
-    const item=stages[phase];card.innerHTML='<div class="stepTag">단어 익히기 · '+(phase+1)+' / '+stages.length+'</div><div class="microContent"><h2>'+item.title+'</h2>'+item.html+'</div><button class="pri big" id="wordGo">'+(phase===stages.length-1?finishLabel:'다음')+'</button>';
-    if(phase===stages.length-1&&(w.nat||w.star)){
-      const more=document.createElement('details');more.style.marginTop='12px';more.innerHTML='<summary>다른 예문 더 보기</summary><div id="oneExample" class="microExplain"></div><button class="ghost" id="otherExample">다음 예문</button>';card.appendChild(more);
-      const examples=[w.nat,w.star].filter(Boolean);let i=0;more.querySelector('#oneExample').textContent=examples[0];const b=more.querySelector('#otherExample');b.hidden=examples.length<2;b.onclick=()=>{i=(i+1)%examples.length;more.querySelector('#oneExample').textContent=examples[i]};
-    }
-    card.querySelector('#wordGo').onclick=()=>{if(phase<stages.length-1){phase++;render()}else next()};
-  };render();
-}
+function stepWord(...args){return stepWordV4(...args)}
 
 function stepQuiz(card,{k,start},next){
   const date=db.sess.date,tag=`${start}-${k}`;
   db.qz[date]=(db.qz[date]||[]).filter(r=>r.tag!==tag); // 다시 풀면 이전 기록 교체
-  const items=[];WL.slice(start,start+k+1).forEach(w=>{items.push({type:'read',w});items.push({type:'write',w})});
+  const items=[];sessionWords(start).slice(0,k+1).forEach(w=>{items.push({type:'read',w});items.push({type:'write',w})});
   let i=0,okN=0;
   const show=()=>{
     if(!alive(card))return;
@@ -840,8 +904,8 @@ function stepQuiz(card,{k,start},next){
       card.innerHTML=`<div class="stepTag">누적 쪽지 결과</div>
       <div class="score" style="text-align:center">읽기 ${okN} / ${rn}</div>
       <p style="text-align:center">한자 쓰기 ${rn}문제는 부모님이 채점해요.</p>
-      <button class="pri big" id="go">${k<WPD-1?'다음 단어 배우기':'오늘 학습 마치기'}</button>`;
-      $('#go').onclick=next;return;
+      <button class="pri big" id="go">${k<sessionWords(start).length-1?'다음 단어 배우기':'오늘 학습 마치기'}</button>`;
+      $('#go').onclick=()=>{if(earnPoints('quiz',k,20)!==null)next()};return;
     }
     const it=items[i],w=it.w;
     const head=`<div class="row" style="justify-content:space-between"><div class="stepTag">누적 쪽지 · ${i+1} / ${items.length}</div><span class="jua">${it.type==='read'?'한자 → 한글':'한글 → 한자'}</span></div>
@@ -862,7 +926,7 @@ function stepQuiz(card,{k,start},next){
       $('#ck').onclick=ck;$('#ans').onkeydown=e=>{if(e.key==='Enter')ck()};
     }else{
       const cs=Math.max(110,Math.min(160,Math.floor(((card.clientWidth||600)-60)/2)));
-      card.innerHTML=head+`<div class="wordRead" style="font-size:52px">${w.read}</div><p class="q">(${w.mean})<br>한자로 쓰세요</p>
+      card.innerHTML=head+`<div class="wordRead" style="font-size:52px">${w.read}</div><p class="q">(${esc(kidWord(w).plain)})<br>한자로 쓰세요</p>
       <div class="row" id="pp" style="justify-content:center;gap:10px"></div>
       <div class="row" style="justify-content:center;margin-top:12px"><button class="ghost" id="clr">지우기</button><button class="pri" id="sub" disabled>제출</button></div>`;
       let p1,p2;
@@ -875,26 +939,8 @@ function stepQuiz(card,{k,start},next){
   show();
 }
 
-function finishDay(){
-  const s=db.sess,words=WL.slice(s.start,s.start+WPD),ids=words.flatMap(w=>[w.id,w.id+1]);
-  ids.forEach(id=>{if(!db.learned.includes(id))db.learned.push(id)});
-  db.days[s.date]=[...new Set([...(db.days[s.date]||[]),...ids])];
-  db.wordNext=Math.max(db.wordNext,s.start+WPD);
-  const ms=s.activeMs||0,awayN=s.awayN||0,goal=(db.focusGoalMin||30)*60000;
-  db.focus[s.date]={ms,awayN};
-  db.pendingReport=s.date;
-  db.sess=null;save();
-  const mm=Math.floor(ms/60000),ss=Math.floor(ms%60000/1000);
-  const focusMsg=ms<=goal?`🏅 집중 시간 ${mm}분 ${ss}초 · ${db.focusGoalMin||30}분 목표 달성!`:`집중 시간 ${mm}분 ${ss}초 (목표 ${db.focusGoalMin||30}분)`;
-  app.innerHTML=`<div class="card" style="text-align:center">
-    <span class="stampOk" style="width:140px;height:140px;font-size:28px">오늘<br>학습 끝</span>
-    <h2>${ids.length}자 × 5번 = ${ids.length*5}번 썼어요!</h2>
-    <p class="hz" style="font-size:30px">${words.map(w=>w.word).join(' · ')}</p>
-    <p class="jua" style="font-size:20px;color:${ms<=goal?'var(--leaf)':'var(--seal)'}">${focusMsg}${awayN?` · 자리비움 ${awayN}회`:''}</p>
-    <p class="muted" style="margin:10px 0 0">📤 부모님께 보내야 다음으로 넘어가요</p>
-    <button class="sun big" id="rep">📤 부모님께 카톡 보내기</button></div>`;
-  $('#rep').onclick=()=>sendReport(s.date,()=>{db.pendingReport=null;save();go('home')});
-}
+function finishDay(){return finishDayV4()}
+
 function reportGate(){ // 카톡 리포트를 보내기 전까지는 어디로도 못 감(새로고침해도 유지)
   const date=db.pendingReport;
   app.innerHTML=`<div class="card" style="text-align:center">
@@ -918,6 +964,7 @@ async function sendReport(date,onDone){
 - 배운 한자(${ids.length}자): ${ids.map(id=>{const c=byId(id);return `${c.ch}(${c.hun} ${c.eum})`}).join(', ')}
 - 훈·음 다시 쓰거나 도움 받은 글자: ${heRe.join(', ')||'없음'}
 - 누적 쪽지 읽기: ${okR}/${reads.length}
+- 이날 적립: ${walletSummary().entries.filter(e=>e.date===date).reduce((n,e)=>n+e.points,0)}P (1P = 1원)
 - 한자 쓰기 ${writes.length}문제: 부모 모드 → 채점에서 확인해 주세요${focusLine?`\n- ${focusLine}`:''}`;
   // 이미지 만들기
   const W=920,P=24,noteIds=Object.keys(notes),lastWrites=writes.filter(r=>r.tag===writes[writes.length-1]?.tag);
@@ -930,7 +977,7 @@ async function sendReport(date,onDone){
   x.font='22px sans-serif';let y=P+60;
   lines.forEach(t=>{x.fillText(t,P,y);y+=30});
   y+=20;
-  if(noteIds.length){x.font='bold 24px sans-serif';x.fillText('5번 쓰기 노트',P,y);y+=40;x.font='22px sans-serif';
+  if(noteIds.length){x.font='bold 24px sans-serif';x.fillText('쓰기 노트 (이전 5회·현재 6회)',P,y);y+=40;x.font='22px sans-serif';
     for(const id of noteIds){const c=byId(+id),im=await loadImg(notes[id]);x.fillText(`${c.ch} ${c.hun} ${c.eum}`,P,y+28);if(im)x.drawImage(im,P+180,y,im.width*1.2,im.height*1.2);y+=84}}
   if(lastWrites.length){x.font='bold 24px sans-serif';x.fillText('마지막 누적 쪽지 · 한자 쓰기',P,y);y+=50;
     let xx=P;for(const r of lastWrites){const im=await loadImg(r.img);if(im)x.drawImage(im,xx,y,160,80);x.font='16px sans-serif';x.fillText(byId(r.wid).read,xx+50,y+82);xx+=172}}
@@ -938,7 +985,7 @@ async function sendReport(date,onDone){
   const file=new File([blob],`hanja-${date}.jpg`,{type:'image/jpeg'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){
     try{await navigator.share({files:[file],text,title:'태이 한자 리포트'});onDone&&onDone();return}
-    catch(e){if(e.name==='AbortError'){toast('취소됐어요. 카톡으로 보내야 다음으로 넘어가요');return}}
+    catch(e){if(e.name==='AbortError'){toast('공유를 취소했어요. 학습 기록은 저장되어 있어요.');return}}
   }
   // 공유 기능이 없을 때: 이미지 저장 + 글 복사
   const url=URL.createObjectURL(blob);
@@ -953,34 +1000,7 @@ async function sendReport(date,onDone){
 }
 
 /* ===== 홈 ===== */
-function home(){
-  const s=db.sess,base=s?s.start:db.wordNext,next=WL.slice(base,base+WPD);
-  const doneToday=(db.days[today()]||[]).length>0;
-  const pct=s?Math.round(s.step/buildSteps(s.start).length*100):0;
-  const st=streakDays();
-  const dayLabel=next.length?`${Math.floor(base/WPD)+1}일차 학습`:'교재를 모두 배웠어요! 🎉';
-  const ctaLabel=s?`이어서 하기 (${pct}%)`:doneToday?'하루 더 공부하기':'오늘 공부 시작하기';
-  app.innerHTML=`
-  <div class="card practiceHero">
-    <div class="row" style="justify-content:space-between;align-items:flex-start">
-      <div><div class="heroDay">${dayLabel}</div>${st>=1?`<span class="streak">🔥 ${st}일 연속 학습 중</span>`:''}</div>
-      <span class="muted" style="font-size:14px;white-space:nowrap">누적 ${db.learned.length}자</span>
-    </div>
-    ${doneToday&&!s?'<p class="okMsg" style="margin:10px 0 0">오늘 학습 완료! 참 잘했어요 🎉</p>':''}
-    ${next.length?`<button class="pri big" id="start">${ctaLabel}</button>`:''}
-    ${doneToday?'<button class="sun big" id="rep">📤 부모님께 카톡 보내기</button>':''}
-  </div>
-  <div class="card" style="margin-top:16px"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">5문제 기억 꺼내기</h2><p class="muted" style="margin:4px 0">오답 우선 · 시간 제한 없음 · 바로 해설</p></div><button class="pri" data-go="recall">복습 시작</button></div></div>
-  <div class="path" style="margin-top:16px">
-    <button class="step" data-go="exam" ${db.exam?'':'disabled'}><span class="big">📝</span><span class="t">학원 쪽지시험</span><span class="muted">${db.exam?`${db.exam.start}~${db.exam.end}쪽 · 20문제`:'범위를 정하면 열려요'}</span></button>
-    <button class="step" data-go="fast"><span class="big">⚡</span><span class="t">시험 전 점검</span><span class="muted">오답 ${Object.keys(db.wrong).length}개 · 스피드 퀴즈</span></button>
-    <button class="step" data-go="bookIdx"><span class="big">📖</span><span class="t">책으로 찾기</span><span class="muted">쪽별 단어 다시 보기</span></button>
-    <button class="step" data-go="record"><span class="big">📊</span><span class="t">내 기록</span><span class="muted">공부한 날 ${Object.keys(db.days).length}일</span></button>
-  </div>`;
-  if($('#start'))$('#start').onclick=()=>s?daily():startDay();
-  if($('#rep'))$('#rep').onclick=()=>sendReport(today());
-  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
-}
+function home(){return homeV4()}
 
 /* ===== 부모: 누적 쪽지 쓰기 채점 ===== */
 function gradeQuiz(v){
@@ -1009,13 +1029,7 @@ function gradeQuiz(v){
 }
 
 /* ===== 1단계: 배우기 ===== */
-function learn(list,i=0,onDone){
-  list=list||[];if(!list.length){app.innerHTML='<div class="card"><h2>배울 한자가 없어요</h2><button class="pri" onclick="go(\'fast\')">패스트 점검</button></div>';return}
-  const d=list[i];app.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="jua">'+(i+1)+' / '+list.length+'</span>'+book(d)+'</div><div class="prog" style="margin-bottom:14px"><div style="width:'+((i+1)/list.length*100)+'%"></div></div><div class="card" id="bookLearnCard"></div><button class="ghost" id="bookPrev" style="margin-top:12px" '+(i?'':'disabled')+'>이전 한자</button>';
-  const card=app.querySelector('#bookLearnCard');app.querySelector('#bookPrev').onclick=()=>learn(list,i-1,onDone);
-  const next=()=>{if(i<list.length-1)return learn(list,i+1,onDone);if(onDone)return onDone();const t=today();db.days[t]=db.days[t]||[];list.forEach(x=>{if(!db.learned.includes(x.id))db.learned.push(x.id);if(!db.days[t].includes(x.id))db.days[t].push(x.id)});save();go('home')};
-  stepLearn(card,{c:d},()=>stepWord(card,{w:d},next,i<list.length-1?'다음 한자':'다 배웠어요'),'단어 보기');
-}
+function learn(...args){return learnV4(...args)}
 
 /* ===== 3단계: 패스트 점검 ===== */
 function logFast(mode,correct,total){db.fast.push({date:today(),mode,correct,total});save()}
@@ -1187,11 +1201,11 @@ function parent(){
   const pend=db.subs.filter(s=>s.status==='pending').length+Object.values(db.qz).flat().filter(r=>r.type==='write'&&r.grade===null).length;
   app.innerHTML=`<div class="tabs">
     <button data-t="range">시험 범위</button><button data-t="grade">채점${pend?` (${pend})`:''}</button>
-    <button data-t="status">학습 현황</button><button data-t="set">설정</button>
+    <button data-t="status">학습 현황</button><button data-t="wallet">포인트·용돈</button><button data-t="set">설정</button>
     <button class="ghost" id="out" style="margin-left:auto">나가기</button></div><div id="pv"></div>`;
   app.querySelectorAll('[data-t]').forEach(b=>{b.classList.toggle('on',b.dataset.t===ptab);b.onclick=()=>{ptab=b.dataset.t;parent()}});
   $('#out').onclick=()=>{parentOK=false;go('home')};
-  ({range:pRange,grade:pGrade,status:pStatus,set:pSet})[ptab]($('#pv'));
+  ({range:pRange,grade:pGrade,status:pStatus,wallet:parentWallet,set:pSet})[ptab]($('#pv'));
 }
 function pRange(v){
   const pages=[...new Set(DATA.map(d=>d.page))];
@@ -1271,7 +1285,7 @@ function pStatus(v){
   </div>
   <div class="card" style="margin-top:14px"><h3 style="margin-top:0">시험 전 점검: 자주 틀리는 한자</h3>
     ${weak.length?`<table><tr><th>한자어</th><th>읽기</th><th>쪽</th><th>틀린 횟수</th></tr>${weak.map(([id,n])=>{const d=byId(+id);return`<tr><td style="font-family:var(--hanja);font-size:22px">${d.word}</td><td>${d.read}</td><td>${d.page}</td><td>${n}</td></tr>`}).join('')}</table>`:'<p class="muted">오답 기록이 없습니다</p>'}</div>
-  <div class="card" style="margin-top:14px"><h3 style="margin-top:0">5번 쓰기 노트 · 훈·음 (최근 7일)</h3>
+  <div class="card" style="margin-top:14px"><h3 style="margin-top:0">쓰기 노트 (이전 5회·현재 6회) · 훈·음 (최근 7일)</h3>
     ${Object.keys(db.notes).length?Object.keys(db.notes).sort().reverse().map((dt,k)=>`<details ${k?'':'open'}><summary class="jua" style="font-size:18px;cursor:pointer;padding:6px 0">${dt} · ${Object.keys(db.notes[dt]).length}자</summary>
       ${Object.entries(db.notes[dt]).map(([id,img])=>{const d=byId(+id);return`<div style="margin:6px 0"><span class="book">📖 ${d.page}쪽 · <b>${d.ch}</b> ${d.hun} ${d.eum}</span> <span class="muted">${(db.heAssist[dt]||{})[id]==="assisted"?"훈·음 도움으로 완료 · 복습 예정":(db.he[dt]||{})[id]?`훈·음 ${db.he[dt][id]}회 다시 시도`:(db.he[dt]||{})[id]===0?"훈·음 한 번에 통과":""}</span><div style="overflow-x:auto"><img src="${img}" style="max-width:none;height:56px;display:block;margin-top:4px" alt="${d.ch} 쓰기"></div></div>`}).join('')}</details>`).join(''):'<p class="muted">아직 쓰기 노트 기록이 없습니다</p>'}</div>
   <div class="card" style="margin-top:14px"><h3 style="margin-top:0">패스트 점검 기록</h3>
@@ -1298,7 +1312,7 @@ function pSet(v){
     <div><h3 style="margin:0 0 6px">펜 전용 입력</h3><p class="muted" style="margin:0 0 8px">켜면 손바닥·손가락 터치를 무시하고 애플펜슬·S펜만 씁니다. (S펜 버튼을 누른 채 쓰면 무시됩니다)</p>
       <button id="pen" class="${db.penOnly?'ok':'ghost'}">${db.penOnly?'켜짐':'꺼짐'}</button></div>
     <div><h3 style="margin:0 0 6px">부모 비밀번호 바꾸기</h3><input type="password" id="np" style="width:180px"> <button class="pri" id="sp">저장</button></div>
-    <div><h3 style="margin:0 0 6px">기록 초기화</h3><button class="no" id="rs">모든 기록 지우기</button></div>
+    <div><h3 style="margin:0 0 6px">기록 초기화</h3><button class="no" id="rs">학습·시험 기록 지우기</button></div>
   </div>`;
   const settings=document.createElement('div');settings.className='grid';
   settings.innerHTML='<div><h3>획순 재생 설정</h3><p class="muted">최소 시간은 3초. 획이 많으면 획당 시간에 맞춰 더 길게 재생됩니다.</p><label>최소 재생 시간 <input id="strokeMin" type="number" min="3" max="15" step=".5" style="width:85px">초</label><br><label>획당 시간 <input id="strokePer" type="number" min=".25" max="2" step=".05" style="width:85px">초</label><br><label>배우기 반복 <select id="strokeRepeat"></select></label> <button class="pri" id="strokeSave">저장</button></div><div><h3>교재 관리</h3><p class="muted">교재별 학습 기록을 따로 보관합니다. 사진·PDF는 AI로 검토한 JSON 교재 팩으로 변환한 뒤 가져오세요.</p><select id="bookSelect" style="max-width:100%"></select> <button class="pri" id="bookSwitch">교재 전환</button><br><label>교재 팩 가져오기 <input id="bookFile" type="file" accept=".json,application/json" style="max-width:100%"></label> <button class="ghost" id="bookImport">추가</button></div>';
@@ -1319,7 +1333,8 @@ function pSet(v){
   $('#pen').onclick=()=>{db.penOnly=!db.penOnly;save();pSet(v)};
   $('#setfg').onclick=()=>{const m=+$('#fg').value;if(!m||m<5)return toast('5분 이상으로 정해 주세요');db.focusGoalMin=m;save();toast(`목표를 ${m}분으로 정했습니다`)};
   $('#sp').onclick=()=>{const p=$('#np').value.trim();if(p.length<4)return toast('4자리 이상 입력하세요');db.pw=p;save();toast('비밀번호를 바꿨습니다')};
-  $('#rs').onclick=()=>{if(confirm('학습·시험 기록을 모두 지울까요?')){const pw=db.pw;db=blank();db.pw=pw;save();toast('초기화했습니다')}};
+  $('#rs').onclick=()=>{if(confirm('학습·시험 기록을 모두 지울까요? 포인트·용돈 기록은 별도로 보관됩니다.')){const pw=db.pw;db=blank();db.pw=pw;save();toast('초기화했습니다')}};
+  addLearningPreferences(v);
 }
 
 /* ===== 책으로 찾기 ===== */
@@ -1332,12 +1347,691 @@ function bookIdx(){
     b.onclick=()=>learn(list,0,()=>go('bookIdx'));$('#pl').appendChild(b)});
 }
 
+/* V4 어린이 풀이: 교재 원문을 바꾸지 않는 별도 보충 설명.
+   예문은 학습을 위해 새로 만든 문장이다. {star} 문장은 상상 상황이며 실제 발언·사건이 아니다. */
+const KID_CHARS = {
+"加":{"plain":"있던 것에 무엇을 더 보탠다는 뜻이에요.","word":"추가","hanja":"追加","example":"떡볶이에 치즈를 추가했어요."},
+"工":{"plain":"도구를 써서 물건을 만드는 일과 관련 있어요.","word":"공장","hanja":"工場","example":"공장에서 우리가 신을 운동화를 만들어요."},
+"可":{"plain":"그렇게 해도 되거나, 할 수 있다는 뜻으로 쓰여요.","word":"가능","hanja":"可能","example":"이 블록으로 자동차 만들기가 가능해요."},
+"能":{"plain":"어떤 일을 잘 해낼 수 있는 힘을 뜻해요.","word":"능력","hanja":"能力","example":"매일 연습하니 줄넘기를 하는 능력이 늘었어요."},
+"角":{"plain":"동물의 뿔을 뜻하고, 뾰족한 모서리에도 쓰여요.","word":"삼각형","hanja":"三角形","example":"삼각형에는 뾰족한 꼭짓점이 세 개 있어요."},
+"度":{"plain":"온도나 각도처럼 어느 정도인지를 나타낼 때 쓰여요.","word":"온도","hanja":"溫度","example":"온도계로 교실의 온도를 재요."},
+"感":{"plain":"마음이나 몸으로 무엇을 느낀다는 뜻이에요.","word":"감동","hanja":"感動","example":"친구의 따뜻한 편지를 읽고 감동했어요."},
+"性":{"plain":"사람이나 물건이 가진 특징을 뜻해요.","word":"성격","hanja":"性格","example":"친구는 먼저 다가와 말을 거는 밝은 성격이에요."},
+"結":{"plain":"실을 묶듯이 서로 이어 주거나 맺는다는 뜻이에요.","word":"연결","hanja":"連結","example":"기찻길 블록 두 개를 연결했어요."},
+"實":{"plain":"열매를 뜻해요. 속이 알차거나 참되다는 뜻도 있어요.","word":"결실","hanja":"結實","example":"열심히 키운 토마토가 빨간 열매로 결실을 맺었어요."},
+"決":{"plain":"이것으로 하겠다고 분명하게 정한다는 뜻이에요.","word":"결정","hanja":"決定","example":"소풍 간식은 김밥으로 결정했어요."},
+"定":{"plain":"무엇을 하거나 어떻게 할지 정한다는 뜻이에요.","word":"결정","hanja":"決定","example":"모두 이야기한 뒤 모일 시간을 결정했어요."},
+"敬":{"plain":"다른 사람을 소중하게 여기고 높이 대한다는 뜻이에요.","word":"존경","hanja":"尊敬","example":"어려운 사람을 꾸준히 돕는 분을 존경해요."},
+"愛":{"plain":"누군가를 소중하게 여기고 사랑한다는 뜻이에요.","word":"우애","hanja":"友愛","example":"서로 양보하는 우리 형제는 우애가 깊어요."},
+"輕":{"plain":"무게가 적어서 가볍다는 뜻이에요.","word":"경량","hanja":"輕量","example":"경량 가방은 무게가 가벼워 메기 편해요."},
+"重":{"plain":"무겁다는 뜻이에요. 중요하게 여긴다는 뜻도 있어요.","word":"체중","hanja":"體重","example":"체중계에 올라가 몸무게인 체중을 재요."},
+"苦":{"plain":"몸이나 마음이 힘들고 괴롭다는 뜻이에요.","word":"고생","hanja":"苦生","example":"무거운 상자를 옮기느라 고생했어요."},
+"待":{"plain":"사람이 오거나 어떤 일이 생기기를 기다린다는 뜻이에요.","word":"기대","hanja":"期待","example":"내일 있을 운동회가 무척 기대돼요."},
+"告":{"plain":"다른 사람이 알도록 말해 준다는 뜻이에요.","word":"광고","hanja":"廣告","example":"새로 나온 장난감을 알리는 광고를 봤어요."},
+"知":{"plain":"무엇을 배우거나 알아서 알고 있다는 뜻이에요.","word":"지식","hanja":"知識","example":"책을 읽으며 공룡에 대한 지식을 쌓아요."},
+"曲":{"plain":"곧지 않고 휘어져 있다는 뜻이에요. 음악을 셀 때도 써요.","word":"곡선","hanja":"曲線","example":"무지개처럼 둥글게 휜 곡선을 그렸어요."},
+"直":{"plain":"휘지 않고 곧게 뻗어 있다는 뜻이에요.","word":"직선","hanja":"直線","example":"자를 대고 반듯한 직선을 그렸어요."},
+"功":{"plain":"힘써 일을 해내어 이룬 좋은 결과를 뜻해요.","word":"성공","hanja":"成功","example":"여러 번 연습한 끝에 두 발 자전거 타기에 성공했어요."},
+"勞":{"plain":"힘을 들여 일하고 수고한다는 뜻이에요.","word":"노동","hanja":"勞動","example":"농부가 땀 흘려 일하는 것도 노동이에요."},
+"公":{"plain":"한 사람만의 것이 아니라 여러 사람과 함께하는 뜻이에요.","word":"공원","hanja":"公園","example":"동네 사람들이 함께 쉬는 공원에 갔어요."},
+"園":{"plain":"나무와 꽃을 심거나 특별한 용도로 꾸민 곳을 뜻해요.","word":"동물원","hanja":"動物園","example":"동물원 안내판에서 동물이 사는 곳을 찾았어요."},
+"過":{"plain":"어떤 곳을 지나간다는 뜻이에요. 지나치거나 잘못했다는 뜻도 있어요.","word":"통과","hanja":"通過","example":"공이 골대 사이를 통과했어요."},
+"失":{"plain":"무엇을 잃거나 잘못한다는 뜻이에요.","word":"실수","hanja":"失手","example":"실수로 컵을 넘어뜨려 물을 닦았어요."},
+"敎":{"plain":"다른 사람이 알도록 가르친다는 뜻이에요.","word":"교육","hanja":"敎育","example":"안전 교육에서 길을 건너는 방법을 배웠어요."},
+"材":{"plain":"물건을 만드는 데 쓰는 바탕이 되는 것을 뜻해요.","word":"재료","hanja":"材料","example":"종이와 풀은 만들기 시간에 쓸 재료예요."},
+"郡":{"plain":"시처럼 여러 마을을 묶어 관리하는 지역의 한 단위예요.","word":"군","hanja":"郡","example":"지도에서 이름 끝에 군이 붙은 지역을 찾아봐요."},
+"界":{"plain":"어떤 곳의 범위나 다른 곳과 나뉘는 선을 뜻해요.","word":"세계","hanja":"世界","example":"세계 지도에서 여러 나라를 찾아봤어요."},
+"貴":{"plain":"드물거나 소중해서 귀하다는 뜻이에요.","word":"귀중","hanja":"貴重","example":"친구가 준 편지는 나에게 귀중한 선물이에요."},
+"族":{"plain":"서로 이어져 한 무리를 이루는 사람들을 뜻해요.","word":"가족","hanja":"家族","example":"우리 가족이 함께 저녁을 만들었어요."},
+"根":{"plain":"나무의 뿌리를 뜻해요. 일이 시작되는 바탕에도 쓰여요.","word":"근본","hanja":"根本","example":"문제를 풀려면 그 문제가 생긴 근본부터 알아봐요."},
+"本":{"plain":"어떤 것의 밑바탕이나 처음을 뜻해요.","word":"기본","hanja":"基本","example":"줄넘기를 배우며 기본 자세부터 익혔어요."},
+"吉":{"plain":"운이 좋고 좋은 일이 생긴다는 뜻이에요.","word":"길일","hanja":"吉日","example":"옛이야기 속 사람들은 좋은 날인 길일을 골랐어요."},
+"凶":{"plain":"운이 나쁘거나 좋지 않은 일을 뜻해요.","word":"흉년","hanja":"凶年","example":"곡식이 잘 자라지 않은 해를 흉년이라고 해요."},
+"道":{"plain":"사람이나 차가 다니는 길을 뜻해요.","word":"도로","hanja":"道路","example":"도로를 건널 때는 횡단보도를 이용해요."},
+"路":{"plain":"오갈 수 있도록 난 길을 뜻해요.","word":"산책로","hanja":"散策路","example":"나무가 많은 산책로를 천천히 걸었어요."},
+"圖":{"plain":"모양이나 장소를 그린 그림을 뜻해요.","word":"지도","hanja":"地圖","example":"지도를 보고 도서관까지 가는 길을 찾았어요."},
+"畫":{"plain":"그림을 그리거나 그린 그림을 뜻해요.","word":"만화","hanja":"漫畫","example":"만화 속 말풍선을 읽으며 웃었어요."},
+"同":{"plain":"서로 다르지 않고 같다는 뜻이에요.","word":"동일","hanja":"同一","example":"두 상자에 동일한 수의 구슬을 넣었어요."},
+"窓":{"plain":"빛과 바람이 들어오도록 벽에 낸 창을 뜻해요.","word":"창문","hanja":"窓門","example":"창문을 열어 교실에 바람이 들어오게 했어요."},
+"落":{"plain":"위에 있던 것이 아래로 떨어진다는 뜻이에요.","word":"낙엽","hanja":"落葉","example":"가을에 떨어진 낙엽이 길에 쌓였어요."},
+"第":{"plain":"첫째나 둘째처럼 차례를 나타낼 때 쓰여요.","word":"제일","hanja":"第一","example":"결승선을 제일 먼저 통과했어요."},
+"良":{"plain":"좋고 훌륭하다는 뜻이에요.","word":"양호","hanja":"良好","example":"점검 결과 자전거 상태가 양호하대요."},
+"藥":{"plain":"병이나 상처를 고치는 데 쓰는 약을 뜻해요.","word":"약국","hanja":"藥局","example":"어른과 함께 약국에서 약을 받았어요."},
+"歷":{"plain":"시간이 흐르는 동안 여러 일을 지나고 겪는다는 뜻이에요.","word":"경력","hanja":"經歷","example":"선생님이 전에 하셨던 일은 선생님의 경력이에요."},
+"史":{"plain":"지난날에 있었던 일이나 그 기록을 뜻해요.","word":"역사","hanja":"歷史","example":"역사책에서 옛사람들이 살던 모습을 배웠어요."},
+"例":{"plain":"설명을 쉽게 하려고 보여 주는 보기를 뜻해요.","word":"예시","hanja":"例示","example":"선생님이 보여 준 예시를 보고 만드는 방법을 알았어요."},
+"問":{"plain":"궁금한 것을 물어본다는 뜻이에요.","word":"질문","hanja":"質問","example":"모르는 낱말이 있어 선생님께 질문했어요."},
+"禮":{"plain":"다른 사람을 존중하며 지키는 말과 행동의 예절이에요.","word":"예의","hanja":"禮儀","example":"도움을 받았을 때 고맙다고 말하는 것은 예의예요."},
+"式":{"plain":"일을 하는 정해진 방법이나 모양을 뜻해요.","word":"방식","hanja":"方式","example":"이번에는 다른 방식으로 블록을 쌓아 봤어요."},
+"流":{"plain":"물이 흐르듯 움직여 간다는 뜻이에요.","word":"유행","hanja":"流行","example":"친구들 사이에 같은 놀이가 널리 퍼져 유행해요."},
+"速":{"plain":"빠르다는 뜻이에요. 얼마나 빨리 움직이는지에도 써요.","word":"속도","hanja":"速度","example":"내리막길에서는 자전거 속도를 줄여요."},
+"李":{"plain":"오얏은 자두의 옛말이에요. 자두나무를 뜻해요.","word":"이화","hanja":"李花","example":"자두나무에 핀 꽃을 이화라고 불러요."},
+"花":{"plain":"나무나 풀에 피는 꽃을 뜻해요.","word":"화분","hanja":"花盆","example":"화분에 꽃을 심고 물을 주었어요."},
+"亡":{"plain":"없어지거나 죽는다는 뜻으로 쓰여요.","word":"사망","hanja":"死亡","example":"책에서 사람이 세상을 떠난 일을 사망이라고 썼어요."},
+"者":{"plain":"어떤 일을 하는 사람을 나타내요. 여기서 놈은 사람이라는 옛 표현이에요.","word":"독자","hanja":"讀者","example":"책을 읽는 나는 이 책의 독자예요."},
+"賣":{"plain":"물건을 주고 돈을 받아 판다는 뜻이에요.","word":"판매","hanja":"販賣","example":"문구점에서 연필을 판매해요."},
+"買":{"plain":"돈을 내고 물건을 산다는 뜻이에요.","word":"구매","hanja":"購買","example":"모아 둔 용돈으로 공책을 구매했어요."},
+"文":{"plain":"글이나 글자를 뜻해요.","word":"문자","hanja":"文字","example":"한글과 한자는 말을 적는 문자예요."},
+"章":{"plain":"여러 글자를 이어 쓴 글이나 글의 한 부분을 뜻해요.","word":"문장","hanja":"文章","example":"오늘 있었던 일을 한 문장으로 적었어요."},
+"美":{"plain":"보기 좋고 아름답다는 뜻이에요.","word":"미술","hanja":"美術","example":"미술 시간에 색으로 내 마음을 표현했어요."},
+"德":{"plain":"다른 사람에게 좋은 영향을 주는 착한 마음과 행동이에요.","word":"미덕","hanja":"美德","example":"친구를 돕고 양보하는 것은 좋은 미덕이에요."},
+"朴":{"plain":"꾸미거나 뽐내지 않고 수수하다는 뜻이에요.","word":"소박","hanja":"素朴","example":"소박한 생일상에도 가족의 마음이 가득해요."},
+"反":{"plain":"반대쪽으로 돌리거나 되돌아본다는 뜻이에요.","word":"반대","hanja":"反對","example":"왼쪽의 반대 방향은 오른쪽이에요."},
+"省":{"plain":"빠뜨린 것은 없는지 자세히 살펴본다는 뜻이에요.","word":"반성","hanja":"反省","example":"친구의 말을 끊은 일을 반성했어요."},
+"法":{"plain":"지켜야 할 규칙이나 일을 하는 방법을 뜻해요.","word":"방법","hanja":"方法","example":"종이비행기를 멀리 날리는 방법을 찾았어요."},
+"典":{"plain":"중요한 글이나 규칙을 모은 책에 쓰이는 글자예요.","word":"사전","hanja":"辭典","example":"모르는 말의 뜻을 사전에서 찾았어요."},
+"病":{"plain":"몸이나 마음이 아픈 병을 뜻해요.","word":"질병","hanja":"疾病","example":"질병은 몸이나 마음에 생긴 병을 말해요."},
+"院":{"plain":"어떤 일을 하도록 마련한 집이나 기관을 뜻해요.","word":"병원","hanja":"病院","example":"아픈 사람을 치료하는 곳이 병원이에요."},
+"兵":{"plain":"나라를 지키거나 싸우는 군사를 뜻해요.","word":"병사","hanja":"兵士","example":"옛이야기에서 병사가 성문을 지켰어요."},
+"卒":{"plain":"군사를 뜻해요. 졸업에서는 일을 마친다는 뜻으로 써요.","word":"졸업","hanja":"卒業","example":"6학년 언니가 초등학교 공부를 마치고 졸업했어요."},
+"奉":{"plain":"상대를 소중히 여기며 돕거나 받든다는 뜻이에요.","word":"봉사","hanja":"奉仕","example":"동네를 깨끗하게 만드는 봉사에 참여했어요."},
+"仕":{"plain":"맡은 일을 하며 누군가를 섬긴다는 뜻이에요.","word":"봉사","hanja":"奉仕","example":"다른 사람을 위해 일하는 봉사를 했어요."},
+"冰":{"plain":"물이 꽁꽁 언 얼음을 뜻해요. 氷으로 쓰기도 해요.","word":"빙설","hanja":"冰雪","example":"겨울 산의 얼음과 눈을 빙설이라고 해요."},
+"雪":{"plain":"하늘에서 하얗게 내리는 눈을 뜻해요.","word":"설경","hanja":"雪景","example":"설경은 눈이 내려 하얗게 변한 풍경이에요."},
+"思":{"plain":"마음속으로 떠올리고 생각한다는 뜻이에요.","word":"사고","hanja":"思考","example":"왜 그런지 차근차근 따져 보는 것이 사고예요."},
+"考":{"plain":"이유나 방법을 자세히 생각해 본다는 뜻이에요.","word":"사고","hanja":"思考","example":"답을 바로 고르지 않고 여러 방법을 비교하는 것이 사고예요."},
+"使":{"plain":"누군가에게 일을 시키거나 무엇을 쓴다는 뜻이에요.","word":"사용","hanja":"使用","example":"가위를 사용할 때는 손을 조심해요."},
+"臣":{"plain":"옛날에 임금을 도와 나라의 일을 하던 사람을 뜻해요.","word":"신하","hanja":"臣下","example":"옛이야기 속 신하가 임금에게 의견을 말했어요."},
+"算":{"plain":"수를 더하거나 빼는 등 셈을 한다는 뜻이에요.","word":"계산","hanja":"計算","example":"연필 두 자루의 값을 계산했어요."},
+"數":{"plain":"하나, 둘처럼 수를 뜻하고 수를 센다는 뜻도 있어요.","word":"수학","hanja":"數學","example":"수학 시간에 분수를 배웠어요."},
+"相":{"plain":"한쪽만이 아니라 서로 관계한다는 뜻이에요.","word":"상의","hanja":"相議","example":"친구와 서로 의견을 나누며 상의했어요."},
+"對":{"plain":"서로 마주하거나 물음에 대답한다는 뜻이에요.","word":"대화","hanja":"對話","example":"서로의 말을 들으며 대화했어요."},
+"書":{"plain":"글을 쓰거나 글이 담긴 책을 뜻해요.","word":"독서","hanja":"讀書","example":"도서관에서 좋아하는 책으로 독서를 했어요."},
+"堂":{"plain":"여러 사람이 모여 어떤 일을 하는 집이나 공간이에요.","word":"식당","hanja":"食堂","example":"점심시간에 식당에서 밥을 먹었어요."},
+"洗":{"plain":"물로 깨끗하게 씻는다는 뜻이에요.","word":"세수","hanja":"洗手","example":"아침에 일어나 얼굴을 씻고 세수를 했어요."},
+"消":{"plain":"있던 것이 줄거나 사라진다는 뜻이에요.","word":"소화","hanja":"消化","example":"소화는 먹은 음식이 몸에서 잘게 바뀌는 일이에요."},
+"化":{"plain":"모습이나 상태가 달라진다는 뜻이에요.","word":"변화","hanja":"變化","example":"얼음이 녹아 물이 되는 변화를 관찰했어요."},
+"宿":{"plain":"어떤 곳에 머물러 잠을 잔다는 뜻이에요.","word":"숙박","hanja":"宿泊","example":"여행지의 숙소에서 하룻밤 숙박했어요."},
+"題":{"plain":"글의 제목이나 풀어야 할 문제를 뜻해요.","word":"문제","hanja":"問題","example":"수학 문제를 읽고 무엇을 구할지 생각했어요."},
+"順":{"plain":"거스르지 않고 정해진 차례를 따른다는 뜻이에요.","word":"순서","hanja":"順序","example":"설명서의 순서대로 블록을 조립했어요."},
+"番":{"plain":"첫 번째, 두 번째처럼 차례를 나타내요.","word":"번호","hanja":"番號","example":"줄을 설 때 내 번호를 확인했어요."},
+"勝":{"plain":"경기나 싸움에서 이긴다는 뜻이에요.","word":"우승","hanja":"優勝","example":"우리 반이 줄다리기 대회에서 우승했어요."},
+"戰":{"plain":"서로 겨루거나 싸운다는 뜻이에요.","word":"대전","hanja":"對戰","example":"보드게임 대전에서 친구와 한 판 겨뤘어요."},
+"始":{"plain":"어떤 일이 처음으로 시작된다는 뜻이에요.","word":"시작","hanja":"始作","example":"종이 울리자 수업을 시작했어요."},
+"初":{"plain":"일이 시작된 맨 처음을 뜻해요.","word":"최초","hanja":"最初","example":"우리 반 최초로 퍼즐을 완성한 친구가 손을 들었어요."},
+"植":{"plain":"흙에 씨앗이나 나무를 심는다는 뜻이에요.","word":"식물","hanja":"植物","example":"화분의 식물에 새 잎이 났어요."},
+"樹":{"plain":"줄기와 가지가 있는 나무를 뜻해요.","word":"수목","hanja":"樹木","example":"공원 안내판에 여러 수목의 이름이 적혀 있어요."},
+"信":{"plain":"어떤 말이나 사람을 믿는다는 뜻이에요. 소식을 뜻하기도 해요.","word":"신뢰","hanja":"信賴","example":"약속을 잘 지키는 친구를 신뢰해요."},
+"號":{"plain":"이름이나 번호, 뜻을 전하는 표시를 뜻해요.","word":"번호","hanja":"番號","example":"내가 탈 버스의 번호를 살펴봤어요."},
+"兒":{"plain":"어린아이를 뜻해요.","word":"소아과","hanja":"小兒科","example":"소아과는 주로 어린아이를 진료하는 곳이에요."},
+"童":{"plain":"어린이를 뜻해요.","word":"동화","hanja":"童話","example":"동생에게 어린이를 위한 이야기인 동화를 읽어 줬어요."},
+"野":{"plain":"집 밖에 넓게 펼쳐진 들을 뜻해요.","word":"야외","hanja":"野外","example":"날씨가 좋아 야외에서 공놀이를 했어요."},
+"球":{"plain":"공처럼 둥근 물건을 뜻해요.","word":"축구","hanja":"蹴球","example":"축구는 발로 공을 차며 하는 운동이에요."},
+"品":{"plain":"물건을 뜻해요. 사람의 됨됨이를 나타낼 때도 써요.","word":"상품","hanja":"商品","example":"가게 진열대에 여러 상품이 놓여 있어요."},
+"洋":{"plain":"넓고 큰 바다를 뜻해요. 서양을 나타낼 때도 써요.","word":"해양","hanja":"海洋","example":"해양 쓰레기를 줄여 바다를 지켜요."},
+"服":{"plain":"몸에 입는 옷을 뜻해요.","word":"체육복","hanja":"體育服","example":"달리기 수업을 하려고 체육복을 입었어요."},
+"漁":{"plain":"물고기를 잡는다는 뜻이에요.","word":"어부","hanja":"漁夫","example":"어부가 배를 타고 물고기를 잡으러 갔어요."},
+"業":{"plain":"계속해서 하는 일이나 직업을 뜻해요.","word":"직업","hanja":"職業","example":"다른 사람의 생활을 돕는 여러 직업을 배웠어요."},
+"億":{"plain":"1 뒤에 0이 여덟 개 붙는 수, 100,000,000이에요.","word":"일억","hanja":"一億","example":"일억은 천만이 열 개 모인 수예요."},
+"萬":{"plain":"천이 열 개 모인 수, 10,000을 뜻해요.","word":"일만","hanja":"一萬","example":"천 원 열 장을 모으면 일만 원이에요."},
+"如":{"plain":"무엇과 같거나 비슷하다는 뜻이에요.","word":"여전","hanja":"如前","example":"시간이 지나도 친구를 좋아하는 마음은 여전해요."},
+"前":{"plain":"앞쪽이나 어떤 때보다 이전을 뜻해요.","word":"오전","hanja":"午前","example":"낮 12시 전인 오전에 수업이 시작돼요."},
+"勇":{"plain":"두려워도 씩씩하게 해보려는 힘을 나타내요.","word":"용기","hanja":"勇氣","example":"떨렸지만 용기를 내어 발표했어요."},
+"氣":{"plain":"몸이나 마음에서 느껴지는 힘과 기운을 뜻해요.","word":"기분","hanja":"氣分","example":"친구와 웃으며 놀아서 기분이 좋아요."},
+"運":{"plain":"움직이거나 옮긴다는 뜻이에요.","word":"운동","hanja":"運動","example":"몸을 움직이며 운동을 했어요."},
+"動":{"plain":"가만히 있지 않고 움직인다는 뜻이에요.","word":"동작","hanja":"動作","example":"선생님의 체조 동작을 따라 했어요."},
+"雲":{"plain":"하늘에 떠 있는 구름을 뜻해요.","word":"운집","hanja":"雲集","example":"사람이 구름처럼 많이 모이는 것을 운집이라고 해요."},
+"集":{"plain":"여러 개가 한곳에 모인다는 뜻이에요.","word":"수집","hanja":"收集","example":"좋아하는 스티커를 한 장씩 수집해요."},
+"由":{"plain":"어떤 일이 생긴 까닭이나 시작된 곳을 나타내요.","word":"이유","hanja":"理由","example":"친구가 늦은 이유를 먼저 물어봤어요."},
+"來":{"plain":"다른 곳에서 온다는 뜻이에요. 앞으로 올 때도 나타내요.","word":"미래","hanja":"未來","example":"미래에 어떤 일을 하고 싶은지 적었어요."},
+"飮":{"plain":"물이나 음료를 마신다는 뜻이에요.","word":"음료","hanja":"飮料","example":"주스처럼 마실 수 있는 것을 음료라고 해요."},
+"食":{"plain":"먹는 일이나 먹을 것을 뜻해요.","word":"급식","hanja":"給食","example":"오늘 급식에는 내가 좋아하는 반찬이 나왔어요."},
+"醫":{"plain":"병이나 상처를 살피고 고치는 일과 관련 있어요.","word":"의사","hanja":"醫師","example":"의사가 아픈 곳을 살펴봤어요."},
+"術":{"plain":"무엇을 잘 해내는 방법이나 재주를 뜻해요.","word":"기술","hanja":"技術","example":"종이를 접는 기술을 차근차근 익혔어요."},
+"以":{"plain":"무엇을 기준으로 삼거나 무엇을 써서 한다는 뜻이에요.","word":"이상","hanja":"以上","example":"10 이상에는 10과 10보다 큰 수가 모두 들어가요."},
+"北":{"plain":"동서남북 가운데 북쪽을 뜻해요.","word":"남북","hanja":"南北","example":"나침반을 보고 남북 방향을 확인했어요."},
+"因":{"plain":"어떤 일이 생기게 한 까닭을 뜻해요.","word":"원인","hanja":"原因","example":"장난감이 멈춘 원인은 다 쓴 건전지였어요."},
+"果":{"plain":"나무의 열매를 뜻해요. 일을 한 뒤 생긴 결과에도 써요.","word":"결과","hanja":"結果","example":"씨앗에 물을 준 결과 새싹이 자랐어요."},
+"自":{"plain":"다른 사람이 아닌 자기 스스로를 뜻해요.","word":"자신","hanja":"自身","example":"자신의 물건은 스스로 정리해요."},
+"然":{"plain":"그렇다는 뜻이에요. 어떤 모습이나 상태를 나타내기도 해요.","word":"자연","hanja":"自然","example":"산과 강이 있는 자연에서 여러 생물을 만나요."},
+"昨":{"plain":"지금보다 앞선 날이나 해를 뜻해요.","word":"작년","hanja":"昨年","example":"작년에 찍은 사진보다 키가 자랐어요."},
+"年":{"plain":"1월부터 12월까지의 한 해를 뜻해요.","word":"학년","hanja":"學年","example":"한 해의 공부를 마치면 다음 학년으로 올라가요."},
+"再":{"plain":"한 번 한 일을 다시 한다는 뜻이에요.","word":"재도전","hanja":"再挑戰","example":"퍼즐을 못 풀었지만 포기하지 않고 재도전했어요."},
+"發":{"plain":"일이 생기거나 밖으로 나온다는 뜻이에요.","word":"출발","hanja":"出發","example":"준비를 마치고 소풍 장소로 출발했어요."},
+"赤":{"plain":"빨간색을 뜻해요.","word":"적색","hanja":"赤色","example":"적색은 빨간색을 뜻하는 말이에요."},
+"字":{"plain":"말을 눈에 보이게 적는 글자를 뜻해요.","word":"문자","hanja":"文字","example":"한글 자모를 모아 문자로 생각을 전해요."},
+"的":{"plain":"활을 쏘아 맞히려는 과녁을 뜻해요. 목표에도 쓰여요.","word":"목적","hanja":"目的","example":"오늘 도서관에 간 목적은 책을 빌리는 것이에요."},
+"中":{"plain":"가운데나 어떤 것의 안을 뜻해요.","word":"중심","hanja":"中心","example":"원의 한가운데인 중심에 점을 찍었어요."},
+"展":{"plain":"접힌 것을 펴거나 넓게 펼친다는 뜻이에요.","word":"전시","hanja":"展示","example":"친구들의 그림을 복도에 전시했어요."},
+"示":{"plain":"다른 사람이 알 수 있도록 보여 준다는 뜻이에요.","word":"표시","hanja":"表示","example":"중요한 문장 옆에 별표로 표시했어요."},
+"庭":{"plain":"집 앞이나 안쪽에 있는 뜰을 뜻해요.","word":"가정","hanja":"家庭","example":"가정에서 가족과 함께 쉬고 이야기해요."},
+"祖":{"plain":"할아버지나 나보다 앞선 세대의 어른을 뜻해요.","word":"조상","hanja":"祖上","example":"박물관에서 우리 조상이 쓰던 물건을 봤어요."},
+"孫":{"plain":"할아버지나 할머니가 부르는 손자녀를 뜻해요.","word":"손자","hanja":"孫子","example":"할머니와 손자가 나란히 사진을 찍었어요."},
+"主":{"plain":"주인이나 중심이 되는 것을 뜻해요.","word":"주인","hanja":"主人","example":"잃어버린 지갑의 주인을 찾아 줬어요."},
+"客":{"plain":"다른 곳에 찾아온 손님을 뜻해요.","word":"관객","hanja":"觀客","example":"관객들이 공연을 보고 박수를 쳤어요."},
+"注":{"plain":"물을 붓듯이 한곳으로 쏟는다는 뜻이에요. 마음을 기울일 때도 써요.","word":"주의","hanja":"注意","example":"안전 안내에 주의를 기울여 들었어요."},
+"油":{"plain":"물과 잘 섞이지 않는 기름을 뜻해요.","word":"식용유","hanja":"食用油","example":"어른이 프라이팬에 식용유를 조금 두르셨어요."},
+"止":{"plain":"움직이던 것이 멈춘다는 뜻이에요.","word":"정지","hanja":"停止","example":"버스가 정지한 뒤 자리에서 일어났어요."},
+"血":{"plain":"우리 몸속을 흐르는 피를 뜻해요.","word":"헌혈","hanja":"獻血","example":"어른이 다른 사람을 돕기 위해 피를 나누는 헌혈을 하셨어요."},
+"參":{"plain":"다른 사람들과 함께 어떤 일에 들어간다는 뜻이에요.","word":"참가","hanja":"參加","example":"학교 그림 그리기 대회에 참가했어요."},
+"席":{"plain":"앉거나 모일 자리를 뜻해요.","word":"좌석","hanja":"座席","example":"영화표에 적힌 좌석을 찾아 앉았어요."},
+"責":{"plain":"해야 할 몫을 맡거나 잘못을 따지는 뜻으로 쓰여요.","word":"책임","hanja":"責任","example":"우리 반 화분에 물을 주는 책임을 맡았어요."},
+"任":{"plain":"어떤 일을 맡기거나 맡아서 한다는 뜻이에요.","word":"담임","hanja":"擔任","example":"우리 반을 맡아 가르치는 담임 선생님께 인사했어요."},
+"清":{"plain":"더러운 것이 섞이지 않고 맑고 깨끗하다는 뜻이에요.","word":"청결","hanja":"清潔","example":"손과 책상을 청결하게 유지해요."},
+"州":{"plain":"여러 지역의 이름에 쓰이는 고을이라는 뜻이에요.","word":"제주","hanja":"濟州","example":"지도에서 제주가 어디 있는지 찾아봤어요."},
+"體":{"plain":"머리와 팔, 다리 등을 모두 포함한 몸을 뜻해요.","word":"체육","hanja":"體育","example":"체육 시간에 몸을 움직이며 달리기를 했어요."},
+"溫":{"plain":"따뜻하다는 뜻이에요. 덥고 찬 정도에도 쓰여요.","word":"온도","hanja":"溫度","example":"차가운 물과 따뜻한 물의 온도를 비교했어요."},
+"草":{"plain":"땅에서 자라는 풀을 뜻해요.","word":"잡초","hanja":"雜草","example":"텃밭의 채소 사이에 잡초가 자랐어요."},
+"綠":{"plain":"새로 난 풀잎처럼 초록빛을 뜻해요.","word":"초록","hanja":"草綠","example":"초록 색연필로 나뭇잎을 칠했어요."},
+"充":{"plain":"비어 있던 곳을 채운다는 뜻이에요.","word":"충전","hanja":"充電","example":"배터리가 줄어든 태블릿을 충전했어요."},
+"電":{"plain":"번개를 뜻해요. 전기를 사용하는 것에도 많이 쓰여요.","word":"전화","hanja":"電話","example":"전화로 멀리 있는 가족의 목소리를 들었어요."},
+"太":{"plain":"크거나 매우 크다는 뜻이에요.","word":"태양","hanja":"太陽","example":"태양이 떠오르자 주변이 밝아졌어요."},
+"陽":{"plain":"해가 비추는 볕이나 밝은 쪽을 뜻해요.","word":"양지","hanja":"陽地","example":"햇볕이 잘 드는 양지에 화분을 놓았어요."},
+"特":{"plain":"보통과 다르게 특별하다는 뜻이에요.","word":"특별","hanja":"特別","example":"친구가 직접 만든 카드는 특별한 선물이에요."},
+"級":{"plain":"수준이나 차례에 따라 나눈 등급을 뜻해요.","word":"학급","hanja":"學級","example":"같은 반 친구들이 모인 우리 학급을 소개해요."},
+"表":{"plain":"겉으로 드러난 모습이나 밖으로 나타내는 것을 뜻해요.","word":"발표","hanja":"發表","example":"조사한 내용을 친구들 앞에서 발표했어요."},
+"紙":{"plain":"글씨를 쓰거나 그림을 그리는 종이를 뜻해요.","word":"화장지","hanja":"化粧紙","example":"흘린 물을 닦으려고 화장지를 꺼냈어요."},
+"格":{"plain":"사람의 바탕이나 정해진 틀과 기준을 뜻해요.","word":"성격","hanja":"性格","example":"친구와 나는 성격이 달라도 사이좋게 지내요."},
+"風":{"plain":"움직이는 공기인 바람을 뜻해요. 생활 모습에도 쓰여요.","word":"태풍","hanja":"颱風","example":"태풍이 다가오면 어른과 함께 안전 안내를 확인해요."},
+"習":{"plain":"여러 번 해보며 익힌다는 뜻이에요.","word":"연습","hanja":"練習","example":"리코더 연습을 하니 어려운 부분도 불 수 있어요."},
+"必":{"plain":"틀림없이, 꼭 그래야 한다는 뜻이에요.","word":"필수","hanja":"必須","example":"물놀이 안전 수칙을 지키는 것은 필수예요."},
+"要":{"plain":"꼭 있어야 하거나 중요하다는 뜻으로 쓰여요.","word":"중요","hanja":"重要","example":"친구의 말을 끝까지 듣는 것은 중요해요."},
+"幸":{"plain":"좋은 일이 생기거나 다행스럽다는 뜻이에요.","word":"다행","hanja":"多幸","example":"잃어버린 공책을 찾아서 다행이에요."},
+"福":{"plain":"기쁘고 좋은 일이 찾아오는 복을 뜻해요.","word":"행복","hanja":"幸福","example":"가족과 함께 웃는 시간이 행복해요."},
+"現":{"plain":"눈에 보이게 나타나거나 지금 있다는 뜻이에요.","word":"표현","hanja":"表現","example":"그림으로 내 마음을 표현했어요."},
+"在":{"plain":"어떤 곳이나 때에 있다는 뜻이에요.","word":"존재","hanja":"存在","example":"작은 풀 한 포기도 이 숲에 함께 존재해요."},
+"黃":{"plain":"노란색을 뜻해요. 누르다는 노랗다는 옛 표현이에요.","word":"황금","hanja":"黃金","example":"보물 상자 그림에 황금을 노랗게 칠했어요."},
+"河":{"plain":"물이 모여 흐르는 강을 뜻해요.","word":"하천","hanja":"河川","example":"동네 하천 위 다리를 건넜어요."},
+"訓":{"plain":"잘할 수 있도록 가르치고 익히게 한다는 뜻이에요.","word":"훈련","hanja":"訓練","example":"지진 대피 훈련에서 안전하게 이동하는 방법을 배웠어요."},
+"長":{"plain":"길다는 뜻이에요. 자라거나 우두머리를 뜻하기도 해요.","word":"성장","hanja":"成長","example":"씨앗이 싹을 틔우고 작은 나무로 성장했어요."},
+"黑":{"plain":"빛깔이 검다는 뜻이에요.","word":"흑백","hanja":"黑白","example":"흑백 그림은 검은색과 흰색으로 나타내요."},
+"白":{"plain":"눈처럼 하얗다는 뜻이에요.","word":"백지","hanja":"白紙","example":"아무것도 쓰지 않은 백지에 그림을 그렸어요."}
+};
+const KID_WORDS = Object.fromEntries([
+['加工','재료에 손을 더해 쓸 수 있는 물건이나 음식으로 만드는 일이에요.','딸기를 끓여 잼으로 가공했어요.','{star}의 사진을 가공해 생일 축하 포스터를 만드는 장면을 상상해 봐요.','가공한 것은 무엇일까요?',['딸기를 끓여 만든 잼','나무에 그대로 달린 딸기','아직 따지 않은 사과']],
+['可能','무언가를 할 수 있다는 뜻이에요.','키가 자라서 높은 선반의 책도 꺼내는 것이 가능해졌어요.','{star}의 춤을 천천히 따라 하면 어려운 동작도 가능해질 거예요.','가능하다는 말과 같은 뜻은?',['할 수 있어요','절대 할 수 없어요','이미 잊어버렸어요']],
+['角度','두 선이 만나 벌어진 크기를 말해요. 바라보는 방향을 뜻하기도 해요.','태블릿 화면의 각도를 바꾸니 글씨가 잘 보여요.','{star}의 무대를 잘 보려고 카메라의 각도를 바꾸는 장면이에요.','각도를 바꾸는 행동은?',['태블릿 화면을 더 세워요','태블릿 소리를 키워요','태블릿의 글씨를 지워요']],
+['感性','보거나 들은 것에서 기쁨이나 슬픔 같은 느낌을 받아들이는 마음이에요.','슬픈 동화를 읽고 눈물이 나는 것은 감성이 움직인 거예요.','{star}의 노래를 듣고 이야기 속 마음을 느끼며 감성을 키워 봐요.','감성과 관련 있는 모습은?',['노래를 듣고 마음이 뭉클해요','자를 대고 길이를 재요','가방의 무게를 재요']],
+['結實','열매가 맺히는 일이에요. 열심히 한 일이 좋은 결과로 나타날 때도 써요.','매일 연습한 끝에 줄넘기 대회에서 결실을 맺었어요.','{star}와 함께 준비한 공연이 멋지게 끝나 연습의 결실을 기뻐하는 상상이에요.','노력의 결실은 어떤 장면일까요?',['연습 끝에 어려운 곡을 연주해요','연습을 시작할 곡을 골라요','악기를 상자에 그대로 넣어요']],
+['決定','여러 생각 중에서 어떻게 할지 분명하게 정하는 일이에요.','오늘 간식은 고구마로 결정했어요.','{star}의 공연을 보러 갈 날짜를 가족과 결정하는 상상이에요.','결정한 모습은?',['점심 메뉴를 김밥으로 정했어요','아직 메뉴를 고르는 중이에요','어떤 메뉴가 있는지 몰라요']],
+['敬愛','상대를 훌륭하게 여기며 소중히 사랑하는 마음이에요.','나를 가르쳐 주신 선생님을 경애해요.','{star}에게 배울 점과 고마운 마음을 담아 경애의 편지를 쓰는 상상이에요.','경애하는 마음과 가까운 것은?',['존중하고 사랑해요','아무 관심이 없어요','일부러 놀리고 무시해요']],
+['輕重','무게가 가벼운지 무거운지를 말해요. 일이 얼마나 중요한지에도 써요.','깃털과 돌의 경중을 비교하니 돌이 더 무거웠어요.','{star}의 무대 소품을 옮기기 전에 경중을 살피는 장면이에요.','경중을 살피려면 무엇을 비교할까요?',['물건의 무게','물건의 색깔','물건에 적힌 이름']],
+['苦待','어떤 날이나 사람을 무척 기다리는 일이에요.','방학이 시작되는 날을 고대하고 있어요.','{star}의 공연 날을 달력에 표시하며 고대하는 상상이에요.','고대하는 모습은?',['여행 갈 날을 손꼽아 기다려요','여행 갈 날을 완전히 잊어요','여행 가기 싫어 취소해요']],
+['告知','다른 사람이 알아야 할 일을 알려 주는 것이에요.','학교에서 운동회 날짜를 가정통신문으로 고지했어요.','{star}의 상상 공연 안내판에 시작 시간을 고지해 봐요.','고지한 것은?',['소풍 날짜를 알림장에 알려 줘요','소풍 날짜를 혼자만 기억해요','알림장을 아무도 못 보게 숨겨요']],
+['曲直','굽은 것과 곧은 것을 말해요. 일이 옳은지 그른지를 뜻하기도 해요.','친구 둘의 말을 모두 듣고 일의 곡직을 따져 봤어요.','{star} 출연 이야기에서 두 사람의 말을 듣고 곡직을 가리는 장면을 떠올려요.','일의 곡직을 가리는 것은?',['무엇이 옳고 그른지 살펴요','누가 더 키가 큰지 재요','누가 옷을 더 많이 입었는지 세요']],
+['功勞','어떤 일이 잘되도록 힘쓰고 도운 것을 말해요.','운동회를 준비한 친구들의 공로에 박수를 보냈어요.','{star}의 공연을 함께 만든 사람들의 공로에 감사하는 장면이에요.','공로를 인정받을 만한 행동은?',['공연 준비를 열심히 도와요','친구가 준비한 것을 망가뜨려요','아무것도 하지 않고 떠나요']],
+['公園','여러 사람이 함께 걷고 놀고 쉬도록 만든 곳이에요.','저녁에 가족과 공원 산책로를 걸었어요.','{star}와 함께 공원에서 보물찾기를 하는 이야기를 만들어 봐요.','공원에서 볼 수 있는 모습은?',['사람들이 함께 걷고 쉬어요','환자가 수술을 받아요','비행기가 활주로에서 떠요']],
+['過失','조심하지 못해서 저지른 잘못이에요.','수도꼭지를 잠그지 않은 과실로 물이 넘쳤어요.','{star} 출연 상황극에서 물을 엎지른 사람이 자신의 과실을 인정해요.','과실에 해당하는 것은?',['부주의해서 물을 엎질렀어요','화분에 알맞게 물을 주었어요','물을 마시고 컵을 정리했어요']],
+['敎材','배울 때 쓰는 책, 그림, 영상 같은 자료예요.','종이접기 설명서를 교재로 삼아 학을 접었어요.','{star}의 쉬운 춤 영상을 교재로 삼아 한 동작씩 배우는 상상이에요.','만들기 수업의 교재는?',['만드는 방법이 적힌 책','점심때 먹을 도시락','집에 갈 때 신는 신발']],
+['郡界','군이라는 지역과 다른 군 사이를 나누는 선이에요.','지도에서 두 군 사이의 군계를 찾아 선을 따라 그렸어요.','{star}의 여행 방송을 상상하며 버스가 군계를 넘는 장면을 그려 봐요.','군계는 무엇을 나누는 선일까요?',['군과 다른 군','한 사람의 왼손과 오른손','책의 표지와 제목']],
+['貴族','옛날에 특별한 지위와 권리를 누리던 집안이나 그 사람이에요.','역사책에서 왕과 귀족이 살던 모습을 읽었어요.','{star} 출연 사극에서 귀족 역할의 옷을 입는 장면을 상상해 봐요.','옛날의 귀족을 설명한 것은?',['특별한 지위와 권리를 누리던 사람들','나무를 심는 일을 뜻하는 말','숫자를 더하고 빼는 방법']],
+['根本','나무의 뿌리처럼 어떤 일을 받쳐 주는 가장 중요한 바탕이에요.','친구 사이 믿음의 근본은 서로 솔직하게 말하는 거예요.','{star}처럼 춤을 추려면 기본 동작이 근본이라는 상황을 떠올려요.','근본에 가장 가까운 것은?',['일을 받쳐 주는 바탕','겉에 붙인 장식','맨 마지막에 붙인 이름표']],
+['吉凶','운이 좋고 나쁨을 말해요. 옛이야기에 자주 나와요.','옛이야기 속 사람은 새해의 길흉을 점쳐 보았어요.','{star} 출연 옛날 이야기에서 점쟁이가 길흉을 말하는 장면을 상상해요.','길흉이 뜻하는 것은?',['운이 좋음과 나쁨','길이 넓음과 좁음','날씨가 더움과 추움']],
+['道路','사람이나 차가 오가도록 만든 길이에요.','도로를 건널 때 신호를 확인했어요.','{star}의 공연장에 가는 버스가 도로를 달리는 상상이에요.','도로를 가장 잘 설명한 것은?',['사람이나 차가 다니는 길','옷을 넣는 상자','물속에서 사는 동물']],
+['圖畫','그림이나 그림을 그리는 일을 말해요. 도화지의 도화예요.','도화지에 우리 가족의 모습을 그렸어요.','{star}의 상상 무대를 도화지에 그려 봐요.','도화와 관련 있는 행동은?',['종이에 그림을 그려요','신발 끈을 묶어요','숟가락으로 국을 떠요']],
+['同窓','같은 학교에서 함께 공부했거나 같은 선생님께 배운 사이예요.','엄마는 초등학교 동창을 만나 옛이야기를 하셨어요.','{star}와 같은 학교를 다닌 동창이 다시 만나는 이야기예요.','동창인 두 사람은?',['같은 학교에서 함께 공부했어요','처음 만난 가게 손님이에요','그저 같은 색 옷을 입었어요']],
+['落第','시험이나 공부에서 필요한 점수에 이르지 못해 떨어지는 일이에요.','이야기 속 학생은 시험에서 낙제한 뒤 다시 공부했어요.','{star} 출연 드라마에서 낙제한 학생이 도움을 받아 재도전하는 장면이에요.','낙제했다는 뜻은?',['시험의 통과 점수에 이르지 못했어요','시험에서 가장 높은 점수를 받았어요','시험지를 아직 받지 못했어요']],
+['良藥','병을 고치는 데 좋은 약이에요. 도움이 되는 말을 빗댈 때도 써요.','틀린 점을 알려 준 친구의 조언이 내게 양약이 되었어요.','{star}에게 친구의 따뜻한 응원이 양약이 되는 이야기를 상상해요.','양약에 가까운 뜻은?',['병에 도움이 되는 좋은 약','아무렇게나 섞어 만든 물','그림에 쓰는 색연필']],
+['歷史','지난날에 있었던 일과 그 일을 적은 기록이에요.','우리 학교의 역사를 오래된 사진으로 살펴봤어요.','{star}의 처음 무대부터 지금까지를 엮어 활동의 역사를 소개하는 상상이에요.','역사를 살펴보는 것은?',['옛날에 어떤 일이 있었는지 알아봐요','내일 먹을 간식을 골라요','지금 신발 끈만 묶어요']],
+['例問','푸는 방법을 보여 주려고 예로 든 문제예요. 예로 든 문장인 例文과는 달라요.','선생님과 예문 한 문제를 풀고 비슷한 문제에 도전했어요.','{star}와 퀴즈 놀이를 하기 전에 예문을 먼저 풀어 보는 상상이에요.','여기서 예문은 무엇일까요?',['풀이 방법을 배우는 보기 문제','책의 맨 앞쪽 겉장','다른 나라로 보내는 편지']],
+['禮式','정해진 예절과 절차에 따라 치르는 행사예요.','결혼 예식에서 두 사람이 서로 인사했어요.','{star} 출연 드라마 속 결혼 예식 장면을 상상해 봐요.','예식이라고 부를 수 있는 것은?',['정해진 순서대로 치르는 결혼식','운동장에서 자유롭게 뛰는 놀이','아무 종이에 한 낙서']],
+['流速','물이 얼마나 빨리 흐르는지를 말해요.','비가 많이 온 뒤 강의 유속이 빨라졌어요.','{star}의 여행 장면에서 안내원이 유속을 확인하는 모습을 상상해요.','유속이 빠르다는 것은?',['물이 빨리 흘러요','물의 색이 진해요','물통이 무거워요']],
+['李花','자두나무에 피는 꽃이에요. 오얏꽃이라고도 불러요.','봄에 자두나무의 하얀 이화를 보았어요.','{star}의 상상 사진 속 배경에 이화가 피어 있어요.','李花는 어느 나무의 꽃일까요?',['자두나무','소나무','은행나무']],
+['亡者','세상을 떠난 사람을 가리키는 말이에요.','이야기 속 가족들이 망자를 기억하며 조용히 인사했어요.','{star} 출연 사극에서 사람들이 망자를 기리는 장면을 상상해요.','망자는 어떤 사람을 가리킬까요?',['세상을 떠난 사람','잠깐 잠든 사람','길을 잃고 헤매는 사람']],
+['賣買','물건을 팔고 사는 일이에요.','벼룩시장에서 중고 책의 매매가 이루어졌어요.','{star} 팬들이 상상 벼룩시장에서 직접 만든 물건을 매매하는 이야기예요.','매매하는 장면은?',['책을 팔고 돈을 받아요','책을 공짜로 빌려 줘요','책을 혼자 읽고 덮어요']],
+['文章','생각이나 느낌을 글자로 이어 적은 글이에요.','오늘 즐거웠던 일을 짧은 문장으로 썼어요.','{star}에게 전하고 싶은 응원을 한 문장으로 만들어 봐요.','문장인 것은?',['오늘 친구와 재미있게 놀았다.','ㅇ ㄴ ㅁ','♪ ★ ○']],
+['美德','다른 사람에게도 좋은 영향을 주는 착한 마음이나 행동이에요.','실수한 친구를 다독이는 배려는 아름다운 미덕이에요.','{star}의 상상 공연에서 서로 양보하는 미덕을 찾아봐요.','미덕에 해당하는 행동은?',['힘든 친구를 도와줘요','친구의 물건을 일부러 숨겨요','줄을 무시하고 새치기해요']],
+['朴直','일부러 꾸미거나 뽐내지 않고 솔직하고 바른 모습이에요.','칭찬을 받으려고 거짓말하지 않는 박직한 친구예요.','{star} 출연 이야기에서 박직한 주인공이 사실대로 말하는 장면이에요.','박직한 사람의 모습은?',['꾸밈없이 솔직하게 말해요','자랑하려고 거짓말을 해요','일부러 친구를 속여요']],
+['反省','내 말과 행동을 돌아보며 잘못을 고치려는 것이에요.','친구의 말을 끊은 일을 반성하고 사과했어요.','{star} 출연 상황극에서 약속을 어긴 주인공이 반성하는 장면이에요.','반성하는 모습은?',['내 잘못을 돌아보고 고치려 해요','무조건 친구 탓만 해요','같은 잘못을 일부러 반복해요']],
+['法典','나라에서 지켜야 할 법을 모아 놓은 책이에요.','도서관에서 여러 법이 담긴 두꺼운 법전을 보았어요.','{star} 출연 드라마에서 변호사 역할이 법전을 펼치는 장면이에요.','법전에 담긴 것은?',['나라의 법','동요 악보만','급식 메뉴만']],
+['病院','아픈 사람이나 다친 사람을 살피고 치료하는 곳이에요.','동생은 귀가 아파서 어른과 병원에 갔어요.','{star} 출연 드라마에서 의사 역할이 병원에서 일하는 장면이에요.','병원은 어떤 곳일까요?',['아픈 사람을 치료하는 곳','자동차를 파는 곳','운동화를 만드는 곳']],
+['兵卒','나라를 지키거나 전쟁에서 싸우던 군사를 가리키는 말이에요.','옛이야기에서 병졸들이 성문을 지켰어요.','{star} 출연 사극에서 병졸들이 행진하는 장면을 상상해요.','병졸은 누구일까요?',['군사','서당 선생님','물건을 사러 온 손님']],
+['奉仕','다른 사람을 돕기 위해 내 시간과 힘을 쓰는 일이에요.','가족과 함께 공원 쓰레기를 줍는 봉사를 했어요.','{star}와 함께 동네를 청소하는 봉사 장면을 상상해 봐요.','봉사에 해당하는 행동은?',['동네 쓰레기를 함께 주워요','길에 쓰레기를 더 버려요','다른 사람 일을 일부러 방해해요']],
+['冰雪','얼음과 눈을 함께 부르는 말이에요.','겨울 산이 빙설로 하얗게 덮였어요.','{star}의 상상 여행 사진에 빙설로 덮인 산이 보여요.','빙설은 무엇을 묶어 부를까요?',['얼음과 눈','모래와 흙','바람과 구름']],
+['思考','왜 그런지, 어떻게 할지 머릿속으로 생각하는 일이에요. 사고가 났다는 事故와 달라요.','퍼즐을 맞출 방법을 차근차근 생각하는 것도 사고예요.','{star}와 퀴즈의 답을 찾으며 함께 사고하는 상상이에요.','사고하고 있는 모습은?',['문제를 풀 방법을 생각해요','컵을 떨어뜨려 깨뜨려요','아무 생각 없이 잠들어요']],
+['使臣','옛날에 임금의 말을 전하려고 다른 나라로 보낸 사람이에요.','사신이 이웃 나라 왕에게 편지를 전했어요.','{star} 출연 사극에서 사신이 두 나라의 약속을 전하는 장면이에요.','사신이 하는 일은?',['임금의 말을 다른 나라에 전해요','왕궁의 음식을 매일 만들어요','학교에서 체육 수업을 해요']],
+['算數','수를 세거나 더하고 빼는 등 기초적인 셈을 배우는 것이에요.','사탕 여섯 개를 세 명에게 나누며 산수를 해 봤어요.','{star}의 상상 공연 표 세 장의 값을 산수로 계산해 봐요.','산수를 하는 모습은?',['5에 3을 더해 8을 구해요','하늘에 뜬 구름을 그려요','노래를 듣고 박수를 쳐요']],
+['相對','서로 마주 대하는 일이나, 나와 함께 겨루거나 이야기하는 사람을 말해요.','가위바위보 상대가 된 친구와 마주 섰어요.','{star}와 퀴즈 대결의 상대가 되는 장면을 상상해 봐요.','경기에서 상대는 누구일까요?',['나와 마주 겨루는 사람','내가 신은 운동화','경기가 끝난 시간']],
+['書堂','옛날에 아이들이 선생님께 글을 배우던 곳이에요.','옛이야기 속 아이들이 서당에서 글을 읽었어요.','{star} 출연 사극에서 서당 학생이 되는 장면을 상상해요.','서당에서 주로 하는 일은?',['글을 배우는 일','자동차를 고치는 일','물고기를 파는 일']],
+['洗禮','기독교에서 신자가 됨을 나타내려고 물을 사용하는 예식이에요.','이야기 속 인물이 교회에서 세례를 받았어요.','{star}의 무대에 박수 세례가 쏟아지는 상상이에요. 여기서는 박수가 아주 많이 나온다는 비유예요.','세례의 기본 뜻은?',['신자가 됨을 나타내는 종교 예식','아침마다 얼굴을 씻는 일','낮잠 뒤 기지개를 켜는 일']],
+['消化','먹은 음식이 몸에서 잘게 바뀌어 몸에 쓰일 수 있게 되는 일이에요.','우리 몸은 먹은 밥을 소화해 필요한 것을 얻어요.','{star} 출연 어린이 방송에서 음식이 소화되는 과정을 설명하는 상상이에요.','소화는 무엇과 관련 있을까요?',['먹은 음식이 몸에서 바뀌는 일','운동화 끈을 묶는 일','친구 이름을 부르는 일']],
+['宿題','배운 내용을 연습하거나 다음 수업을 위해 미리 해오는 일이에요.','내일까지 해올 숙제는 일기 한 편 쓰기예요.','{star}의 춤 한 동작을 익히는 것을 상상 수업의 숙제로 정해 봐요.','숙제인 것은?',['다음 시간까지 풀어 올 문제','이미 다 먹은 점심','학교 앞의 나무 이름']],
+['順番','차례대로 돌아오는 내 순서를 말해요.','미끄럼틀 앞에서 순번을 기다렸어요.','{star}의 상상 팬 행사에서 순번을 기다려 인사하는 장면이에요.','순번을 지키는 행동은?',['내 차례가 될 때까지 기다려요','앞사람을 밀고 먼저 들어가요','다른 사람 차례를 빼앗아요']],
+['勝戰','싸움에서 이기는 일이에요.','옛 전쟁 이야기에서 군사들이 승전 소식을 전했어요.','{star} 출연 사극에서 승전을 알리는 편지가 오는 장면이에요.','승전했다는 뜻은?',['싸움에서 이겼어요','싸움에서 졌어요','아직 싸움을 시작하지 않았어요']],
+['始初','어떤 일이 시작된 맨 처음이에요.','함께 공을 찬 날이 우리 우정의 시초였어요.','{star}를 처음 알게 된 장면을 떠올리며 관심의 시초를 말해 봐요.','시초는 언제일까요?',['어떤 일이 시작된 맨 처음','일을 모두 끝낸 뒤','오랫동안 쉬고 난 다음']],
+['植樹','나무를 심는 일이에요. 마시는 물인 食水와 달라요.','가족과 식수 활동에 참여해 어린 나무를 심었어요.','{star}와 함께 작은 나무를 심는 식수 활동을 상상해 봐요.','植樹를 하는 장면은?',['땅에 어린 나무를 심어요','컵에 물을 따라 마셔요','공책에 이름을 적어요']],
+['信號','빛, 소리, 몸짓으로 뜻이나 정보를 알려 주는 표시예요.','횡단보도의 초록 불 신호를 확인했어요.','{star}의 상상 공연에서 손짓 신호에 맞춰 음악이 시작돼요.','신호에 해당하는 것은?',['출발을 알리는 깃발 움직임','아무 뜻 없이 떨어진 나뭇잎','서랍 속 접어 둔 양말']],
+['兒童','어린아이를 가리키는 말이에요.','도서관의 아동 자료실에서 어린이책을 골랐어요.','{star}와 함께 아동을 위한 상상 퀴즈 프로그램을 만들어 봐요.','아동을 위한 책은 누구를 위한 책일까요?',['어린아이','나무','자동차']],
+['野球','두 팀이 방망이로 공을 치고 잡으며 점수를 겨루는 운동이에요.','친구들과 야구를 하며 공을 치고 달렸어요.','{star}가 나오는 상상 야구 행사에서 첫 공을 던지는 장면이에요.','야구에서 쓰는 물건은?',['방망이와 글러브','수영복과 수경','붓과 팔레트']],
+['藥品','치료 등에 쓸 수 있도록 만들어 놓은 약이에요.','약품은 어른이 정해 둔 곳에 보관해요.','{star} 출연 드라마의 병원 장면에서 약품 보관함을 볼 수 있어요.','약품에 해당하는 것은?',['치료에 쓰려고 만든 약','공책에 붙이는 스티커','물을 담는 빈 물통']],
+['洋服','서양식 옷을 말해요. 흔히 정장 윗옷과 바지를 떠올려요.','가족 행사에 가려고 단정한 양복을 입었어요.','{star}의 상상 시상식 의상으로 양복을 그려 봐요.','양복에 가까운 옷차림은?',['정장 윗옷과 바지','잠잘 때 덮는 이불','수영할 때 쓰는 수경']],
+['漁業','물고기 등을 잡거나 길러 생활에 필요한 것을 얻는 일이에요.','바닷가 마을에서 어업으로 살아가는 사람들을 만났어요.','{star}의 상상 여행 방송에서 어업을 하는 마을을 찾아가요.','어업을 하는 모습은?',['배를 타고 물고기를 잡아요','논에 벼를 심어요','공장에서 자동차를 만들어요']],
+['億萬','억이나 만처럼 아주 많은 수를 가리키는 말이에요.','억만 개의 별처럼 많다고 말하며 밤하늘을 바라봤어요.','{star}의 노래를 억만 번 듣고 싶다고 과장해 말하는 상상이에요.','억만이라는 말은 어떤 느낌일까요?',['수가 아주 많아요','딱 하나뿐이에요','하나도 없어요']],
+['如前','전에 그랬던 것과 지금이 같다는 뜻이에요.','오랜만에 만났지만 친구의 웃음은 여전했어요.','{star}를 좋아하는 마음이 시간이 지나도 여전한 상황을 떠올려요.','여전한 것은?',['예전에도 지금도 같은 모습','완전히 새롭게 바뀐 모습','아직 한 번도 본 적 없는 모습']],
+['勇氣','두렵거나 어려워도 해보려고 마음먹는 힘이에요.','떨렸지만 용기를 내어 친구에게 먼저 말을 걸었어요.','{star} 앞에서 응원 한마디를 전하려고 용기를 내는 상상이에요.','용기를 낸 행동은?',['떨려도 손을 들고 발표해요','남이 무서워하는 모습을 놀려요','위험한 일을 일부러 벌여요']],
+['運動','몸을 움직이는 일이에요. 달리기나 공놀이도 운동이에요.','친구와 줄넘기 운동을 했어요.','{star}와 함께 음악에 맞춰 몸을 움직이는 운동을 상상해 봐요.','운동하는 모습은?',['줄넘기를 하며 몸을 움직여요','가만히 누워 잠을 자요','책상에 둔 연필을 바라봐요']],
+['雲集','사람이나 물건이 구름처럼 한곳에 아주 많이 모이는 일이에요.','학교 축제 공연장에 사람들이 운집했어요.','{star}의 상상 공연장에 관객이 운집한 모습을 그려 봐요.','운집한 모습은?',['많은 사람이 한곳에 모여요','사람들이 모두 뿔뿔이 흩어져요','텅 빈 교실에 아무도 없어요']],
+['由來','어떤 이름이나 일이 어디에서 어떻게 시작됐는지에 대한 이야기예요.','우리 학교 이름의 유래를 선생님께 여쭤봤어요.','{star}의 상상 별명을 만들고 그 별명의 유래도 설명해 봐요.','유래를 묻는 질문은?',['이 이름은 어떻게 생겼나요?','이 상자는 몇 킬로그램인가요?','지금 몇 시인가요?']],
+['飮食','사람이 먹거나 마시는 것을 함께 부르는 말이에요.','김밥과 국은 내가 좋아하는 음식이에요.','{star}와 함께 상상 소풍에 가져갈 음식을 골라 봐요.','음식인 것은?',['밥과 국','접시와 젓가락','책과 연필']],
+['醫術','병이나 다친 곳을 고치는 방법과 기술이에요.','의사는 의술을 배워 아픈 사람을 치료해요.','{star} 출연 의학 드라마에서 의술을 배우는 주인공을 상상해요.','의술을 쓰는 일은?',['병이나 상처를 치료해요','노래를 새로 만들어요','무너진 담을 쌓아요']],
+['以北','어떤 곳이나 선을 기준으로 그 북쪽을 가리켜요.','지도에 선을 그어 그 선 이북의 지역을 찾아봤어요.','{star}의 상상 여행 지도를 만들며 강 이북의 촬영 장소를 골라 봐요.','강 이북은 어디일까요?',['강을 기준으로 북쪽','강을 기준으로 남쪽','강의 물속 깊은 곳']],
+['因果','일이 생긴 까닭인 원인과, 그 뒤에 일어난 결과를 함께 말해요.','물을 엎질러 책이 젖은 일의 인과를 생각했어요.','{star} 출연 상황극에서 스위치를 눌러 불이 켜지는 인과를 찾아요.','인과 관계가 맞는 것은?',['물을 엎질러 공책이 젖었어요','모자를 써서 해가 떴어요','손뼉을 쳐서 어제가 되었어요']],
+['自然','사람이 만든 것이 아닌 산, 강, 숲 같은 것을 말해요. 저절로 그런 모습도 뜻해요.','자연을 지키려고 숲에 쓰레기를 남기지 않았어요.','{star}와 함께 자연 속을 걸으며 나무와 새를 찾는 상상이에요.','자연에 해당하는 것은?',['산과 강','자동차와 신호등','휴대전화와 컴퓨터']],
+['昨年','올해 바로 앞의 해, 곧 지난해예요.','작년보다 키가 조금 더 자랐어요.','{star}의 상상 무대를 작년 사진과 올해 사진으로 비교해 봐요.','작년은 언제일까요?',['올해 바로 전의 해','올해 바로 다음 해','지금부터 열 해 뒤']],
+['再發','멈췄던 일이나 문제가 다시 생기는 것이에요.','고친 장난감에서 같은 고장이 재발했어요.','{star}의 상상 공연에서 마이크 문제가 재발해 다시 점검하는 장면이에요.','재발한 모습은?',['없어졌던 문제가 다시 생겨요','처음 보는 문제가 딱 한 번 생겨요','문제가 끝난 뒤 다시 생기지 않아요']],
+['赤字','들어온 돈보다 쓴 돈이 더 많아서 부족해진 금액이에요.','가게에서 3천 원을 벌고 5천 원을 쓰면 2천 원 적자예요.','{star}의 상상 공연에서 번 돈보다 준비에 쓴 돈이 많아 적자가 난 상황이에요.','적자가 난 것은?',['3천 원을 벌고 5천 원을 써요','5천 원을 벌고 3천 원을 써요','3천 원을 벌고 3천 원을 써요']],
+['的中','노린 곳에 맞히거나 미리 생각한 일이 맞아떨어지는 것이에요.','보물 상자가 어디 있는지 내 예상이 적중했어요.','{star}의 다음 상상 무대 의상 색깔을 맞혀 예상이 적중한 상황이에요.','적중한 모습은?',['예상한 답이 꼭 맞았어요','예상한 답이 모두 틀렸어요','아직 무엇도 예상하지 않았어요']],
+['展示','물건이나 작품을 다른 사람이 볼 수 있게 펼쳐 놓는 일이에요.','친구들의 그림을 복도에 전시했어요.','{star}의 상상 무대 의상을 전시하는 작은 박물관을 그려 봐요.','전시하는 행동은?',['작품을 사람들이 보게 걸어 둬요','작품을 상자에 숨겨 둬요','작품을 잘게 찢어 버려요']],
+['庭園','집이나 건물 가까이에 꽃과 나무를 심어 가꾼 뜰이에요.','정원의 꽃 사이로 나비가 날아왔어요.','{star}의 상상 공연이 꽃이 핀 정원에서 열리는 장면이에요.','정원에 가장 잘 어울리는 모습은?',['집 옆에 가꾼 꽃밭과 나무','차만 달리는 긴 터널','옷이 가득 든 서랍']],
+['祖孫','할아버지와 손자처럼 조부모와 손자녀의 관계를 말해요.','할아버지와 손자가 함께 산책하는 조손의 모습을 봤어요.','{star} 출연 이야기에서 할머니와 손녀인 조손이 함께 요리해요.','조손 관계인 사람들은?',['할아버지와 손자','형과 동생','같은 반 친구 둘']],
+['主客','맞이하는 주인과 찾아온 손님을 함께 부르는 말이에요.','친구를 집에 초대하니 내가 주인, 친구가 손님인 주객이 되었어요.','{star}를 초대한 상상 방송에서 진행자와 손님이라는 주객을 구분해 봐요.','주객은 누구와 누구일까요?',['주인과 손님','형과 동생','선생님과 칠판']],
+['注油','차나 기계 등에 기름을 넣는 일이에요.','차에 기름이 부족해서 주유소에서 주유했어요.','{star}의 상상 공연 버스가 길을 떠나기 전에 주유하는 장면이에요.','주유하는 것은?',['자동차에 기름을 넣어요','화분에 물을 주어요','풍선에 바람을 넣어요']],
+['止血','상처에서 나오는 피를 멈추게 하는 것이에요.','보건 선생님이 상처의 지혈을 도와주셨어요.','{star} 출연 병원 드라마에서 의료진이 지혈하는 장면을 상상해요.','지혈의 뜻은?',['나오는 피를 멈추게 해요','손에 묻은 잉크를 지워요','머리카락을 빗으로 빗어요']],
+['參席','모임이나 행사가 열리는 자리에 함께 가는 것이에요.','가족이 학교 발표회에 참석했어요.','{star}의 상상 팬 행사에 가족과 참석하는 장면이에요.','참석한 모습은?',['회의가 열리는 자리에 가요','회의가 끝난 뒤 집에서 잠들어요','회의 안내문을 찢어 버려요']],
+['責任','내가 맡아서 해야 할 일과 그 일의 결과를 돌보는 몫이에요.','화분 담당인 나는 물을 줄 책임이 있어요.','{star}와 함께하는 상상 공연에서 내가 맡은 준비 책임을 생각해 봐요.','책임을 다하는 모습은?',['맡은 정리 일을 끝까지 해요','맡은 일을 말없이 남에게 넘겨요','내 실수를 숨기고 남 탓을 해요']],
+['清州','우리나라 충청북도에 있는 도시의 이름이에요.','우리나라 지도에서 청주를 찾아 표시했어요.','{star}의 상상 여행 목적지를 청주로 정해 봐요.','여기서 청주는 무엇의 이름일까요?',['우리나라의 도시','계절','동물']],
+['體溫','몸이 얼마나 따뜻하거나 차가운지를 나타내는 온도예요.','체온계로 체온을 재어 보았어요.','{star} 출연 병원 장면에서 체온계로 체온을 확인하는 상상이에요.','체온계로 재는 것은?',['몸의 온도','몸의 키','가방의 무게']],
+['草綠','풀잎처럼 푸른빛이 도는 초록색이에요.','새로 난 잎이 초록빛으로 반짝여요.','{star}의 상상 무대 의상을 초록 색연필로 칠해 봐요.','초록에 가까운 색은?',['풀잎의 색','빨간 딸기의 색','밤하늘의 검은색']],
+['充電','배터리 등에 전기 에너지를 채우는 일이에요.','태블릿 배터리가 부족해서 충전했어요.','{star}의 상상 공연 전에 무선 마이크를 충전하는 장면이에요.','충전하는 것은?',['배터리에 전기 에너지를 채워요','책상 위 먼지를 닦아요','운동화에 이름을 써요']],
+['太陽','낮에 하늘에서 빛과 열을 보내는 해예요.','태양이 떠오르자 어두웠던 마당이 밝아졌어요.','{star}의 상상 야외 무대 뒤로 태양이 떠오르는 장면을 그려 봐요.','태양을 쉬운 말로 하면?',['해','달','구름']],
+['特級','보통보다 특별히 높게 정한 등급을 말해요.','이야기 속 요리사가 특급 요리를 준비했어요.','{star}를 상상 방송의 특급 손님으로 초대해 봐요.','특급이라는 말과 가까운 뜻은?',['특별히 높은 등급','어떤 것보다 낮은 등급','등급이 전혀 없다는 뜻']],
+['表紙','책의 맨 앞과 뒤를 감싸는 겉장이에요.','책 표지에 제목과 그림이 있어요.','{star}를 주인공으로 한 상상 책의 표지를 꾸며 봐요.','책의 표지는 어디일까요?',['책을 감싸는 맨 앞뒤 겉장','책 가운데의 아무 글자','책상 아래 빈 공간']],
+['品格','말과 행동에서 드러나는 사람의 바르고 점잖은 모습이에요.','이겨도 상대를 존중하는 모습에서 품격이 느껴져요.','{star}의 상상 시상식에서 다른 사람에게 감사하며 품격을 보여 주는 장면이에요.','품격 있는 행동은?',['상대를 존중하며 말해요','실수한 사람을 크게 비웃어요','내 차례가 아니어도 소리쳐요']],
+['風習','한 지역이나 사람들이 오래 함께 이어 온 생활 모습이에요.','설날에 세배하는 풍습을 배웠어요.','{star}의 상상 여행 방송에서 다른 마을의 풍습을 배워 봐요.','풍습에 해당하는 것은?',['오래 이어 온 명절의 생활 모습','방금 한 번 떠오른 생각','오늘 처음 생긴 기계 고장']],
+['必要','어떤 일을 하려면 꼭 있어야 한다는 뜻이에요.','그림을 그리려면 종이와 그릴 도구가 필요해요.','{star}의 상상 공연을 준비하려면 무엇이 필요할지 골라 봐요.','필요하다는 말의 뜻은?',['꼭 있어야 해요','전혀 없어도 상관없어요','있으면 반드시 버려야 해요']],
+['幸福','마음이 기쁘고 즐거우며 만족스러운 상태예요.','친구와 사이좋게 놀며 행복을 느꼈어요.','{star}의 무대를 보며 행복을 느끼는 상상 장면을 말해 봐요.','행복한 마음은?',['기쁘고 만족스러워요','속상하고 괴로워요','불안해서 잠을 못 자요']],
+['現在','바로 지금 이때를 말해요.','현재 나는 한자를 배우고 있어요.','{star}의 상상 방송을 소개하며 현재 화면에 누가 있는지 말해 봐요.','현재는 언제일까요?',['바로 지금','아주 먼 옛날','내년 이맘때']],
+['黃河','중국에 있는 큰 강의 이름이에요. 황허라고도 불러요.','세계 지도에서 중국의 황하를 찾아봤어요.','{star}의 상상 여행 지도를 만들며 황하에 표시를 해 봐요.','황하는 무엇의 이름일까요?',['중국의 강','우리 반의 시간표','나무의 열매']],
+['訓長','옛날 서당에서 아이들에게 글을 가르치던 선생님이에요. 상으로 주는 勳章과 달라요.','서당의 훈장이 아이들에게 글을 가르쳤어요.','{star} 출연 사극에서 훈장 역할이 학생에게 글을 알려 주는 장면이에요.','訓長은 누구일까요?',['서당에서 가르치는 선생님','달리기에서 받은 메달','바다에서 물고기를 잡는 사람']],
+['黑白','검은색과 흰색을 함께 부르는 말이에요.','흑백 사진에는 빨강이나 파랑 같은 색이 보이지 않아요.','{star}를 그린 상상 그림을 흑백으로 꾸며 봐요.','흑백은 어떤 두 색일까요?',['검은색과 흰색','빨간색과 노란색','초록색과 파란색']]
+].map(([word,plain,example,star,question,choices])=>[word,{plain,example,star,question,choices,answer:0}]));
+
+/* V4 textbook stroke overrides — 2026-12-06.
+ * Source: parsimonhi/animCJK graphicsZhHant.txt (traditional Chinese variants).
+ * Pinned commit: 5bcfadee2ecdea8f87bea22fef6985017b116191
+ * https://raw.githubusercontent.com/parsimonhi/animCJK/5bcfadee2ecdea8f87bea22fef6985017b116191/graphicsZhHant.txt
+ * AnimCJK Copyright 2016-2026 FM&SH; derived from Make Me A Hanzi
+ * and Arphic PL KaitiM GB / Big5. Licensed under Arphic Public License.
+ * See STROKE_DATA_LICENSE.txt and ARPHICPL.TXT.
+ * Extraction only: kept original strokes / medians for 敬 苦 落 花 草;
+ * no path, point, order, geometry or direction was changed.
+ * These 4-stroke grass-head variants match the original textbook counts.
+ * Grass-head sequence cross-checked against Darakwon's public Korean
+ * middle-school Hanja writing sheet (lesson 10, page 2, 苟):
+ * left vertical -> left horizontal -> right horizontal -> right vertical.
+ * This is a selected reference sequence, not a claim of government certification
+ * or a full comparison against every page of the user's own textbook.
+ */
+const KOREAN_STROKE_OVERRIDES={"敬":{"strokes":["M294,640C292,669 292,693 292,713C292,726 286,734 275,738C246,750 227,756 216,751C203,747 202,738 212,724C229,700 243,670 250,632C254,609 254,609 256,597C259,575 266,559 276,548C284,540 290,540 293,548C294,553 297,572 296,604C295,628 295,628 294,640Z","M250,632C207,625 135,619 100,615C74,613 84,601 92,593C106,579 125,572 152,577C184,585 219,591 256,597C268,599 262,634 250,632Z","M445,626C475,630 523,638 550,640C562,641 588,656 548,672C520,684 481,680 461,677C444,674 428,623 445,626Z","M399,621C389,571 385,543 386,535C387,527 393,525 403,533C412,542 428,574 445,626C456,660 456,660 461,677C471,709 478,735 489,750C496,762 497,769 491,775C481,785 464,796 442,806C427,813 392,811 407,787C418,768 418,726 407,664C402,635 402,635 399,621Z","M249,405C264,422 277,438 289,454C301,472 311,485 317,492C322,500 323,507 321,512C318,519 308,524 292,526C275,529 263,529 256,526C251,525 249,521 249,512C249,478 218,423 155,348C145,337 146,335 161,338C178,343 203,357 231,386C243,399 243,399 249,405Z","M231,386C251,378 270,374 289,379C373,404 416,414 422,403C426,395 428,378 428,353C425,263 416,195 402,146C393,117 385,97 376,86C369,79 357,77 341,80C323,84 306,87 290,90C275,94 273,88 285,76C311,50 333,26 347,3C354,-8 361,-12 374,-9C384,-6 396,3 410,18C447,61 471,160 481,316C483,351 489,379 503,400C511,413 513,422 508,428C499,439 484,448 463,456C444,464 424,457 396,445C345,424 295,414 249,405C240,403 223,389 231,386Z","M148,295C141,298 130,301 115,305C108,308 103,308 101,304C97,300 97,294 102,284C117,250 128,205 135,149C136,133 141,119 150,107C160,94 166,91 170,100C174,111 176,128 174,149C171,170 171,170 170,181C164,228 162,258 162,271C162,280 157,292 148,295Z","M302,197C310,236 322,261 334,273C347,287 346,300 333,308C321,316 307,324 291,334C280,341 269,341 258,333C239,322 203,309 148,295C139,293 153,268 162,271C164,273 189,279 237,288C251,291 259,289 264,284C267,281 268,271 265,253C262,237 259,220 256,202C253,187 299,182 302,197Z","M174,149C176,149 180,150 184,150C210,156 253,162 313,167C319,168 323,171 324,177C324,182 316,189 302,197C289,205 271,207 256,202C240,197 194,187 170,181C159,179 163,147 174,149Z","M617,519C634,546 690,645 715,703C725,729 734,749 745,763C750,771 749,780 745,788C740,797 727,808 706,818C686,828 669,831 657,828C644,826 641,817 651,802C668,775 657,713 617,612C598,566 574,516 545,464C540,456 536,451 536,446C534,438 539,436 548,439C558,444 579,462 604,499C613,512 613,512 617,519Z","M734,492C834,519 887,530 892,533C898,540 899,546 896,551C890,560 876,567 856,570C834,575 812,571 791,562C767,553 742,544 716,537C687,530 631,522 617,519C609,518 597,502 604,499C636,483 668,475 700,483C723,489 723,489 734,492Z","M709,225C727,259 745,305 766,380C771,399 776,417 787,434C793,445 791,453 782,461C761,479 746,490 734,492C723,494 696,494 700,483C716,438 707,388 699,348C694,325 685,291 674,268C666,254 660,240 652,226C614,167 565,127 506,91C500,88 494,85 489,80C480,74 479,69 487,68C542,63 648,132 681,181C690,196 700,210 709,225Z","M681,181C739,91 789,44 819,38C830,36 873,38 946,39C954,40 964,39 973,43C979,47 978,53 970,59C961,66 918,87 841,122C806,138 756,167 709,225C686,254 686,254 674,268C650,298 627,331 603,367C592,384 576,396 554,402C547,404 540,405 536,401C531,398 533,393 538,388C542,384 546,380 551,376C562,368 593,317 652,226C671,196 671,196 681,181Z"],"medians":[[[211,745],[261,705],[285,550]],[[90,608],[259,609]],[[446,636],[562,658]],[[409,800],[455,754],[395,536]],[[257,521],[281,489],[157,342]],[[236,392],[422,432],[468,405],[406,73],[360,35],[284,84]],[[105,300],[136,270],[162,100]],[[150,287],[263,313],[295,298],[274,191]],[[167,164],[316,177]],[[652,822],[701,760],[634,593],[541,445]],[[609,503],[894,547]],[[707,484],[749,432],[677,220],[609,141],[489,72]],[[541,397],[790,103],[970,53]]]},"苦":{"strokes":["M394,515C382,522 369,562 360,602C355,626 355,626 352,638C345,668 328,711 307,737C295,753 293,759 301,765C306,771 313,772 327,771C339,771 379,765 390,746C393,742 392,708 400,646C403,625 403,625 404,615C406,594 411,527 410,521C407,515 400,511 394,515Z","M211,561C195,560 173,573 148,592C126,608 135,619 154,620C183,622 210,618 236,621C264,625 313,632 352,638C384,643 384,643 400,646C422,650 454,653 460,652C471,651 475,641 468,634C462,631 422,621 404,615C375,606 375,606 360,602C306,587 225,563 211,561Z","M558,642C534,652 533,667 566,671C602,676 602,676 620,679C670,687 732,695 744,697C770,703 801,704 822,698C837,695 846,690 858,682C870,674 875,668 876,657C876,653 876,651 873,648C868,643 863,643 846,644C799,648 736,646 700,642C689,641 628,635 604,632C593,631 574,636 558,642Z","M539,538C538,539 536,542 536,544C534,552 546,603 558,642C560,652 562,656 566,671C573,704 582,744 585,756C590,789 589,810 581,832C578,837 577,842 577,844C577,853 594,861 608,857C616,856 653,837 671,818C679,810 679,804 673,795C667,787 657,769 647,742C640,728 629,703 620,679C609,652 610,646 604,632C586,591 561,546 554,539C549,536 542,535 539,538Z","M515,395C609,406 726,405 866,401C890,401 912,400 934,399C948,399 958,402 962,408C966,417 963,427 951,436C913,467 880,478 852,473C771,459 662,440 523,427C478,423 478,423 456,421C344,411 223,400 95,388C79,387 76,381 88,367C97,357 109,350 123,345C137,341 151,339 164,342C252,364 362,378 452,388C494,393 494,393 515,395Z","M475,242C487,295 502,346 515,395C520,416 520,416 523,427C528,450 537,469 547,486C550,493 547,504 534,516C513,535 493,544 477,550C466,554 458,553 452,548C445,544 443,537 449,525C457,507 460,499 461,480C462,462 458,442 456,421C453,399 453,399 452,388C446,340 437,289 429,235C426,220 472,227 475,242Z","M359,227C350,232 334,237 311,242C302,245 296,244 293,240C288,236 289,229 295,216C313,175 328,120 336,52C338,33 343,16 355,1C368,-15 376,-18 380,-7C382,0 385,8 385,16C384,41 384,41 384,53C383,66 371,172 370,194C370,206 369,222 359,227Z","M658,72C680,140 703,180 724,197C738,210 738,226 727,237C716,248 690,262 653,279C640,286 626,285 610,279C570,265 498,246 475,242C444,237 444,237 429,235C406,232 383,231 359,227C348,225 359,192 370,194C450,205 530,217 613,227C615,228 617,225 620,222C626,216 630,205 629,191C623,153 614,117 606,84C603,67 651,55 658,72Z","M385,16C392,14 399,14 409,15C463,23 550,30 668,34C676,35 680,39 682,45C682,50 674,59 658,72C645,85 624,87 606,84C565,76 447,59 384,53C372,51 373,18 385,16Z"],"medians":[[[302,759],[360,722],[397,518]],[[139,610],[219,591],[465,645]],[[549,658],[805,674],[872,655]],[[583,849],[632,801],[543,545]],[[89,379],[155,367],[840,437],[960,420]],[[452,541],[504,488],[444,230]],[[299,233],[336,204],[373,-5]],[[362,218],[643,248],[682,212],[621,69]],[[377,37],[675,48]]]},"落":{"strokes":["M448,727C445,750 444,770 444,788C444,801 438,807 427,811C402,822 383,827 370,821C359,817 358,808 368,796C388,771 398,749 405,722C410,699 410,699 413,688C419,660 428,642 436,635C444,628 450,629 452,636C457,658 454,677 452,696C449,717 449,717 448,727Z","M405,722C344,715 281,710 216,702C195,700 190,693 207,683C235,665 275,660 321,669C351,676 382,682 413,688C439,693 439,693 452,696C540,715 528,737 448,727C419,724 419,724 405,722Z","M651,715C701,718 760,716 833,711C842,711 851,713 855,719C858,727 856,739 846,746C787,788 705,768 676,761C638,752 638,752 619,748C555,734 557,711 606,713C636,714 636,714 651,715Z","M676,761C682,774 689,790 702,805C710,816 713,822 707,830C699,841 685,852 663,865C652,872 642,873 631,867C624,865 624,860 628,851C634,837 633,799 619,748C610,725 610,725 606,713C598,687 590,661 591,647C591,639 597,638 607,644C615,650 632,677 651,715C668,746 668,746 676,761Z","M239,553C257,539 275,523 294,506C303,498 312,494 322,495C328,496 334,500 337,508C340,518 337,533 331,551C326,564 315,575 296,582C250,599 221,605 212,599C208,598 207,591 209,583C210,576 221,567 239,553Z","M160,425C192,396 218,375 242,369C250,367 258,372 263,380C266,389 267,399 264,408C253,437 219,454 168,461C157,463 149,463 144,460C141,459 140,455 142,447C143,441 150,434 160,425Z","M160,131C152,127 147,122 149,110C156,62 173,31 195,15C200,12 205,9 212,10C216,11 218,20 221,37C224,64 257,151 316,296C320,307 323,314 323,318C322,325 319,326 313,322C309,320 269,268 195,164C187,154 177,141 160,131Z","M513,536C525,551 534,563 545,569C551,574 553,581 551,589C549,596 542,608 528,621C515,633 502,639 492,640C481,641 477,634 481,621C485,609 484,599 480,589C455,542 411,480 344,408C338,403 334,400 333,396C330,390 333,388 341,388C355,390 408,428 434,453C447,466 447,466 453,472C465,484 478,497 492,512C506,528 506,528 513,536Z","M400,209C427,224 519,289 578,349C596,368 596,368 605,377C681,456 722,507 739,518C749,526 752,531 750,537C748,544 728,555 689,573C676,579 664,580 652,572C626,558 579,546 513,536C503,534 482,516 492,512C508,504 547,506 611,519C621,522 629,521 633,515C635,511 631,503 624,491C606,464 587,435 564,407C549,389 549,389 541,380C505,339 403,252 302,181C292,175 291,170 302,169C318,169 345,180 385,201C395,206 395,206 400,209Z","M578,349C621,313 675,263 753,212C763,206 776,204 792,205C848,212 899,222 944,235C966,242 976,248 974,254C973,257 961,261 937,265C815,287 738,303 708,317C675,333 640,352 605,377C578,397 578,397 564,407C548,419 533,431 517,444C494,463 473,472 453,472C444,472 426,458 434,453C463,439 493,421 541,380C566,359 566,359 578,349Z","M445,198C437,202 416,207 400,209C394,210 384,207 385,201C385,197 386,192 390,185C408,148 421,98 430,35C432,17 437,1 448,-12C459,-26 467,-28 471,-19C473,-12 477,-3 476,9C474,33 474,33 473,45C471,65 459,146 458,166C458,178 456,194 445,198Z","M690,70C710,122 730,152 748,165C761,176 763,193 751,203C702,246 658,253 620,237C578,221 519,210 445,198C434,196 447,164 458,166C464,167 470,170 479,171C528,181 577,187 624,195C636,198 645,197 650,192C659,182 653,142 635,74C631,56 683,53 690,70Z","M476,9C480,9 486,9 494,10C538,19 609,26 706,32C714,33 718,36 719,42C719,48 709,58 690,70C674,79 653,78 635,74C575,62 521,52 473,45C461,43 464,9 476,9Z"],"medians":[[[368,810],[414,784],[444,636]],[[203,695],[507,719]],[[576,723],[737,744],[853,728]],[[632,861],[669,815],[596,648]],[[212,594],[298,545],[327,501]],[[148,452],[261,385]],[[153,117],[203,66],[316,316]],[[487,635],[515,584],[339,395]],[[497,517],[643,546],[694,514],[508,315],[303,173]],[[438,460],[760,256],[964,252]],[[392,202],[427,176],[466,-15]],[[447,192],[676,213],[707,172],[658,61]],[[468,25],[712,48]]]},"花":{"strokes":["M394,515C382,522 369,562 360,602C355,626 355,626 352,638C345,668 328,711 307,737C295,753 293,759 301,765C306,771 313,772 327,771C339,771 379,765 390,746C393,742 392,708 400,646C403,625 403,625 404,615C406,594 411,527 410,521C407,515 400,511 394,515Z","M211,561C195,560 173,573 148,592C126,608 135,619 154,620C183,622 210,618 236,621C264,625 313,632 352,638C384,643 384,643 400,646C422,650 454,653 460,652C471,651 475,641 468,634C462,631 422,621 404,615C375,606 375,606 360,602C306,587 225,563 211,561Z","M558,642C534,652 533,667 566,671C602,676 602,676 620,679C670,687 732,695 744,697C770,703 801,704 822,698C837,695 846,690 858,682C870,674 875,668 876,657C876,653 876,651 873,648C868,643 863,643 846,644C799,648 736,646 700,642C689,641 628,635 604,632C593,631 574,636 558,642Z","M539,538C538,539 536,542 536,544C534,552 546,603 558,642C560,652 562,656 566,671C573,704 582,744 585,756C590,789 589,810 581,832C578,837 577,842 577,844C577,853 594,861 608,857C616,856 653,837 671,818C679,810 679,804 673,795C667,787 657,769 647,742C640,728 629,703 620,679C609,652 610,646 604,632C586,591 561,546 554,539C549,536 542,535 539,538Z","M323,338C375,395 404,429 417,438C424,444 426,453 425,461C423,470 414,484 398,501C382,517 368,525 356,525C343,527 338,519 342,504C347,484 343,469 337,453C313,398 203,267 103,181C78,161 94,153 116,162C151,176 214,222 296,309C314,328 314,328 323,338Z","M296,309C316,265 314,190 290,83C282,51 290,22 313,-7C324,-21 335,-15 342,1C352,27 354,55 355,83C356,182 358,242 363,263C366,280 366,292 361,298C342,320 329,334 323,338C312,346 291,321 296,309Z","M577,345C662,372 694,386 752,399C782,407 801,407 820,399C861,382 836,360 804,352C750,341 656,324 575,305C562,302 565,340 577,345Z","M939,93C929,112 915,151 905,211C902,223 902,231 897,234C892,237 889,231 886,218C867,154 849,113 836,93C828,83 812,74 788,67C732,53 679,56 630,76C611,84 599,96 593,108C572,145 570,206 575,305C576,332 576,332 577,345C580,409 587,433 593,456C596,471 593,480 585,487C574,497 561,506 544,511C535,514 527,514 521,510C516,508 514,499 519,486C528,457 531,429 532,401C532,352 527,224 527,202C528,122 540,68 569,38C619,-13 708,-20 817,-2C827,0 838,3 850,6C878,15 905,29 932,48C946,59 948,74 939,93Z"],"medians":[[[302,759],[360,722],[397,518]],[[139,610],[219,591],[465,645]],[[549,658],[805,674],[872,655]],[[583,849],[632,801],[543,545]],[[349,518],[383,468],[371,439],[230,274],[97,164]],[[312,332],[336,270],[327,-10]],[[569,317],[837,379]],[[523,506],[560,461],[550,188],[564,104],[595,57],[710,24],[858,55],[895,88],[893,227]]]},"草":{"strokes":["M393,588C386,599 381,615 376,637C369,661 369,661 366,673C360,700 348,729 330,753C319,767 318,772 324,778C330,783 335,784 348,783C359,783 398,778 409,761C411,757 411,737 414,680C415,659 415,659 415,648C416,637 418,615 419,598C420,562 405,567 393,588Z","M239,600C225,599 209,614 186,632C167,646 175,656 192,657C218,659 242,655 266,658C291,661 331,668 366,673C398,678 398,678 414,680C434,684 463,687 468,686C478,685 481,676 475,670C470,667 432,654 415,648C389,641 389,641 376,637C327,623 252,601 239,600Z","M548,675C527,684 526,699 556,703C591,708 591,708 608,710C653,717 705,725 716,726C740,732 768,733 787,727C800,725 808,720 819,713C830,706 834,700 835,690C835,687 835,683 833,680C828,676 824,676 808,677C766,680 709,678 677,675C667,674 613,668 592,666C582,665 563,669 548,675Z","M535,593C534,594 533,597 533,598C531,606 539,639 548,675C553,694 553,694 556,703C563,732 573,790 559,828C557,833 556,837 556,839C556,847 571,854 584,851C591,849 628,833 644,816C651,808 651,803 646,795C633,771 618,735 608,710C597,681 597,681 592,666C582,642 555,600 549,594C544,591 538,590 535,593Z","M349,555C341,559 325,562 307,564C297,566 293,565 291,561C287,556 287,550 294,538C314,498 333,444 348,377C351,358 357,341 371,327C393,305 397,318 398,345C398,351 397,357 397,362C394,390 386,412 383,434C380,449 380,449 379,457C373,487 369,507 368,519C365,532 362,550 349,555Z","M618,361C622,341 626,329 640,329C650,330 656,337 663,346C669,356 682,381 697,424C709,461 729,490 756,510C769,521 771,533 760,544C747,557 722,573 689,592C662,607 629,593 349,555C336,552 355,516 368,519C407,527 502,543 612,551C647,554 655,541 655,512C654,469 644,433 622,380C620,374 617,367 618,361Z","M383,434C408,434 515,450 574,457C588,459 593,466 589,473C582,483 570,490 555,492C534,496 476,483 379,457C371,455 375,434 383,434Z","M518,350C552,355 585,359 615,361C615,362 616,362 618,361C624,361 627,376 622,380C595,408 570,389 397,362C391,361 393,347 398,345C404,341 424,340 458,343C498,348 498,348 518,350Z","M539,212C633,220 748,220 889,213C902,213 913,216 918,222C923,231 918,242 906,252C865,285 823,293 777,285C714,275 599,260 540,253C498,248 498,248 477,246C376,235 267,227 151,217C135,216 131,210 144,195C165,173 193,163 223,169C327,194 366,198 479,207C519,210 519,210 539,212Z","M532,1C532,3 535,74 539,212C540,239 540,239 540,253C541,332 554,328 518,350C501,360 448,360 458,343C470,323 474,291 477,246C478,220 478,220 479,207C487,44 489,-45 496,-58C498,-63 506,-68 511,-66C523,-59 530,-35 532,1Z"],"medians":[[[328,774],[379,741],[408,578]],[[181,646],[262,631],[472,678]],[[541,692],[756,705],[832,690]],[[562,842],[606,798],[539,600]],[[296,556],[340,509],[382,321]],[[352,550],[672,566],[713,517],[636,334]],[[378,447],[582,468]],[[401,354],[619,371]],[[141,210],[198,194],[798,253],[914,230]],[[464,347],[506,315],[507,-61]]]}};
+
+/* V4: accepted strokes, in order, six complete characters. No count-only bypass. */
+const STRICT_WRITE_LEVELS_V4=[
+  {title:'길을 따라 천천히',tip:'빨간 점에서 출발해 다음 획을 따라 써요.',outline:'#dfe5e7',guide:true},
+  {title:'다음 획을 찾아서',tip:'살짝 보이는 다음 획을 보고 써요.',outline:'#f0f3f4',guide:true},
+  {title:'모양을 보고 쓰기',tip:'전체 모양을 보며 순서를 떠올려요.',outline:'#e3e8eb',guide:false},
+  {title:'연한 모양으로 쓰기',tip:'연한 모양을 도우미 삼아 써요.',outline:'#f0f3f4',guide:false},
+  {title:'스스로 써 보기',tip:'배운 순서대로 써요. 막히면 다음 획 힌트!',outline:null,guide:false},
+  {title:'마지막 한 번!',tip:'순서를 지켜 완성하면 6번 쓰기 성공!',outline:null,guide:false}
+];
+let strictWriterPoolV4=null;
+
+function compactStrokeV4(points){
+  const input=(points||[]).filter(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y));
+  if(input.length<2)return [];
+  const kept=[input[0]];
+  for(let i=1;i<input.length-1;i++)if(Math.hypot(input[i].x-kept[kept.length-1].x,input[i].y-kept[kept.length-1].y)>=7)kept.push(input[i]);
+  kept.push(input[input.length-1]);
+  const sampled=kept.length<=100?kept:Array.from({length:100},(_,i)=>kept[Math.round(i*(kept.length-1)/99)]);
+  return sampled.map(p=>({x:Math.round(p.x),y:Math.round(p.y)}));
+}
+
+/* Hanzi Writer grades shape and direction. This extra check rejects a trace that
+   is substantially closer to a later stroke, including parallel strokes. */
+function v4StrokeOrderMatches(points,medians,index){
+  if(!Array.isArray(points)||points.length<2||!medians[index])return false;
+  const dist=(a,b)=>Math.hypot(a.x-b[0],a.y-b[1]);
+  const intended=medians[index],first=points[0],last=points[points.length-1];
+  const forwardEnds=dist(first,intended[0])+dist(last,intended[intended.length-1]);
+  const backwardEnds=dist(first,intended[intended.length-1])+dist(last,intended[0]);
+  if(backwardEnds+60<forwardEnds&&backwardEnds<forwardEnds*.7)return false;
+  const seg=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],den=dx*dx+dy*dy,t=den?Math.max(0,Math.min(1,((p.x-a[0])*dx+(p.y-a[1])*dy)/den)):0;return Math.hypot(p.x-a[0]-t*dx,p.y-a[1]-t*dy)};
+  const score=m=>points.reduce((sum,p)=>sum+Math.min(...m.slice(1).map((b,j)=>seg(p,m[j],b))),0)/points.length+(dist(points[0],m[0])+dist(points[points.length-1],m[m.length-1]))*.25;
+  const expected=score(medians[index]);
+  for(let j=index+1;j<medians.length;j++){
+    const candidate=score(medians[j]);
+    if(candidate+32<expected&&candidate<expected*.65)return false;
+  }
+  return true;
+}
+
+function writingImageV4(c,rounds){
+  const cell=72,top=20,cv=document.createElement('canvas');cv.width=cell*7;cv.height=top+cell;
+  const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);
+  x.textAlign='center';x.textBaseline='middle';x.fillStyle='#42505b';x.font='12px sans-serif';x.fillText('보기',cell/2,10);
+  x.fillStyle='#1b2a44';x.font='48px "Noto Serif KR",serif';x.fillText(c.ch,cell/2,top+cell*.53);
+  const unit=(cell-12)/1024;
+  for(let r=0;r<6;r++){
+    const left=(r+1)*cell;x.fillStyle='#42505b';x.font='12px sans-serif';x.fillText((r+1)+'번',left+cell/2,10);
+    x.strokeStyle='#ced5db';x.lineWidth=1;x.strokeRect(left+.5,top+.5,cell-1,cell-1);
+    x.save();x.beginPath();x.rect(left+1,top+1,cell-2,cell-2);x.clip();x.strokeStyle='#182b35';x.lineWidth=2;x.lineCap='round';x.lineJoin='round';
+    for(const path of rounds[r].paths){x.beginPath();path.forEach((p,i)=>{const px=left+6+p.x*unit,py=top+6+(900-p.y)*unit;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}
+    x.restore();
+  }
+  return cv.toDataURL('image/jpeg',.75);
+}
+
+function stepWriteV4(card,{c},next){
+  if(card._cleanup)card._cleanup();
+  const session=db.sess;
+  const slot=session?(session.writeV4||(session.writeV4={})):{};
+  const validPath=p=>Array.isArray(p)&&p.length>=2&&p.length<=100&&p.every(v=>v&&Number.isFinite(v.x)&&Number.isFinite(v.y));
+  let rec=slot[c.id];
+  if(!rec||rec.version!==1||rec.char!==c.ch||!Array.isArray(rec.rounds))rec=slot[c.id]={version:1,char:c.ch,rounds:[],paths:[],mistakes:0};
+  const goodRounds=[];for(const r of rec.rounds.slice(0,6)){if(!r||!Array.isArray(r.paths)||r.paths.length!==c.hoek||!r.paths.every(validPath))break;goodRounds.push(r)}rec.rounds=goodRounds;
+  if(!Array.isArray(rec.paths)||rec.paths.length>=c.hoek||!rec.paths.every(validPath))rec.paths=[];
+  rec.mistakes=Number.isFinite(rec.mistakes)?Math.max(0,rec.mistakes):0;
+  let disposed=false,locked=true,writer=null,data=null,svg=null,guideGroup=null,activePointer=null,lastPoint=null,correcting=false,roundTimer=0,saveBlocked=false,generation=0,hinted=false;
+  const timers=new Set(),listeners=[];
+  const later=(fn,ms)=>{const t=setTimeout(()=>{timers.delete(t);if(!disposed&&alive(card))fn()},ms);timers.add(t);return t};
+  const listen=(el,type,fn,opts)=>{el.addEventListener(type,fn,opts);listeners.push(()=>el.removeEventListener(type,fn,opts))};
+  const current=()=>!disposed&&alive(card)&&(!session||db.sess===session);
+  const escapeText=s=>String(s).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
+  card.innerHTML=(typeof rewardHeader==='function'?rewardHeader('획순대로 6번 쓰기','write'):'<div class="stepTag">획순대로 6번 쓰기 · 완료하면 50P</div>')+'<div class="strictWriteHead"><div><h2 class="strictWriteTitle"></h2><p class="strictWriteTip"></p></div><div class="strictWriteChar"><span class="hz">'+escapeText(c.ch)+'</span><b>'+escapeText(c.hun)+' '+escapeText(c.eum)+'</b></div></div><div class="strictWriteRounds" aria-label="6번 쓰기 진행"></div><div class="strictWriteLayout"><div class="strictWriteBoard"><div class="strictWriteMount"></div><div class="strictWritePointer" role="img" aria-label="'+escapeText(c.ch)+' 쓰기 칸"></div></div><div class="strictWriteSide"><div class="strictWriteCount" aria-live="polite"></div><p class="strictWriteMessage" role="status">획순 자료를 준비하고 있어요.</p><button type="button" class="ghost strictWriteHint" disabled>다음 획 힌트</button><button type="button" class="ghost strictWriteReset" disabled>이번 글자 다시 쓰기</button><p class="muted strictWriteInput"></p><button type="button" class="pri strictWriteRetry" hidden>저장 다시 시도</button></div></div><div class="strictWriteCompletion" hidden></div>';
+  const q=s=>card.querySelector(s),board=q('.strictWriteBoard'),mount=q('.strictWriteMount'),overlay=q('.strictWritePointer'),title=q('.strictWriteTitle'),tip=q('.strictWriteTip'),status=q('.strictWriteMessage'),count=q('.strictWriteCount'),hint=q('.strictWriteHint'),reset=q('.strictWriteReset'),retry=q('.strictWriteRetry'),completion=q('.strictWriteCompletion');
+  const size=Math.max(220,Math.min(360,(card.clientWidth||420)-44));board.style.width=size+'px';board.style.height=size+'px';
+  const inputText=()=>{q('.strictWriteInput').textContent=db.penOnly?'펜으로 써 주세요. 손가락과 손바닥은 무시해요.':'펜이나 손가락으로 쓸 수 있어요.'};inputText();
+  function paintProgress(){
+    q('.strictWriteRounds').innerHTML=Array.from({length:6},(_,i)=>'<span class="strictRound '+(i<rec.rounds.length?'done':i===rec.rounds.length?'active':'')+'" aria-label="'+(i+1)+'번 '+(i<rec.rounds.length?'완료':i===rec.rounds.length?'쓰는 중':'예정')+'">'+(i<rec.rounds.length?'✓':i+1)+'</span>').join('');
+    const level=STRICT_WRITE_LEVELS_V4[Math.min(5,rec.rounds.length)];title.textContent=rec.rounds.length>=6?'6번 모두 해냈어요!':(rec.rounds.length+1)+' / 6 · '+level.title;tip.textContent=level.tip;
+    count.textContent=rec.rounds.length>=6?'6 / 6번 완료':Math.min(c.hoek,rec.paths.length+1)+'번째 획 / '+c.hoek+'획';
+  }
+  const persist=()=>{if(!session)return true;const ok=save()!==false;if(!ok){saveBlocked=true;locked=true;status.textContent='기록을 저장하지 못했어요. 저장 공간을 정리한 뒤 다시 시도해요.';retry.hidden=false;hint.disabled=reset.disabled=true}return ok};
+  function cleanup(){if(disposed)return;disposed=true;locked=true;generation++;for(const t of timers)clearTimeout(t);timers.clear();listeners.forEach(f=>f());if(writer){writer.cancelQuiz();writer.pauseAnimation()}try{if(activePointer!==null)overlay.releasePointerCapture(activePointer)}catch(_){}activePointer=null;if(card._cleanup===cleanup)card._cleanup=null}
+  card._cleanup=cleanup;
+  function finish(){
+    if(!current()||rec.rounds.length!==6)return;
+    locked=true;if(writer)writer.cancelQuiz();hint.disabled=reset.disabled=true;paintProgress();
+    if(session){db.notes[session.date]=db.notes[session.date]||{};db.notes[session.date][c.id]=writingImageV4(c,rec.rounds)}
+    if(!persist())return;
+    const earned=typeof earnPoints==='function'&&session?earnPoints('write',c.id,50):0;
+    if(earned===null){saveBlocked=true;status.textContent='6번 쓰기는 완료했어요. 포인트 저장을 다시 시도해요.';retry.hidden=false;return}
+    status.textContent='순서와 방향을 지켜 6번 완성했어요!';completion.hidden=false;completion.innerHTML='<strong>✓ 6번 쓰기 성공!</strong><span>'+(earned>0?'+'+earned+'P · 잘 해냈어요!':'완료 기록이 저장되었어요.')+'</span><button class="pri" type="button">뜻과 쓰임 알아보기 →</button>';
+    completion.querySelector('button').onclick=()=>{if(!current())return;cleanup();next()};
+    later(()=>{if(current()){cleanup();next()}},1200);
+  }
+  function showGuide(force=false){
+    if(!guideGroup||!data)return;guideGroup.replaceChildren();const n=rec.paths.length;if(n>=c.hoek)return;
+    const level=STRICT_WRITE_LEVELS_V4[Math.min(rec.rounds.length,5)];if(!level.guide&&!force)return;
+    const ns='http://www.w3.org/2000/svg',mk=(name,attrs)=>{const node=document.createElementNS(ns,name);Object.entries(attrs).forEach(([k,v])=>node.setAttribute(k,v));return node};
+    guideGroup.appendChild(mk('path',{d:data.strokes[n],fill:force?'#fbce9a':rec.rounds.length===0?'#f7c6bf':'#f9e1cf',opacity:'.75'}));
+    const m=data.medians[n],start=m[0],toward=m[Math.min(m.length-1,2)],dx=toward[0]-start[0],dy=toward[1]-start[1],len=Math.hypot(dx,dy)||1,ex=start[0]+dx/len*70,ey=start[1]+dy/len*70;
+    guideGroup.appendChild(mk('circle',{cx:start[0],cy:start[1],r:18,fill:'#cb3c36',stroke:'#fff','stroke-width':5}));
+    guideGroup.appendChild(mk('path',{d:'M '+start[0]+' '+start[1]+' L '+ex+' '+ey+' M '+(ex-dx/len*20-dy/len*13)+' '+(ey-dy/len*20+dx/len*13)+' L '+ex+' '+ey+' L '+(ex-dx/len*20+dy/len*13)+' '+(ey-dy/len*20-dx/len*13),stroke:'#cb3c36','stroke-width':9,fill:'none','stroke-linecap':'round','stroke-linejoin':'round'}));
+  }
+  function noteMistake(isBackwards=false){
+    rec.mistakes++;hinted=true;status.textContent=isBackwards?'출발점과 방향을 다시 볼까요? 빨간 점부터 써요.':'지금은 '+(rec.paths.length+1)+'번째 획이에요. 빨간 점부터 다시 써요.';showGuide(true);persist();
+  }
+  function startQuiz(){
+    if(!current()||!writer||saveBlocked)return;locked=true;correcting=false;const token=++generation;
+    return writer.quiz({quizStartStrokeNum:rec.paths.length,leniency:1,acceptBackwardsStrokes:false,markStrokeCorrectAfterMisses:false,showHintAfterMisses:2,highlightOnComplete:false,
+      onMistake:d=>{if(current()&&!correcting)noteMistake(!!d.isBackwards)},
+      onCorrectStroke:d=>{
+        if(!current()||locked||correcting)return;
+        const path=d.drawnPath&&d.drawnPath.points;
+        if(d.strokeNum!==rec.paths.length||d.isBackwards||!v4StrokeOrderMatches(path,data.medians,rec.paths.length)){
+          correcting=true;locked=true;noteMistake(!!d.isBackwards);later(()=>{if(!saveBlocked)startQuiz()},0);return;
+        }
+        rec.paths.push(compactStrokeV4(path));hinted=false;paintProgress();showGuide();status.textContent=rec.paths.length===c.hoek?'한 글자 완성!':('좋아요! 다음은 '+(rec.paths.length+1)+'번째 획이에요.');persist();
+      },
+      onComplete:()=>{
+        if(!current()||correcting||rec.paths.length!==c.hoek)return;
+        locked=true;rec.rounds.push({paths:rec.paths.map(p=>p.map(v=>({...v}))),mistakes:rec.mistakes});rec.paths=[];rec.mistakes=0;paintProgress();
+        if(!persist())return;
+        if(rec.rounds.length===6){finish();return}
+        status.textContent=rec.rounds.length+'번 완료! 다음 칸을 준비해요.';roundTimer=later(beginRound,650);
+      }
+    }).then(()=>{if(!current()||token!==generation||saveBlocked)return;locked=false;hint.disabled=reset.disabled=false;showGuide(hinted)}).catch(()=>{if(current())showLoadError('쓰기 칸을 준비하지 못했어요. 다시 불러와 주세요.')});
+  }
+  function beginRound(){
+    if(!current()||saveBlocked)return;if(rec.rounds.length>=6)return finish();
+    paintProgress();const level=STRICT_WRITE_LEVELS_V4[rec.rounds.length];hinted=false;
+    writer.cancelQuiz();writer.updateColor('outlineColor',level.outline||'#f0f3f4',{duration:0});
+    if(level.outline)writer.showOutline({duration:0});else writer.hideOutline({duration:0});
+    status.textContent=rec.paths.length?'저장한 '+rec.paths.length+'획 다음부터 이어서 써요.':level.tip;startQuiz();
+  }
+  const synthetic=(type,e)=>{if(svg)svg.dispatchEvent(new MouseEvent(type,{bubbles:true,cancelable:true,view:window,clientX:e.clientX,clientY:e.clientY,button:0,buttons:type==='mouseup'?0:1}))};
+  const canDraw=()=>current()&&!locked&&!saveBlocked&&!document.hidden&&!wasAway;
+  function cancelInput(){
+    if(activePointer===null)return;activePointer=null;lastPoint=null;if(writer){writer.cancelQuiz();if(current()&&!saveBlocked)startQuiz()}
+  }
+  listen(overlay,'pointerdown',e=>{
+    e.preventDefault();e.stopPropagation();
+    if(!canDraw()||activePointer!==null||(db.penOnly&&e.pointerType==='touch')||(e.pointerType==='pen'&&(e.buttons&~1))||(e.pointerType==='mouse'&&e.button!==0))return;
+    if(typeof markActive==='function')markActive();
+    activePointer=e.pointerId;lastPoint={clientX:e.clientX,clientY:e.clientY};try{overlay.setPointerCapture(e.pointerId)}catch(_){}synthetic('mousedown',e);
+  });
+  listen(overlay,'pointermove',e=>{
+    if(activePointer!==e.pointerId)return;e.preventDefault();e.stopPropagation();if(!canDraw())return cancelInput();
+    if(typeof markActive==='function')markActive();
+    const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];for(const v of evs.length?evs:[e]){synthetic('mousemove',v);lastPoint={clientX:v.clientX,clientY:v.clientY}}
+  });
+  listen(overlay,'pointerup',e=>{
+    if(activePointer!==e.pointerId)return;e.preventDefault();e.stopPropagation();
+    if(!canDraw())return cancelInput();if(!lastPoint||lastPoint.clientX!==e.clientX||lastPoint.clientY!==e.clientY)synthetic('mousemove',e);
+    activePointer=null;lastPoint=null;synthetic('mouseup',e);try{overlay.releasePointerCapture(e.pointerId)}catch(_){}
+  });
+  listen(overlay,'pointercancel',e=>{if(activePointer===e.pointerId)cancelInput()});
+  listen(overlay,'lostpointercapture',e=>{if(activePointer===e.pointerId)cancelInput()});
+  for(const ev of ['touchstart','touchmove','touchend','touchcancel','mousedown','mousemove','mouseup','contextmenu'])listen(overlay,ev,e=>{e.preventDefault();e.stopPropagation()},{passive:false});
+  /* Hanzi Writer's document-wide touchend must not end a pen stroke when a
+     second finger/palm lifts elsewhere. Only our accepted pointerup ends it. */
+  for(const ev of ['touchend','mouseup'])listen(document,ev,e=>{if(activePointer!==null&&e.isTrusted){e.preventDefault();e.stopImmediatePropagation()}},{capture:true,passive:false});
+  listen(document,'visibilitychange',()=>{if(!current()||!writer)return;if(document.hidden){cancelInput();writer.pauseAnimation()}else writer.resumeAnimation()});
+  hint.onclick=()=>{if(!current()||!writer||locked)return;hinted=true;showGuide(true);writer.highlightStroke(rec.paths.length);status.textContent=(rec.paths.length+1)+'번째 획을 보고, 빨간 점부터 써요.'};
+  reset.onclick=()=>{if(!current()||!writer||locked)return;cancelInput();rec.paths=[];rec.mistakes=0;if(persist())beginRound()};
+  retry.onclick=()=>{if(!current())return;saveBlocked=false;retry.hidden=true;if(!persist())return;if(rec.rounds.length===6)return finish();if(writer)beginRound();else load()};
+  function showLoadError(message){locked=true;hint.disabled=reset.disabled=true;status.textContent=message;retry.hidden=false;retry.textContent='획순 자료 다시 불러오기';mount.innerHTML='<div class="strictWriteUnavailable"><strong class="hz">'+escapeText(c.ch)+'</strong><p>획순 자료를 확인해야<br>이 글자를 쓸 수 있어요.</p></div>'}
+  async function load(){
+    locked=true;retry.hidden=true;status.textContent='획순 자료를 준비하고 있어요.';
+    if(!window.HanziWriter)return showLoadError('쓰기 기능을 불러오지 못했어요. 인터넷 연결 후 다시 시도해요.');
+    data=await lessonData(c);if(!current())return;
+    if(!data)return showLoadError('교재의 '+c.hoek+'획과 맞는 자료가 없어요. 부모님과 교재를 확인해 주세요. 완료와 포인트는 기록하지 않았어요.');
+    try{
+      if(!strictWriterPoolV4){
+        const pool={data,writer:null,svg:null};
+        pool.writer=HanziWriter.create(mount,c.ch,{width:size,height:size,padding:18,showCharacter:false,showOutline:true,strokeColor:'#1c3240',drawingColor:'#172a38',drawingWidth:Math.max(5,size/45),outlineColor:'#dfe5e7',highlightColor:'#e65c43',strokeFadeDuration:100,strokeHighlightSpeed:1.2,drawingFadeDuration:150,charDataLoader:()=>pool.data});
+        pool.svg=mount.querySelector('svg');strictWriterPoolV4=pool;
+      }else{
+        const pool=strictWriterPoolV4;pool.data=data;mount.replaceChildren(pool.svg);pool.writer.updateDimensions({width:size,height:size,padding:18});await pool.writer.setCharacter(c.ch);
+      }
+      if(!current())return;writer=strictWriterPoolV4.writer;svg=strictWriterPoolV4.svg;
+      board.querySelectorAll('.strictWriteGuide').forEach(node=>node.remove());
+      const ns='http://www.w3.org/2000/svg',guideSvg=document.createElementNS(ns,'svg');guideSvg.classList.add('strictWriteGuide');guideSvg.setAttribute('width',size);guideSvg.setAttribute('height',size);guideSvg.setAttribute('aria-hidden','true');
+      guideGroup=document.createElementNS(ns,'g');guideGroup.setAttribute('transform',HanziWriter.getScalingTransform(size,size,18).transform);guideSvg.append(guideGroup);board.insertBefore(guideSvg,overlay);
+      retry.textContent='저장 다시 시도';beginRound();
+    }catch(_){showLoadError('쓰기 칸을 준비하지 못했어요. 다시 불러와 주세요.')}
+  }
+  paintProgress();if(rec.rounds.length===6)finish();else load();
+}
+
+/* V4 preferences are shared by books; study records keep their original keys. */
+const PREF_KEY='hanja_app_v4_preferences', WALLET_KEY='hanja_app_v4_wallet';
+const REWARD_LABELS={observe:'획순 관찰',write:'획순 6번 쓰기',meaning:'글자 뜻·소리',word:'단어 이해',quiz:'누적 쪽지 완료',complete:'하루 학습 완주'};
+const REWARD_VALUES={observe:10,write:50,meaning:15,word:20,quiz:20,complete:50};
+let preferences={theme:'character',defaultTheme:'character',studentChoice:true,motion:'normal',favorite:'흔한남매'};
+try{Object.assign(preferences,JSON.parse(localStorage.getItem(PREF_KEY)||'{}'))}catch(_){}
+if(!['character','serious'].includes(preferences.theme))preferences.theme='character';
+if(!['character','serious'].includes(preferences.defaultTheme))preferences.defaultTheme='character';
+preferences.favorite=String(preferences.favorite||'').trim().slice(0,24);
+function applyPreferences(){
+  document.body.dataset.theme=preferences.theme;
+  document.body.dataset.motion=preferences.motion==='reduce'?'reduce':'normal';
+  document.querySelector('meta[name="theme-color"]').content=preferences.theme==='character'?'#00876f':'#202024';
+}
+function savePreferences(){try{localStorage.setItem(PREF_KEY,JSON.stringify(preferences));applyPreferences();return true}catch(_){toast('설정을 저장하지 못했어요. 기기 저장 공간을 확인해 주세요.');return false}}
+const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+function newWallet(){return {version:1,awards:{},payouts:[]}}
+function readWallet(){
+  try{const w=JSON.parse(localStorage.getItem(WALLET_KEY)||'null');if(w&&w.version===1&&w.awards&&typeof w.awards==='object'&&!Array.isArray(w.awards)&&Array.isArray(w.payouts))return w}catch(_){}
+  return newWallet();
+}
+function walletSummary(w=readWallet()){
+  const entries=Object.values(w.awards).filter(x=>Number.isInteger(x.points)&&x.points>=0);
+  const earned=entries.reduce((n,x)=>n+x.points,0),paid=w.payouts.reduce((n,x)=>n+(Number.isInteger(x.amount)&&x.amount>0?x.amount:0),0);
+  return {earned,paid,balance:Math.max(0,earned-paid),today:entries.filter(x=>x.date===today()).reduce((n,x)=>n+x.points,0),entries};
+}
+function earnPoints(stage,id,amount){
+  const s=db.sess;if(!s||curView!=='daily'||REWARD_VALUES[stage]!==amount)return 0;
+  const w=readWallet(),key=[s.rewardId,stage,String(id)].join('|');
+  if(Object.prototype.hasOwnProperty.call(w.awards,key))return 0;
+  const date=today(),points=Math.min(amount,Math.max(0,1000-walletSummary(w).today));
+  w.awards[key]={date,session:s.rewardId,book:activeBook.id,bookTitle:activeBook.title,stage,item:String(id),points};
+  try{localStorage.setItem(WALLET_KEY,JSON.stringify(w))}catch(_){toast('포인트를 저장하지 못했어요. 저장 공간을 확인한 뒤 다시 눌러 주세요.');return null}
+  if(points){const pop=document.createElement('div');pop.className='points-pop';pop.setAttribute('role','status');pop.textContent='+'+points+'P · '+REWARD_LABELS[stage];document.body.appendChild(pop);setTimeout(()=>pop.remove(),1900)}
+  paintWallet();return points;
+}
+function paintWallet(){const w=walletSummary();document.querySelectorAll('[data-wallet-today]').forEach(el=>el.textContent=w.today.toLocaleString());document.querySelectorAll('[data-wallet-balance]').forEach(el=>el.textContent=w.balance.toLocaleString());document.querySelectorAll('[data-wallet-bar]').forEach(el=>el.style.width=Math.min(100,w.today/10)+'%')}
+window.addEventListener('storage',e=>{if(e.key===WALLET_KEY)paintWallet()});
+function rewardHeader(title,stage){return '<div class="stage-heading"><span class="stepTag">'+esc(title)+'</span>'+(curView==='daily'?'<span class="stage-reward">'+(walletSummary().today>=1000?'오늘 적립 완료 · 더 연습하기':'완료 +'+REWARD_VALUES[stage]+'P')+'</span>':'')+'</div>'}
+function walletHTML(){const w=walletSummary();return `<section class="wallet-bar" aria-label="나의 포인트"><div><h2>나의 포인트</h2><p>오늘 <b data-wallet-today>${w.today.toLocaleString()}</b> / 1,000P · 1P = 1원</p></div><div class="wallet-amount"><span data-wallet-balance>${w.balance.toLocaleString()}</span><small> P</small></div><div class="prog" aria-hidden="true"><div data-wallet-bar style="width:${Math.min(100,w.today/10)}%"></div></div><div class="wallet-meta"><span>부모님이 지급한 포인트는 잔액에서 빠져요</span><button class="wallet-link ghost" data-go="wallet">내역 보기</button></div></section>`}
+function disposeLesson(){document.querySelectorAll('#stepCard,#bookLearnCard').forEach(c=>{if(c._cleanup){c._cleanup();c._cleanup=null}})}
+function resetCard(card,html){if(card._cleanup){card._cleanup();card._cleanup=null}card.innerHTML=html}
+function motionReduced(){return preferences.motion==='reduce'||matchMedia('(prefers-reduced-motion: reduce)').matches}
+/* One word at a time, pause while the learner is away, and provide a fast reveal. */
+function revealText(host,text,{highlight='',onDone=()=>{},delay=260}={}){
+  const bits=String(text||'').split(/\s+/).filter(Boolean),spans=[];host.replaceChildren();
+  bits.forEach(bit=>{const el=document.createElement('span');el.className='sentence-bit';el.hidden=true;
+    if(highlight&&bit.includes(highlight)){const at=bit.indexOf(highlight);el.append(document.createTextNode(bit.slice(0,at)));const mark=document.createElement('mark');mark.textContent=highlight;el.append(mark,document.createTextNode(bit.slice(at+highlight.length)))}else el.textContent=bit;
+    spans.push(el);host.appendChild(el);host.appendChild(document.createTextNode(' '));
+  });
+  let i=0,timer=0,done=false,stopped=false;
+  const finish=()=>{if(done||stopped)return;done=true;clearTimeout(timer);spans.forEach(x=>x.hidden=false);onDone()};
+  const tick=()=>{if(stopped||!alive(host))return;if(document.hidden||(curView==='daily'&&wasAway)){timer=setTimeout(tick,200);return}if(i<spans.length)spans[i++].hidden=false;if(i>=spans.length)finish();else timer=setTimeout(tick,delay)};
+  if(motionReduced())finish();else tick();
+  return {finish,stop:()=>{stopped=true;clearTimeout(timer)}};
+}
+function kidChar(c){return KID_CHARS[c.ch]||{plain:c.hun+'라는 뜻으로 쓰여요.',word:c.read,hanja:c.word,example:c.sent||''}}
+function kidWord(w){return KID_WORDS[w.word]||{plain:w.mean,example:w.sent||'',star:'',question:'이 단어의 뜻을 골라요.',choices:[w.mean,'물건의 크기를 재는 일','서로 떨어진 거리'],answer:0}}
+function starExample(template,name){
+  const last=name.trim().codePointAt(name.trim().length-1),jong=last>=0xac00&&last<=0xd7a3?(last-0xac00)%28:0;
+  return template.replace(/\{star\}(와|과|을|를|은|는|이|가)?/g,(_,josa)=>name+(josa?({와:jong?'과':'와',과:jong?'과':'와',을:jong?'을':'를',를:jong?'을':'를',은:jong?'은':'는',는:jong?'은':'는',이:jong?'이':'가',가:jong?'이':'가'}[josa]):''));
+}
+function sessionWords(start){
+  const words=WL.slice(start,start+WPD);
+  /* The last short day also reviews earlier words, so the base book still has five missions. */
+  if(words.length&&words.length<WPD)for(const w of WL.slice(0,start).reverse()){if(words.length>=WPD)break;if(!words.some(x=>x.id===w.id))words.push(w)}
+  return words;
+}
+function missionHTML(words,current=0,{jump=false,done=false}={}){
+  return '<div class="mission-map" aria-label="오늘의 단어 미션">'+words.map((w,k)=>'<button class="mission-node '+(done||k<current?'done':k===current?'current':'')+'" '+(jump&&k<current?'data-mission="'+k+'"':'disabled')+'><span class="node-number">'+(done||k<current?'✓':k+1)+'</span><span>'+ (k+1)+'번째 단어</span><small>'+(done||k<current?'완료':k===current?'지금 배울 차례':'곧 만나요')+'</small></button>').join('')+'</div>';
+}
+function bindNavigation(root=app){root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
+function modeChooser(){return `<div class="mode-switch" role="group" aria-label="공부 화면 선택"><button class="mode-option" data-mode="character" aria-pressed="${preferences.theme==='character'}"><span>캐릭터 모드<small>만화 친구들과 신나게</small></span></button><button class="mode-option" data-mode="serious" aria-pressed="${preferences.theme==='serious'}"><span>진지 모드<small>차분하게 한 글자씩</small></span></button></div><p class="mode-caption">${preferences.studentChoice?'오늘은 어떤 분위기로 공부할까요?':'부모님이 정한 모드로 공부해요.'}</p>`}
+function homeV4(){
+  curView='home';disposeLesson();const s=db.sess,base=s?s.start:db.wordNext,words=sessionWords(base),doneToday=(db.days[today()]||[]).length>0;
+  const pct=s?Math.round(s.step/buildSteps(s.start).length*100):0,st=streakDays();
+  const title=words.length?`${Math.floor(base/WPD)+1}일차 학습`:'교재를 모두 배웠어요!';
+  const cta=s?`이어서 공부하기 · ${pct}%`:doneToday?'더 공부하기':'오늘의 모험 시작';
+  const start=words.length?`<button class="pri" id="start">${preferences.theme==='serious'&&!s&&!doneToday?'오늘 공부 시작하기':cta} →</button>`:'';
+  const hero=preferences.theme==='character'?`<section class="adventure-hero"><div class="hero-copy"><span class="hero-eyebrow">한 글자씩, 모험처럼!</span><h2 class="hero-title"><span>장원 한자</span><span>탐험대</span></h2><p class="hero-description">한자가 낱말이 되고, 이야기가 되는 곳.<br>오늘도 친구들과 다섯 가지 미션에 도전해요!</p><div class="hero-bubble">${doneToday&&!s?'오늘 미션을 해냈어! 정말 멋져!':'틀려도 괜찮아. 함께 다시 써 보자!'}</div><div class="hero-actions">${start}</div>${st?`<span class="streak">${st}일째 한자와 만났어요</span>`:''}</div><img class="hero-art" src="icons/character-duo.png" width="1536" height="1024" alt="연필과 책을 든 초록 옷과 주황 옷의 한자 탐험 친구들"></section>`:`<div class="card practiceHero"><div class="row" style="justify-content:space-between"><div class="heroDay">${title}</div><span class="muted">누적 ${db.learned.length}자</span></div>${st?`<span class="streak">${st}일 연속 학습</span>`:''}<div class="hero-actions">${start}</div>${doneToday?'<p class="okMsg">오늘 학습 완료!</p>':''}</div>`;
+  app.innerHTML=modeChooser()+hero+walletHTML()+`<section class="card mission-card"><div class="section-heading" style="margin-top:0"><h2>${title}</h2><p>${words.length}단어 · 완주 ${words.length?Math.min(1000,words.length*190+50).toLocaleString():0}P</p></div>${missionHTML(words,s?Math.floor(s.step/8):0)}<p class="muted">획순 보기 → 6번 쓰기 → 쉬운 이야기 → 뜻·소리 확인 → 단어 미션</p>${doneToday?'<button class="ghost" id="rep">부모님께 학습 리포트 공유</button>':''}</section><div class="card" style="margin-top:20px"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">기억을 깨우는 5문제</h2><p class="muted" style="margin:4px 0">헷갈렸던 글자를 차근차근 다시 만나요.</p></div><button class="pri" data-go="recall">복습 시작</button></div></div><div class="path" style="margin-top:20px"><button class="step" data-go="exam" ${db.exam?'':'disabled'}><span class="big">📝</span><span class="t">학원 쪽지시험</span><span class="muted">${db.exam?`${db.exam.start}~${db.exam.end}쪽 · 20문제`:'부모님이 범위를 정하면 열려요'}</span></button><button class="step" data-go="fast"><span class="big">⚡</span><span class="t">시험 전 점검</span><span class="muted">헷갈린 글자 ${Object.keys(db.wrong).length}개</span></button><button class="step" data-go="bookIdx"><span class="big">📖</span><span class="t">책 속 한자 찾기</span><span class="muted">쉬운 이야기와 예문 다시 보기</span></button><button class="step" data-go="record"><span class="big">🌱</span><span class="t">나의 성장 기록</span><span class="muted">공부한 날 ${Object.keys(db.days).length}일</span></button></div><p class="muted app-version">V4 · ${esc(activeBook.title)}</p>`;
+  app.querySelectorAll('[data-mode]').forEach(b=>{b.disabled=!preferences.studentChoice;b.onclick=()=>{preferences.theme=b.dataset.mode;if(savePreferences())homeV4()}});
+  if($('#start'))$('#start').onclick=()=>s?daily():startDay();if($('#rep'))$('#rep').onclick=()=>sendReport(today());bindNavigation();
+}
+function startDayV4(){
+  if(db.wordNext>=WL.length)return toast('교재 끝까지 모두 배웠어요! 책 속 한자 찾기에서 복습할 수 있어요.');
+  const date=today();db.sess={version:4,date,start:db.wordNext,step:0,maxStep:0,completed:{},writeV4:{},rewardId:[date,activeBook.id,db.wordNext].join(':')};if(save())daily();
+}
+function ensureSessionV4(s){
+  if(s.version!==4){db.previousSessionV3={...s};s.version=4;s.step=0;s.maxStep=0;s.completed={};s.writeV4={};s.rewardId=[today(),activeBook.id,s.start].join(':');toast('새로운 6번 쓰기로 오늘 학습을 시작해요. 기존 학습 기록은 보관했어요.')}
+  s.completed=s.completed||{};s.writeV4=s.writeV4||{};s.rewardId=s.rewardId||[s.date,activeBook.id,s.start].join(':');
+}
+function dailyV4(){
+  disposeLesson();curView='daily';const s=db.sess;if(!s)return homeV4();ensureSessionV4(s);const steps=buildSteps(s.start);
+  if(s.step>=steps.length)return finishDay();s.maxStep=Math.max(s.maxStep||0,s.step);save();const cur=steps[s.step],words=sessionWords(s.start),pct=Math.round(s.step/steps.length*100),canForward=s.step<s.maxStep;
+  app.innerHTML=`<div class="daily-top"><div><b>${preferences.theme==='character'?'오늘의 모험':'오늘의 학습'} · ${cur.k+1} / ${words.length}단어</b><div id="focusTime" class="focusTime"></div></div><span class="daily-wallet">오늘 <b data-wallet-today>${walletSummary().today.toLocaleString()}</b>P</span></div><div class="prog"><div style="width:${pct}%"></div></div>${missionHTML(words,cur.k,{jump:true})}<div class="row navRow" style="justify-content:space-between"><button class="ghost" id="prevBtn" ${s.step<=0?'disabled':''}>이전 단계</button><span class="muted">${STEP_NAME[cur.t]} · ${pct}%</span><button class="ghost" id="nextBtn" ${canForward?'':'disabled'}>이어서</button></div><div class="card stepCard" id="stepCard"></div>`;
+  $('#prevBtn').onclick=()=>gotoStep(s.step-1);$('#nextBtn').onclick=()=>gotoStep(s.step+1);app.querySelectorAll('[data-mission]').forEach(b=>b.onclick=()=>gotoStep(Number(b.dataset.mission)*8));const card=$('#stepCard');
+  const next=()=>{if(!alive(card)||db.sess!==s)return;s.completed[s.step]=true;s.step++;if(!save()){s.step--;return}daily()};
+  ({learn:stepLearnV4,write:stepWriteV4,he:stepHEV4,word:stepWordV4,quiz:stepQuiz})[cur.t](card,cur,next);paintFocus();
+}
+function stepLearnV4(card,{c},next){
+  resetCard(card,rewardHeader('획순을 눈으로 따라가요','observe')+'<div class="microContent"><div class="hunEum" style="font-size:32px">'+esc(c.hun)+' <span>'+esc(c.eum)+'</span></div><div id="strokeLessonHost"></div><p class="muted" id="observeMsg">끝나면 바로 획순대로 쓰기를 시작해요.</p></div><button class="ghost" id="observeRetry" hidden>획순 다시 불러오기</button>');
+  const run=()=>{if(card._cleanup)card._cleanup();card.querySelector('#observeRetry').hidden=true;
+    card._cleanup=playStrokeLesson(card.querySelector('#strokeLessonHost'),c,{repeat:Math.min(5,Math.max(1,Number(db.strokeRepeats)||3)),size:Math.min(280,Math.max(210,card.clientWidth-60)),onEnd:ok=>{
+      if(!alive(card))return;const retry=card.querySelector('#observeRetry');if(!retry)return;
+      if(!ok){card.querySelector('#observeMsg').textContent='교재 획수와 맞는 획순을 불러오지 못했어요. 연결을 확인하고 다시 눌러 주세요.';retry.hidden=false;return}
+      if(earnPoints('observe',c.id,10)===null){retry.hidden=false;retry.textContent='저장 후 이어서';retry.onclick=()=>{if(earnPoints('observe',c.id,10)!==null)next()};return}next();
+    }});
+  };card.querySelector('#observeRetry').onclick=run;run();
+}
+function charStory(card,c,onDone,finishLabel='뜻과 소리 떠올리기'){
+  const d=kidChar(c);let phase=0;
+  const render=()=>{
+    resetCard(card,rewardHeader('한 글자, 쉬운 이야기 · '+(phase+1)+'/2','meaning')+'<div class="microContent"><div class="kid-card" id="kidContent"></div></div><div class="row story-controls"><button class="ghost" id="showAll">한눈에 보기</button><button class="pri" id="storyNext">'+(phase?esc(finishLabel):'어떤 낱말에 쓸까?')+'</button></div>');
+    const area=card.querySelector('#kidContent'),btn=card.querySelector('#storyNext');btn.disabled=true;
+    area.innerHTML=phase===0?'<span class="kid-label">이 글자는 이런 뜻이에요</span><div class="microGlyph hz kid-reveal pop small">'+esc(c.ch)+'</div><div class="hunEum kid-reveal" style="font-size:34px">'+esc(c.hun)+' <span>'+esc(c.eum)+'</span></div><p id="kidSentence"></p>':'<span class="kid-label">이 낱말에서 만나요</span><div class="kid-word kid-reveal pop">'+esc(d.word)+'</div><div class="hz kid-reveal ink" style="font-size:32px">'+[...d.hanja].map(ch=>ch===c.ch?'<mark>'+esc(ch)+'</mark>':esc(ch)).join('')+'</div><p id="kidSentence"></p>';
+    const r=revealText(area.querySelector('#kidSentence'),phase?d.example:d.plain,{highlight:phase?d.word:'',onDone:()=>btn.disabled=false});card._cleanup=r.stop;card.querySelector('#showAll').onclick=r.finish;
+    btn.onclick=()=>{if(!phase){phase++;render()}else{r.stop();onDone()}};
+  };render();
+}
+function stepHEV4(card,{c},next){charStory(card,c,()=>{resetCard(card,'');stepHE(card,{c},()=>{if(earnPoints('meaning',c.id,15)!==null)next();else{const b=document.createElement('button');b.className='pri big';b.textContent='포인트 저장 후 이어서';b.onclick=()=>{if(earnPoints('meaning',c.id,15)!==null)next()};card.appendChild(b)}})})}
+function stepWordV4(card,{w},next,finishLabel='누적 쪽지 풀기'){
+  w=WL.find(x=>x.word===w.word)||w;
+  const d=kidWord(w);let phase=0,settled=false;
+  const render=()=>{
+    resetCard(card,rewardHeader('단어 미션 · '+(phase+1)+'/4','word')+'<div class="microProgress">'+[0,1,2,3].map(n=>'<i class="'+(n<=phase?'on':'')+'"></i>').join('')+'</div><div class="microContent" id="wordContent"></div><div class="row story-controls"><button class="ghost" id="wordAll">한눈에 보기</button><button class="pri" id="wordGo">다음 이야기</button></div>');
+    const area=card.querySelector('#wordContent'),btn=card.querySelector('#wordGo'),all=card.querySelector('#wordAll');btn.disabled=true;
+    if(phase===3){
+      all.hidden=true;btn.hidden=true;area.innerHTML='<span class="kid-label">뜻을 알아맞혀요</span><h2>'+esc(d.question)+'</h2><div class="choice wordChoices"></div><p id="wordFeedback" class="hint" role="status"></p>';
+      shuffle(d.choices.map((text,i)=>({text,i}))).forEach(opt=>{const b=document.createElement('button');b.textContent=opt.text;area.querySelector('.choice').appendChild(b);b.onclick=()=>{if(settled)return;if(opt.i!==d.answer){b.disabled=true;b.classList.add('no');area.querySelector('#wordFeedback').textContent='다시 생각해 봐요. '+d.plain;return}settled=true;b.classList.add('ok');area.querySelector('#wordFeedback').textContent='맞아요! '+w.read+'의 뜻을 이해했어요.';btn.hidden=false;btn.disabled=false;btn.textContent=finishLabel;btn.onclick=()=>{if(earnPoints('word',w.id,20)!==null)next()}}});return;
+    }
+    let text,highlight=w.read;
+    if(phase===0){
+      area.innerHTML='<h2>두 글자가 만나면?</h2><div class="word-combine">'+charsOf(w).map((c,i)=>'<span class="char-token kid-reveal pop" style="animation-delay:'+i*.4+'s">'+esc(c.ch)+'<small>'+esc(c.hun)+' '+esc(c.eum)+'</small></span>').join('<span class="plus">+</span>')+'</div><div class="kid-word kid-reveal ink">'+esc(w.read)+'</div><div class="kid-card"><p id="wordSentence"></p></div>';text=d.plain;
+    }else if(phase===1){area.innerHTML='<h2>우리 생활에서 써 봐요</h2><div class="kid-word">'+esc(w.read)+'</div><div class="story-panel"><span class="story-tag">쉬운 예문</span><p id="wordSentence"></p></div>';text=d.example;
+    }else{
+      const star=preferences.favorite||'좋아하는 가수';text=d.star?starExample(d.star,star):d.example;
+      area.innerHTML='<h2>스타와 상상해 봐요</h2><div class="kid-word">'+esc(w.read)+'</div><div class="story-panel star"><span class="story-tag">상상 예문 · '+esc(star)+'</span><p id="wordSentence"></p><small class="muted">낱말을 이해하려고 만든 상상 속 장면이에요.</small></div><details class="original-example"><summary>교재의 뜻·예문도 보기</summary><p>'+esc(w.mean)+'</p><p>'+esc(w.sent)+'</p></details>';
+    }
+    let r=null,timer=0,cancelled=false;
+    const reveal=()=>{if(cancelled)return;r=revealText(area.querySelector('#wordSentence'),text,{highlight,onDone:()=>btn.disabled=false})};
+    const tokens=phase===0?[...area.querySelectorAll('.char-token'),area.querySelector('.plus'),area.querySelector('.kid-word')]:[];
+    if(tokens.length&&!motionReduced()){
+      tokens.forEach(el=>{el.hidden=true;el.style.animationDelay='0s'});let n=0;
+      const order=[tokens[0],tokens[2],tokens[1],tokens[3]];
+      const show=()=>{if(cancelled||!alive(area))return;if(document.hidden||(curView==='daily'&&wasAway)){timer=setTimeout(show,200);return}if(n<order.length)order[n++].hidden=false;if(n<order.length)timer=setTimeout(show,420);else reveal()};show();
+    }else reveal();
+    card._cleanup=()=>{cancelled=true;clearTimeout(timer);if(r)r.stop()};all.onclick=()=>{clearTimeout(timer);tokens.forEach(el=>el.hidden=false);if(!r)reveal();r.finish()};btn.onclick=()=>{phase++;render()};
+  };render();
+}
+function finishDayV4(){
+  const s=db.sess;if(!s)return homeV4();const steps=buildSteps(s.start),missing=steps.findIndex((_,i)=>!s.completed[i]);
+  if(missing>=0){s.step=missing;s.maxStep=Math.min(s.maxStep||0,missing);save();return daily()}
+  if(earnPoints('complete','day',50)===null){app.innerHTML='<div class="card"><h2>학습을 다 마쳤어요</h2><p>포인트를 저장한 뒤 완료해요.</p><button class="pri" id="finishRetry">다시 저장</button></div>';$('#finishRetry').onclick=finishDayV4;return}
+  const words=sessionWords(s.start),ids=words.flatMap(w=>[w.id,w.id+1]);ids.forEach(id=>{if(!db.learned.includes(id))db.learned.push(id)});
+  db.days[s.date]=[...new Set([...(db.days[s.date]||[]),...ids])];db.wordNext=Math.min(WL.length,Math.max(db.wordNext,s.start+WPD));const ms=s.activeMs||0;db.focus[s.date]={ms,awayN:s.awayN||0};
+  const sessionPoints=walletSummary().entries.filter(e=>e.session===s.rewardId).reduce((n,e)=>n+e.points,0);db.lastCompletion={date:s.date,ids,points:sessionPoints};db.pendingReport=null;db.sess=null;if(!save()){db.sess=s;return}
+  curView='complete';app.innerHTML=`<div class="card completion-card"><span class="stampOk">오늘 미션<br>모두 완료!</span><h2>${ids.length}자 × 6번 = ${ids.length*6}번!</h2><p>획순을 지키며 끝까지 써냈어요.</p><div class="score">이번 학습 ${sessionPoints.toLocaleString()}P</div><p class="muted">집중 시간 ${Math.floor(ms/60000)}분 ${Math.floor(ms%60000/1000)}초 · 하루 적립 한도 1,000P</p><p class="hz" style="font-size:28px">${words.map(w=>w.word).join(' · ')}</p><div class="row" style="justify-content:center"><button class="sun" id="rep">부모님께 리포트 공유</button><button class="pri" data-go="home">첫 화면으로</button></div></div>${walletHTML()}`;$('#rep').onclick=()=>sendReport(s.date);bindNavigation();
+}
+function learnV4(list,i=0,onDone){
+  disposeLesson();list=list||[];if(!list.length)return go('bookIdx');const c=list[i];
+  app.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:14px"><b>'+(i+1)+' / '+list.length+' 글자</b>'+book(c)+'</div><div class="card" id="bookLearnCard"></div><button class="ghost" id="bookPrev" style="margin-top:14px" '+(i?'':'disabled')+'>이전 글자</button>';
+  $('#bookPrev').onclick=()=>learnV4(list,i-1,onDone);const card=$('#bookLearnCard');
+  charStory(card,c,()=>stepWordV4(card,{w:c},()=>i<list.length-1?learnV4(list,i+1,onDone):onDone?onDone():go('bookIdx'),i<list.length-1?'다음 글자':'목록으로'),'단어 이야기로');
+}
+function walletView(){
+  const w=readWallet(),summary=walletSummary(w),entries=Object.values(w.awards).filter(e=>e.points>0).slice(-60).reverse();
+  app.innerHTML='<h2>나의 포인트 지갑</h2>'+walletHTML()+'<div class="card"><h3>하루 다섯 단어를 배우면 1,000P</h3><table><thead><tr><th>미션</th><th>적립</th></tr></thead><tbody><tr><td>획순 관찰 · 10자</td><td>100P</td></tr><tr><td>획순 6번 쓰기 · 10자</td><td>500P</td></tr><tr><td>글자 뜻·소리 확인 · 10자</td><td>150P</td></tr><tr><td>단어 이해 · 5단어</td><td>100P</td></tr><tr><td>누적 쪽지 · 5회</td><td>100P</td></tr><tr><td>하루 완주</td><td>50P</td></tr></tbody></table><p class="muted">틀려도 포인트는 줄지 않아요. 같은 미션을 다시 열어도 중복 적립되지 않아요.</p><p class="muted">1P = 1원으로 부모님과 약속한 보상 기록이에요. 실제 지급은 부모님이 해 주세요.</p></div><div class="card reward-ledger"><h3>최근 적립 내역</h3>'+(entries.length?'<ul>'+entries.map(e=>'<li><span>'+esc(REWARD_LABELS[e.stage]||e.stage)+'<small class="ledger-detail">'+esc(e.date)+' · '+esc(e.bookTitle)+'</small></span><strong>+'+e.points+'P</strong></li>').join('')+'</ul>':'<p class="empty-wallet">첫 미션을 마치면 이곳에 쌓여요!</p>')+'</div><p class="muted">총 적립 '+summary.earned.toLocaleString()+'P · 부모님 지급 기록 '+summary.paid.toLocaleString()+'P</p>';bindNavigation();
+}
+function parentWallet(v){
+  const w=readWallet(),s=walletSummary(w);v.innerHTML='<div class="card"><h3>포인트와 용돈 기록</h3><div class="score">'+s.balance.toLocaleString()+'P = '+s.balance.toLocaleString()+'원</div><p>총 적립 '+s.earned.toLocaleString()+'P · 지급 기록 '+s.paid.toLocaleString()+'P</p><p class="muted">부모님이 실제로 지급한 뒤 금액을 기록하세요. 기록한 금액만 잔액에서 차감됩니다.</p><label>지급한 금액 <input id="paidAmount" inputmode="numeric" type="number" min="1" step="1" max="'+s.balance+'" style="width:150px"> 원</label> <button class="pri" id="recordPayment" '+(!s.balance?'disabled':'')+'>지급 완료 기록</button><p class="muted" id="paymentFeedback" role="status"></p><h3>지급 내역</h3>'+(w.payouts.length?'<ul class="payout-list">'+w.payouts.slice(-30).reverse().map(p=>'<li>'+esc(p.date)+' · '+p.amount.toLocaleString()+'원</li>').join('')+'</ul>':'<p class="muted">아직 지급 기록이 없습니다.</p>')+'</div><div class="card" style="margin-top:18px"><h3>보상 기준</h3><p>관찰 10P + 6회 쓰기 50P + 뜻·소리 15P = 글자당 75P</p><p>10자 750P + 단어 미션 100P + 누적 쪽지 100P + 완주 50P = 1,000P</p><p class="muted">교재·디자인을 바꿔도 이 기기의 지갑과 하루 1,000P 한도를 함께 사용합니다. 쪽지시험 점수와 별개로 학습 완료를 보상합니다.</p><p class="muted">학습·포인트는 현재 기기 브라우저에 저장됩니다. 다른 기기와 자동 합산되지는 않습니다.</p></div>';
+  v.querySelector('#recordPayment').onclick=()=>{const amount=Number(v.querySelector('#paidAmount').value),latest=readWallet();if(!Number.isInteger(amount)||amount<=0||amount>walletSummary(latest).balance)return toast('잔액 안에서 1원 이상 정수로 입력해 주세요.');if(!confirm('이미 지급한 '+amount.toLocaleString()+'원을 기록하고 포인트 잔액에서 뺄까요?'))return;latest.payouts.push({date:today(),amount,id:Date.now().toString(36)});try{localStorage.setItem(WALLET_KEY,JSON.stringify(latest));parentWallet(v);toast('지급 기록을 저장했어요.')}catch(_){toast('지급 기록을 저장하지 못했어요.')}};
+}
+function addLearningPreferences(v){
+  const panel=document.createElement('div');panel.className='preference-panel';panel.innerHTML='<h3>아이에게 맞는 공부 화면</h3><div class="parent-choice"><label>기본 모드 <select id="defaultMode"><option value="character">캐릭터 모드</option><option value="serious">진지 모드</option></select></label><label><input id="studentChoice" type="checkbox" style="width:auto"> 첫 화면에서 학생이 모드 선택</label></div><p class="muted">기본값을 저장하면 현재 화면에도 적용돼요. 그 뒤 학생이 고른 모드는 이 기기에 기억됩니다.</p><div class="parent-choice"><label>움직임 <select id="motionMode"><option value="normal">보통 · 순서대로 등장</option><option value="reduce">최소 · 바로 표시</option></select></label></div><label for="favoriteStar">아이가 좋아하는 연예인·캐릭터</label><div class="parent-choice"><input id="favoriteStar" maxlength="24" placeholder="예: 흔한남매, 아이유" style="width:280px"><button class="pri" id="saveLearningPrefs">화면·예문 설정 저장</button></div><p class="muted">입력한 이름은 상상 예문에만 사용합니다. 빈칸이면 ‘좋아하는 가수’로 표시돼요.</p>';
+  v.firstElementChild.prepend(panel);panel.querySelector('#defaultMode').value=preferences.defaultTheme;panel.querySelector('#studentChoice').checked=preferences.studentChoice;panel.querySelector('#motionMode').value=preferences.motion;panel.querySelector('#favoriteStar').value=preferences.favorite;
+  panel.querySelector('#saveLearningPrefs').onclick=()=>{preferences.defaultTheme=panel.querySelector('#defaultMode').value;preferences.theme=preferences.defaultTheme;preferences.studentChoice=panel.querySelector('#studentChoice').checked;preferences.motion=panel.querySelector('#motionMode').value;preferences.favorite=panel.querySelector('#favoriteStar').value.trim().slice(0,24);if(savePreferences())toast('공부 화면과 상상 예문 설정을 저장했어요.')};
+}
+applyPreferences();
+
+
 /* ===== 라우터 ===== */
 let curView='home';
 function go(v){
   window.scrollTo(0,0);
-  if(db.pendingReport){curView='gate';return reportGate()}
-  curView=v;({home,daily,bookIdx,fast,exam,record,recall,parent:parentLogin})[v]()
+  disposeLesson();
+  curView=v;({home,daily,bookIdx,fast,exam,record,recall,wallet:walletView,parent:parentLogin})[v]()
 }
 $('#homeBtn').onclick=()=>go('home');
 $('#parentBtn').onclick=()=>go('parent');
