@@ -81,3 +81,8 @@
 - haeinCheckAsset/haeinValidateAssets: 브라우저 media metadata/그림 load 검사 후 IndexedDB 일괄 저장. 검증은 파일이 로딩 가능한지를 확인하며 발음·톤의 검증을 뜻하지 않음. 파일 교체 시 해당 청취 검토 기록 초기화.
 - haeinBackupPack: 기기 자산에서 동일 taei-haein-v1 JSON을 내보냄. 별도의 공개 서버, API 호출, URL 다운로드 없음. 기존 20MB 팩 제한 적용. 청취 결과는 taei_haein_review_v1에만 저장하며 학습/포인트 기록과 분리.
 - haeinSay는 텍스트 반복 제어와 오디오 간격을 분리. 최고 우선순위 완료/승인/휴식 안내. 재생 중 같은/낮은 우선순위 대사를 표시하지 않아 음성과 문장이 불일치하지 않도록 함. 입력창에서는 말풍선만 허용하고 음성은 차단. 부모 수동 미리 듣기만 학생 음성 사용 설정과 분리.
+
+## V4.7
+- 획순: `BASE_STROKE_COUNTS`, `STROKE_REVISION`, `baseStrokeData`, `lessonData`가 원본 교재의 고정 자료를 검증하여 시범과 필기 판정에서 공통 사용한다. 원본 175 한국용, 11 전통자형 참고, 1 점 있는 구자체(者/者) 참고. 참고 자형은 `review:true` 및 출처 라벨 유지. 교재 검증 전 정답으로 확정하지 않는다. 다른 나라 자료 자동 폴백 금지. 원본 출처/라이선스 고지 유지. 새 기준에서 기존 완료 학습은 보존하되 미완성 현재 획은 초기화.
+- `oneCharEraseRange` / `bindOneCharErase`: Unicode grapheme 단위로 커서 또는 선택 끝 바로 앞 한 글자만 삭제. IME 조합 중 비활성. `makePad.clearCell`은 지정한 칸만 지움. 기존 학습·지갑·교재·음성 저장 키 불변.
+- 낭독 확대는 비용 승인 전 생성하지 않는다. `NARRATION_PLAN.md` 범위·비용 및 향후 별도 교재 음성 팩 설계 참조.

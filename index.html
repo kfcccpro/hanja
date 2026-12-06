@@ -434,6 +434,17 @@ body[data-theme="character"] .collection-tile{border:2px solid var(--comic-edge)
 .haein-settings #haeinBackupLink[hidden]{display:none}
 .haein-settings #haeinPreviewId{flex:1;min-width:0;max-width:100%}
 .haein-settings .row{flex-wrap:wrap}
+
+/* V4.7: erasing controls sized for pen and touch. */
+.field-erase-row{display:flex;align-items:stretch;gap:8px;min-width:0}
+.field-erase-row input{flex:1;min-width:0;width:100%}
+.one-char-erase{min-width:48px;min-height:48px;flex-shrink:0;font-size:24px;line-height:1.2;padding:8px 10px}
+.quiz-erase{max-width:410px;margin:0 auto}
+.cell-erase-row{justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.cell-erase-row button{min-height:44px;font-size:16px}
+.strictWriteReset{min-height:48px;border-color:#ca9134!important;font-weight:800}
+.stroke-source{font-size:13px;line-height:1.5;margin:6px 0;text-align:center}
+@media(max-width:480px){.field-erase-row{gap:5px}.one-char-erase{min-width:44px;padding:8px}.cell-erase-row button{font-size:14px}}
 </style>
 </head>
 <body data-theme="character">
@@ -741,9 +752,9 @@ document.addEventListener('contextmenu',e=>{if(!isField(e.target))e.preventDefau
 
 /* ===== 획순 (Hanzi Writer) ===== */
 function strokeLoader(ch,onLoad,onError){
-  fetch(`https://cdn.jsdelivr.net/npm/hanzi-writer-data-jp@0/${ch}.json`).then(r=>{if(!r.ok)throw 0;return r.json()})
-  .catch(()=>fetch(`https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0/${ch}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}))
-  .then(onLoad).catch(onError);
+  const c=DATA.find(d=>d.ch===ch);
+  if(!c){onError?.(Error('교재 획수를 확인할 수 없어요.'));return}
+  lessonData(c).then(d=>{if(d)onLoad(d);else onError?.(Error('확인된 획순 자료가 없어요.'))}).catch(onError);
 }
 function strokeBox(host,ch,size,opts={}){
   if(!window.HanziWriter){host.innerHTML='<p class="muted">획순 기능을 불러오지 못했습니다.</p>';return null}
@@ -758,15 +769,36 @@ function strokeBox(host,ch,size,opts={}){
 /* V3: 획수 일치 자료로 순서대로 붉은색 채우기 */
 const lessonCache=new Map();let lessonSerial=0;
 function strokeDuration(n,min=3,per=.55){return Math.max(3000,(Math.max(3,Number(min)||3))*1000,n*Math.max(.25,Number(per)||.55)*1000)}
+/* V4.7: one pinned Korean-first data set, identical for demo and writing.
+   The 12 explicitly sourced reference variants are not certified textbook orders. */
+const STROKE_REVISION='20261206-ko-v1';
+const BASE_STROKE_COUNTS=new Map(BASE_WORDS.flatMap(w=>w[7]).map(c=>[c[0],Number(c[4])]));
+let baseStrokePending=null;
+function strokeDataValid(d,n){
+  return !!d&&Array.isArray(d.strokes)&&d.strokes.length===Number(n)&&d.strokes.every(x=>typeof x==='string'&&x.trim().startsWith('M'))&&Array.isArray(d.medians)&&d.medians.length===d.strokes.length&&d.medians.every(m=>Array.isArray(m)&&m.length>=2&&m.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))&&m.some((p,i)=>i>0&&(p[0]!==m[0][0]||p[1]!==m[0][1])));
+}
+async function baseStrokeData(){
+  if(!baseStrokePending)baseStrokePending=(async()=>{
+    const r=await fetch('./strokes/base-ko-v1.json');if(!r.ok)throw Error('획순 자료 연결 오류');
+    const p=await r.json();if(p.format!=='taei-strokes-v1'||p.revision!==STROKE_REVISION||!p.data||Object.keys(p.data).length!==BASE_STROKE_COUNTS.size)throw Error('획순 자료 버전 오류');
+    for(const [ch,n] of BASE_STROKE_COUNTS)if(!strokeDataValid(p.data[ch],n))throw Error('획순 자료 검사 오류');
+    return p.data;
+  })().catch(()=>{baseStrokePending=null;return null});
+  return baseStrokePending;
+}
+function strokeSourceLabel(d){
+  return d?.source==='Ko'?'한국용 획순 자료':d?.source==='ZhHant'?'전통자형 참고 획순 · 교재 대조 필요':d?.source==='Ja-variant'?'점 있는 구자체 참고 획순 · 교재 대조 필요':'한국용 획순 자료';
+}
 async function lessonData(c){
-  const override=KOREAN_STROKE_OVERRIDES[c.ch];if(override&&override.strokes.length===Number(c.hoek))return override;
   const key=c.ch+':'+c.hoek;if(lessonCache.has(key))return lessonCache.get(key);
-  const pending=(async()=>{for(const base of ['https://cdn.jsdelivr.net/npm/hanzi-writer-data-acjk@1.0.0/animCJK/Ko/','https://cdn.jsdelivr.net/npm/hanzi-writer-data-jp@0/','https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0/']){
+  const pending=(async()=>{
+    if(BASE_STROKE_COUNTS.has(c.ch)){
+      const p=await baseStrokeData(),d=p?.[c.ch];return strokeDataValid(d,c.hoek)?d:null;
+    }
+    // Additional books: do not silently accept Japanese or Chinese sequences.
     const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),4500);
-    try{const r=await fetch(base+encodeURIComponent(c.ch)+'.json',{signal:ctrl.signal});if(!r.ok)continue;const d=await r.json();
-      if(Array.isArray(d.strokes)&&d.strokes.length===Number(c.hoek)&&d.strokes.every(x=>typeof x==='string'&&x.length)&&Array.isArray(d.medians)&&d.medians.length===d.strokes.length&&d.medians.every(m=>Array.isArray(m)&&m.length>=2&&m.every(v=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite))))return d;
-    }catch(_){}finally{clearTimeout(timer)}
-  }return null})();
+    try{const r=await fetch('https://cdn.jsdelivr.net/npm/hanzi-writer-data-acjk@1.0.0/animCJK/Ko/'+encodeURIComponent(c.ch)+'.json',{signal:ctrl.signal});if(!r.ok)return null;const d=await r.json();return strokeDataValid(d,c.hoek)?{...d,source:'Ko',review:false}:null}catch(_){return null}finally{clearTimeout(timer)}
+  })();
   lessonCache.set(key,pending);const d=await pending;if(!d)lessonCache.delete(key);return d;
 }
 function playStrokeLesson(host,c,{repeat=3,size=220,onEnd=()=>{}}={}){
@@ -775,14 +807,14 @@ function playStrokeLesson(host,c,{repeat=3,size=220,onEnd=()=>{}}={}){
   const root=document.createElement('div');root.className='strokeLesson';host.replaceChildren(root);
   const square=document.createElement('div');square.className='strokeSquare';square.style.width=size+'px';square.style.maxWidth='100%';root.appendChild(square);
   const fallback=document.createElement('div');fallback.className='strokeFallback';fallback.textContent=c.ch;square.appendChild(fallback);
-  const info=document.createElement('div');info.className='strokeStatus';info.setAttribute('aria-live','polite');info.textContent='획순 자료 불러오는 중…';root.appendChild(info);
+  const info=document.createElement('div');info.className='strokeStatus';info.setAttribute('aria-live','polite');info.textContent='획순 자료 불러오는 중…';root.appendChild(info);const sourceNote=document.createElement('p');sourceNote.className='stroke-source muted';root.appendChild(sourceNote);
   const pause=document.createElement('button');pause.type='button';pause.className='ghost strokePause';pause.textContent='일시정지';pause.hidden=true;root.appendChild(pause);
   let stopped=false,paused=false,raf=0;
   const cleanup=()=>{stopped=true;cancelAnimationFrame(raf)};
   pause.onclick=()=>{paused=!paused;pause.textContent=paused?'계속 보기':'일시정지'};
   const missing=()=>{if(stopped||!alive(root))return;square.replaceChildren(fallback);info.textContent='교재 획수와 일치하는 획순 자료가 없어요. 글자 모양을 보고 진행해요.';pause.hidden=true;onEnd(false)};
   lessonData(c).then(d=>{
-    if(stopped||!alive(root))return;if(!d)return missing();
+    if(stopped||!alive(root))return;if(!d)return missing();sourceNote.textContent=strokeSourceLabel(d);
     const svg=el('svg',{viewBox:'0 0 1024 1024',role:'img','aria-label':c.ch+' 획순',width:'100%',height:'100%'});
     const defs=el('defs'),g=el('g',{transform:'translate(0 900) scale(1 -1)'});svg.append(defs,g);
     const uid='seq'+(++lessonSerial)+'-',outline=el('g',{fill:'#dedde4'}),red=el('g',{fill:'#c3293d'});g.append(outline,red);
@@ -831,7 +863,7 @@ function makePad(host,{cells=2,size=150,grid=true,trace='',alpha=0.2,w=null,h=nu
   ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#111A2E';
   pad.append(cw,bg,cv);host.appendChild(pad);
   const k=Math.max(.7,H/150);
-  let drawing=false,last=null,strokes=0,locked=false,activePointer=null;
+  let drawing=false,last=null,strokes=0,locked=false,activePointer=null,loadToken=0;
   const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top,p:(e.pressure>0?e.pressure:0.5)}};
   const line=(a,b)=>{ctx.lineWidth=(4.5+b.p*7)*k;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()};
   // iOS: 길게 누르기(텍스트 선택·확대경) 방지
@@ -841,7 +873,7 @@ function makePad(host,{cells=2,size=150,grid=true,trace='',alpha=0.2,w=null,h=nu
     if(locked||drawing)return;
     if(db.penOnly&&e.pointerType==='touch')return;          // 손바닥·손가락 무시
     if(e.pointerType==='pen'&&(e.buttons&~1))return;          // S펜 버튼·지우개 입력 무시
-    e.preventDefault();drawing=true;activePointer=e.pointerId;try{cv.setPointerCapture(e.pointerId)}catch(_){}
+    e.preventDefault();loadToken++;drawing=true;activePointer=e.pointerId;try{cv.setPointerCapture(e.pointerId)}catch(_){}
     last=pos(e);line(last,{...last,x:last.x+.1});strokes++;onDown&&onDown();
   });
   cv.addEventListener('pointermove',e=>{
@@ -853,14 +885,46 @@ function makePad(host,{cells=2,size=150,grid=true,trace='',alpha=0.2,w=null,h=nu
   cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);cv.addEventListener('lostpointercapture',end);
   return{
     el:pad,canvas:cv,
-    clear(){ctx.clearRect(0,0,W,H);strokes=0;onChange&&onChange()},
+    clear(){if(locked||drawing)return;loadToken++;ctx.clearRect(0,0,W,H);strokes=0;onChange&&onChange()},
+    clearCell(i){
+      if(locked||drawing||!Number.isInteger(i)||i<0||i>=cells)return false;
+      loadToken++;ctx.clearRect(i*W/cells,0,W/cells,H);
+      const pixels=ctx.getImageData(0,0,cv.width,cv.height).data;let ink=false;for(let a=3;a<pixels.length;a+=4)if(pixels[a]){ink=true;break}
+      strokes=ink?Math.max(1,strokes):0;onChange&&onChange();return true;
+    },
     empty:()=>strokes===0,
     strokes:()=>strokes,
     lock(v){locked=v;pad.classList.toggle('locked',v)},
-    load(src){if(!src)return;const im=new Image();im.onload=()=>{ctx.drawImage(im,0,0,W,H);strokes=Math.max(strokes,1)};im.src=src},
+    load(src){if(!src)return;const token=++loadToken,im=new Image();im.onload=()=>{if(token!==loadToken)return;ctx.drawImage(im,0,0,W,H);const pixels=ctx.getImageData(0,0,cv.width,cv.height).data;let ink=false;for(let a=3;a<pixels.length;a+=4)if(pixels[a]){ink=true;break}strokes=ink?Math.max(strokes,1):0;onChange&&onChange()};im.src=src},
     raw:()=>cv.toDataURL('image/png'),
     image(scale=0.6){return joinImg([{canvas:cv}],H*scale,W/H,grid?cells:0)}
   };
+}
+/* Delete one visible input character, or one handwritten cell. Never clear
+   the other input or an already completed repetition. */
+function oneCharEraseRange(value,start,end){
+  value=String(value||'');let pos=Math.max(0,Math.min(value.length,Number.isInteger(end)&&end>start?end:Number.isInteger(start)?start:value.length));
+  if(!pos)return null;
+  const segments=typeof Intl!=='undefined'&&Intl.Segmenter?[...new Intl.Segmenter('ko',{granularity:'grapheme'}).segment(value)].map(v=>({i:v.index,t:v.segment})):(()=>{let i=0;return Array.from(value,t=>{const v={i,t};i+=t.length;return v})})();
+  for(let k=segments.length-1;k>=0;k--){const {i,t}=segments[k];if(i<pos)return [i,i+t.length]}
+  return null;
+}
+function bindOneCharErase(field,button){
+  if(!field||!button)return;
+  let composing=false;
+  const sync=()=>button.disabled=field.disabled||field.readOnly||!field.value||composing;
+  field.addEventListener('input',sync);field.addEventListener('compositionstart',()=>{composing=true;sync()});field.addEventListener('compositionend',()=>{composing=false;sync()});
+  button.addEventListener('pointerdown',e=>{if(document.activeElement===field)e.preventDefault()});
+  button.addEventListener('click',()=>{
+    if(composing||field.disabled||field.readOnly)return;
+    const range=oneCharEraseRange(field.value,field.selectionStart,field.selectionEnd);if(!range)return;
+    field.setRangeText('',range[0],range[1],'end');field.dispatchEvent(new Event('input',{bubbles:true}));sync();
+  });sync();
+}
+function appendCellErase(host,pad,cells=2){
+  const controls=document.createElement('div');controls.className='row cell-erase-row';
+  for(let i=0;i<cells;i++){const b=document.createElement('button');b.type='button';b.className='ghost';b.textContent=(cells===2?(i===0?'왼쪽':'오른쪽'):(i+1)+'번')+' 글자 지우기';b.onclick=()=>pad.clearCell(i);controls.appendChild(b)}
+  host.appendChild(controls);
 }
 // 필기 캔버스들을 흰 바탕 한 장으로 합치기 (채점·리포트용)
 function joinImg(pads,S=80,ratio=1,gridCells=1,model=''){
@@ -912,9 +976,10 @@ function heMatches(input,answers){return String(answers||'').split(/[\/|]/).some
 function stepHE(card,{c},next){
   haeinSay('meaning');
   let fails=0,done=false,composing=false;
-  card.innerHTML='<div class="stepTag">훈·음 쓰기</div><div class="hePrompt"><div id="hc"></div><div class="grid" style="gap:12px;flex:1;min-width:0"><label class="jua">훈 (뜻)<input id="hun" class="heIn" '+FIELD+' lang="ko" type="text" placeholder="펜으로 뜻 쓰기"></label><label class="jua">음 (소리)<input id="eum" class="heIn" '+FIELD+' lang="ko" type="text" placeholder="펜으로 소리 쓰기"></label></div></div><p class="muted">애플펜슬·S펜으로 칸에 쓰고 변환된 글자를 확인해요. 글씨 모양은 채점하지 않아요.</p><div id="hint" class="hint" aria-live="polite"></div><button class="pri big" id="ck">확인</button><button class="ghost" id="heHelp" style="width:100%;margin-top:10px">펜 인식이 안 돼요 / 힌트 받기</button><div id="heAlt"></div>';
+  card.innerHTML='<div class="stepTag">훈·음 쓰기</div><div class="hePrompt"><div id="hc"></div><div class="grid" style="gap:12px;flex:1;min-width:0"><div><label for="hun" class="jua">훈 (뜻)</label><div class="field-erase-row"><input id="hun" class="heIn" '+FIELD+' lang="ko" type="text" placeholder="펜으로 뜻 쓰기"><button type="button" class="ghost one-char-erase" id="hunErase" aria-label="뜻 한 글자 지우기">⌫</button></div></div><div><label for="eum" class="jua">음 (소리)</label><div class="field-erase-row"><input id="eum" class="heIn" '+FIELD+' lang="ko" type="text" placeholder="펜으로 소리 쓰기"><button type="button" class="ghost one-char-erase" id="eumErase" aria-label="소리 한 글자 지우기">⌫</button></div></div></div></div><p class="muted">애플펜슬·S펜으로 칸에 쓰고 변환된 글자를 확인해요. 글씨 모양은 채점하지 않아요.</p><div id="hint" class="hint" aria-live="polite"></div><button class="pri big" id="ck">확인</button><button class="ghost" id="heHelp" style="width:100%;margin-top:10px">펜 인식이 안 돼요 / 힌트 받기</button><div id="heAlt"></div>';
   const vp=makePad(card.querySelector('#hc'),{cells:1,size:130,trace:c.ch,alpha:1,grid:false});vp.lock(true);vp.el.classList.add('view');
   const get=id=>card.querySelector('#'+id),hint=get('hint'),btn=get('ck'),hun=get('hun'),eum=get('eum');
+  bindOneCharErase(hun,get('hunErase'));bindOneCharErase(eum,get('eumErase'));
   [hun,eum].forEach(x=>{x.addEventListener('compositionstart',()=>{composing=true});x.addEventListener('compositionend',()=>{composing=false});x.addEventListener('input',()=>x.classList.remove('bad'))});
   const finish=mode=>{
     if(done||!alive(card))return;done=true;const d=db.sess.date;
@@ -963,27 +1028,28 @@ function stepQuiz(card,{k,start},next){
       <div class="prog" style="margin:4px 0 14px"><div style="width:${i/items.length*100}%"></div></div>`;
     if(it.type==='read'){
       card.innerHTML=head+`<div class="wordBig">${w.word}</div><p class="q">읽는 소리를 쓰세요</p>
-      <input id="ans" class="heIn" style="max-width:340px;margin:0 auto;display:block;text-align:center" ${FIELD}>
+      <div class="field-erase-row quiz-erase"><input id="ans" class="heIn" style="text-align:center" ${FIELD}><button type="button" class="ghost one-char-erase" id="ansErase" aria-label="답안 한 글자 지우기">⌫</button></div>
       <div id="fb" class="hint" style="text-align:center"></div>
       <button class="pri big" id="ck">확인</button>`;
+      bindOneCharErase($('#ans'),$('#ansErase'));
       const ck=()=>{
         if(!alive(card)||$('#ck').disabled)return;
         const v=$('#ans').value.replace(/\s/g,'');if(!v)return toast('답을 써 주세요');
         const ok=v===w.read;document.activeElement?.blur();haeinSay(ok?'correct':'wrong');if(ok)okN++;else{addWrong(w.id);addWrong(w.id+1)}
         db.qz[date].push({tag,type:'read',wid:w.id,ans:v,ok});save();
         $('#fb').innerHTML=ok?'<span class="okMsg">정답! 👏</span>':`<span class="badMsg">정답은 "${w.read}"</span>`;
-        $('#ck').disabled=true;setTimeout(()=>{i++;show()},ok?800:1800);
+        $('#ck').disabled=true;$('#ans').readOnly=true;$('#ansErase').disabled=true;setTimeout(()=>{i++;show()},ok?800:1800);
       };
       $('#ck').onclick=ck;$('#ans').onkeydown=e=>{if(e.key==='Enter')ck()};
     }else{
       const cs=Math.max(110,Math.min(160,Math.floor(((card.clientWidth||600)-60)/2)));
       card.innerHTML=head+`<div class="wordRead" style="font-size:52px">${w.read}</div><p class="q">(${esc(kidWord(w).plain)})<br>한자로 쓰세요</p>
       <div class="row" id="pp" style="justify-content:center;gap:10px"></div>
-      <div class="row" style="justify-content:center;margin-top:12px"><button class="ghost" id="clr">지우기</button><button class="pri" id="sub" disabled>제출</button></div>`;
+      <div class="row" style="justify-content:center;margin-top:12px"><button class="ghost" id="clrLeft">왼쪽 글자 지우기</button><button class="ghost" id="clrRight">오른쪽 글자 지우기</button><button class="ghost" id="clr">둘 다 지우기</button><button class="pri" id="sub" disabled>제출</button></div>`;
       let p1,p2;
       const upd=()=>{if(p1&&p2)$('#sub').disabled=!(p1.strokes()&&p2.strokes())};
       p1=makePad($('#pp'),{cells:1,size:cs,onChange:upd});p2=makePad($('#pp'),{cells:1,size:cs,onChange:upd});
-      $('#clr').onclick=()=>{p1.clear();p2.clear()};
+      $('#clrLeft').onclick=()=>p1.clearCell(0);$('#clrRight').onclick=()=>p2.clearCell(0);$('#clr').onclick=()=>{p1.clear();p2.clear()};
       $('#sub').onclick=()=>{db.qz[date].push({tag,type:'write',wid:w.id,img:joinImg([p1,p2],80),grade:null});save();i++;show()};
     }
   };
@@ -1159,8 +1225,8 @@ function speedWrite(list){
     <div class="card"><div style="text-align:center"><span class="book">📖 ${d.page}쪽</span></div><div class="q">${d.read} <span class="muted">(${d.mean})</span></div><div id="ph"></div>
     <div class="row" style="justify-content:center;margin-top:12px"><button class="ghost" id="c">지우기</button><button class="sun" id="s">정답 보기</button></div>
     <div id="a" class="qword"></div></div>`;
-    const pad=makePad($('#ph'),{cells:2,size:cellSize(2)});
-    $('#c').onclick=pad.clear;
+    const pad=makePad($('#ph'),{cells:2,size:cellSize(2)});appendCellErase($('#ph'),pad,2);
+    $('#c').textContent='둘 다 지우기';$('#c').onclick=pad.clear;
     $('#s').onclick=()=>{$('#a').innerHTML=`${d.word}<div class="row" style="justify-content:center"><button class="ok" id="o">맞았어요</button><button class="no" id="x">틀렸어요</button></div>`;
       $('#o').onclick=()=>{ok++;i++;step()};
       $('#x').onclick=()=>{addWrong(d.id);save();i++;step()}};
@@ -1204,6 +1270,7 @@ function exam(){
     </div>`;
     const cs=cellSize(2);
     pad=isRead?makePad($('#ph'),{cells:1,grid:false,w:cs*2,h:Math.round(cs*0.8)}):makePad($('#ph'),{cells:2,size:cs});
+    if(!isRead){appendCellErase($('#ph'),pad,2);$('#c').textContent='둘 다 지우기'}
     if(ans[i])pad.load(ans[i].raw);
     $('#c').onclick=pad.clear;
     $('#p').onclick=()=>{keep();i--;draw()};
@@ -1386,7 +1453,7 @@ function pSet(v){
   $('#setfg').onclick=()=>{const m=+$('#fg').value;if(!m||m<5)return toast('5분 이상으로 정해 주세요');db.focusGoalMin=m;save();toast(`목표를 ${m}분으로 정했습니다`)};
   $('#sp').onclick=()=>{const p=$('#np').value.trim();if(p.length<4)return toast('4자리 이상 입력하세요');db.pw=p;save();toast('비밀번호를 바꿨습니다')};
   $('#rs').onclick=()=>{if(confirm('학습·시험 기록을 모두 지울까요? 포인트·용돈 기록은 별도로 보관됩니다.')){const pw=db.pw;db=blank();db.pw=pw;save();toast('초기화했습니다')}};
-  addLearningPreferences(v);addHaeinSettings(v);
+  addLearningPreferences(v);addHaeinSettings(v);const audit=document.createElement('div');audit.className='card';audit.innerHTML='<h3>교재 획순 데이터 점검</h3><p>원본 187종: 한국용 원본 175종, 교재 대조가 필요한 참고 자형 12종. 시범과 필기 판정에 같은 자료를 사용합니다.</p><p class="muted">참고: 敬 苦 落 藥 花 者 冰 萬 如 血 清 草</p><a href="https://github.com/kfcccpro/hanja/blob/main/STROKE_AUDIT.md" target="_blank" rel="noopener noreferrer">187종 점검 내역 보기</a>';v.appendChild(audit);
 }
 
 /* ===== 책으로 찾기 ===== */
@@ -1799,7 +1866,7 @@ function stepWriteV4(card,{c},next){
   const listen=(el,type,fn,opts)=>{el.addEventListener(type,fn,opts);listeners.push(()=>el.removeEventListener(type,fn,opts))};
   const current=()=>!disposed&&alive(card)&&(!session||db.sess===session);
   const escapeText=s=>String(s).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
-  card.innerHTML=(typeof rewardHeader==='function'?rewardHeader('획순대로 6번 쓰기','write'):'<div class="stepTag">획순대로 6번 쓰기 · 완료하면 50P</div>')+'<div class="strictWriteHead"><div><h2 class="strictWriteTitle"></h2><p class="strictWriteTip"></p></div><div class="strictWriteChar"><span class="hz">'+escapeText(c.ch)+'</span><b>'+escapeText(c.hun)+' '+escapeText(c.eum)+'</b></div></div><div class="strictWriteRounds" aria-label="6번 쓰기 진행"></div><div class="strictWriteLayout"><div class="strictWriteBoard"><div class="strictWriteMount"></div><div class="strictWriteDemo" hidden></div><div class="strictWritePointer" role="img" aria-label="'+escapeText(c.ch)+' 쓰기 칸"></div></div><div class="strictWriteSide"><div class="strictWriteCount" aria-live="polite"></div><p class="strictWriteMessage" role="status">획순 자료를 준비하고 있어요.</p><button type="button" class="ghost strictWriteReplay" disabled>전체 획순 다시 보기</button><button type="button" class="ghost strictWriteHint" disabled>다음 획 힌트</button><button type="button" class="ghost strictWriteReset" disabled>이번 글자 다시 쓰기</button><p class="muted strictWriteInput"></p><button type="button" class="pri strictWriteRetry" hidden>저장 다시 시도</button></div></div><div class="strictWriteCompletion" hidden></div>';
+  card.innerHTML=(typeof rewardHeader==='function'?rewardHeader('획순대로 6번 쓰기','write'):'<div class="stepTag">획순대로 6번 쓰기 · 완료하면 50P</div>')+'<div class="strictWriteHead"><div><h2 class="strictWriteTitle"></h2><p class="strictWriteTip"></p></div><div class="strictWriteChar"><span class="hz">'+escapeText(c.ch)+'</span><b>'+escapeText(c.hun)+' '+escapeText(c.eum)+'</b></div></div><p class="stroke-source muted strictStrokeSource"></p><div class="strictWriteRounds" aria-label="6번 쓰기 진행"></div><div class="strictWriteLayout"><div class="strictWriteBoard"><div class="strictWriteMount"></div><div class="strictWriteDemo" hidden></div><div class="strictWritePointer" role="img" aria-label="'+escapeText(c.ch)+' 쓰기 칸"></div></div><div class="strictWriteSide"><div class="strictWriteCount" aria-live="polite"></div><p class="strictWriteMessage" role="status">획순 자료를 준비하고 있어요.</p><button type="button" class="ghost strictWriteReplay" disabled>전체 획순 다시 보기</button><button type="button" class="ghost strictWriteHint" disabled>다음 획 힌트</button><button type="button" class="ghost strictWriteReset" disabled>이번 글자 지우기</button><p class="muted strictWriteInput"></p><button type="button" class="pri strictWriteRetry" hidden>저장 다시 시도</button></div></div><div class="strictWriteCompletion" hidden></div>';
   const q=s=>card.querySelector(s),board=q('.strictWriteBoard'),mount=q('.strictWriteMount'),overlay=q('.strictWritePointer'),title=q('.strictWriteTitle'),tip=q('.strictWriteTip'),status=q('.strictWriteMessage'),count=q('.strictWriteCount'),hint=q('.strictWriteHint'),reset=q('.strictWriteReset'),retry=q('.strictWriteRetry'),completion=q('.strictWriteCompletion'),demo=q('.strictWriteDemo'),replay=q('.strictWriteReplay');
   const size=Math.max(220,Math.min(360,(card.clientWidth||420)-44));board.style.width=size+'px';board.style.height=size+'px';
   const inputText=()=>{q('.strictWriteInput').textContent=db.penOnly?'펜으로 써 주세요. 손가락과 손바닥은 무시해요.':'펜이나 손가락으로 쓸 수 있어요.'};inputText();
@@ -1915,6 +1982,13 @@ function stepWriteV4(card,{c},next){
     if(!current())return;
     data=await lessonData(c);if(!current())return;
     if(!data)return showLoadError('교재의 '+c.hoek+'획과 맞는 자료가 없어요. 부모님과 교재를 확인해 주세요. 완료와 포인트는 기록하지 않았어요.');
+    q('.strictStrokeSource').textContent=strokeSourceLabel(data);
+    if(rec.strokeRevision!==STROKE_REVISION){
+      // Existing completed rounds and earned points stay intact. The unfinished
+      // glyph must start on the new reference rather than mix different orders.
+      const changed=rec.paths.length>0;rec.paths=[];rec.strokeRevision=STROKE_REVISION;
+      if(!persist())return;if(changed)toast('새 획순 기준으로 현재 글자만 다시 써요. 완료한 글자는 그대로예요.');
+    }
     try{
       if(!strictWriterPoolV4){
         const pool={data,writer:null,svg:null};
@@ -2450,8 +2524,8 @@ function sentenceEditor(id,date=today()){
   const item=old&&old.status==='revise'?WL.find(x=>x.id===id&&x.word===old.word):completedTodayWords().find(x=>x.id===id);
   if(!item)return sentenceHub();
   if(old&&old.status!=='revise')return sentenceHub();
-  app.innerHTML='<div class="card sentence-editor"><span class="stepTag">나만의 문장</span><div class="sentence-target"><strong class="hz">'+esc(item.word)+'</strong><span>'+esc(item.read)+'</span></div><p class="sentence-simple">'+esc(kidWord(item).plain)+'</p><button type="button" class="pri big" id="dictationFocus">🎙 말로 입력하기</button><p class="muted">키보드의 마이크를 눌러 말해요. 펜이나 키보드로 적어도 돼요.</p><label for="mySentence">나의 문장</label><textarea id="mySentence" lang="ko" maxlength="300" rows="4" placeholder="내가 만든 문장을 여기에 적어요." '+FIELD+'></textarea><p id="sentenceMsg" class="hint" aria-live="polite"></p><button class="pri big" id="sentenceSubmit">부모님께 제출하기</button><button class="ghost big" id="sentenceBack">돌아가기</button><p class="muted">이름·주소·전화번호 등 개인정보는 적지 않아요. 문장은 이 기기에 저장돼요.</p></div>';
-  const field=$('#mySentence'),msg=$('#sentenceMsg');field.value=old?old.text:'';haeinSay(old?'revise':'dictate');
+  app.innerHTML='<div class="card sentence-editor"><span class="stepTag">나만의 문장</span><div class="sentence-target"><strong class="hz">'+esc(item.word)+'</strong><span>'+esc(item.read)+'</span></div><p class="sentence-simple">'+esc(kidWord(item).plain)+'</p><button type="button" class="pri big" id="dictationFocus">🎙 말로 입력하기</button><p class="muted">키보드의 마이크를 눌러 말해요. 펜이나 키보드로 적어도 돼요.</p><label for="mySentence">나의 문장</label><textarea id="mySentence" lang="ko" maxlength="300" rows="4" placeholder="내가 만든 문장을 여기에 적어요." '+FIELD+'></textarea><div class="row" style="justify-content:flex-end"><button type="button" class="ghost one-char-erase" id="sentenceErase" aria-label="문장 한 글자 지우기">⌫ 한 글자 지우기</button></div><p id="sentenceMsg" class="hint" aria-live="polite"></p><button class="pri big" id="sentenceSubmit">부모님께 제출하기</button><button class="ghost big" id="sentenceBack">돌아가기</button><p class="muted">이름·주소·전화번호 등 개인정보는 적지 않아요. 문장은 이 기기에 저장돼요.</p></div>';
+  const field=$('#mySentence'),msg=$('#sentenceMsg');field.value=old?old.text:'';bindOneCharErase(field,$('#sentenceErase'));haeinSay(old?'revise':'dictate');
   $('#dictationFocus').onclick=()=>{haeinStop();field.focus();msg.textContent='키보드에 있는 마이크를 눌러 말하고, 글자로 바뀐 문장을 확인해요.'};
   $('#sentenceBack').onclick=()=>go('sentenceHub');
   $('#sentenceSubmit').onclick=()=>{
@@ -2502,7 +2576,7 @@ function homeV4(){
   const hero=preferences.theme==='character'?'<section class="adventure-hero student-hero"><div class="hero-copy"><h2 class="hero-title"><span>태이 한자</span><span>탐험대</span></h2>'+progress+'</div><img class="hero-art" data-haein-portrait src="icons/haein-placeholder.svg" width="1536" height="1024" alt="해인"><div class="student-main-action">'+mainButton+'</div></section>':'<section class="card practiceHero student-hero serious-hero"><div class="hero-copy"><h2>오늘의 한자</h2>'+progress+'</div><div class="student-main-action">'+mainButton+'</div></section>';
   const modes=preferences.studentChoice?'<div class="student-modes" role="group" aria-label="공부 화면 선택"><button class="ghost" data-mode="character" aria-pressed="'+(preferences.theme==='character')+'">캐릭터 모드</button><button class="ghost" data-mode="serious" aria-pressed="'+(preferences.theme==='serious')+'">진지 모드</button></div>':'';
   const wallet=walletSummary();
-  app.innerHTML=hero+homeWordChecklist(words,s,doneToday)+'<button class="pri big sentence-entry" data-go="sentenceHub">🎙 나만의 문장 만들기 <small>+50P</small></button><div class="student-actions"><button class="step" data-go="reviewHub"><span class="student-action-icon hz">復</span><span class="t">복습하기</span></button><button class="step" data-go="studyCheck"><span class="student-action-icon hz">試</span><span class="t">시험 점검</span></button></div><button class="student-wallet ghost" data-go="wallet"><span>오늘 모은 포인트</span><strong><b data-wallet-today>'+wallet.today.toLocaleString()+'</b>P</strong></button>'+modes+'<details class="student-more"><summary>다른 기능</summary><div class="student-actions"><button class="ghost" data-go="bookIdx">책 속 한자 찾기</button><button class="ghost" data-go="record">나의 성장 기록</button>'+(doneToday?'<button class="ghost" id="rep">학습 리포트 공유</button>':'')+'</div></details><p class="muted app-version">V4.6 · '+esc(activeBook.title)+'</p>';
+  app.innerHTML=hero+homeWordChecklist(words,s,doneToday)+'<button class="pri big sentence-entry" data-go="sentenceHub">🎙 나만의 문장 만들기 <small>+50P</small></button><div class="student-actions"><button class="step" data-go="reviewHub"><span class="student-action-icon hz">復</span><span class="t">복습하기</span></button><button class="step" data-go="studyCheck"><span class="student-action-icon hz">試</span><span class="t">시험 점검</span></button></div><button class="student-wallet ghost" data-go="wallet"><span>오늘 모은 포인트</span><strong><b data-wallet-today>'+wallet.today.toLocaleString()+'</b>P</strong></button>'+modes+'<details class="student-more"><summary>다른 기능</summary><div class="student-actions"><button class="ghost" data-go="bookIdx">책 속 한자 찾기</button><button class="ghost" data-go="record">나의 성장 기록</button>'+(doneToday?'<button class="ghost" id="rep">학습 리포트 공유</button>':'')+'</div></details><p class="muted app-version">V4.7 · '+esc(activeBook.title)+'</p>';
   app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{preferences.theme=b.dataset.mode;if(savePreferences())homeV4()});
   if(!haeinNoticeApproved())haeinSay(s?'resume':'home',{force:true,textOnly:!haeinAutoUnlocked});
   if($('#start'))$('#start').onclick=()=>{haeinSay(s?'resume':'start',{force:true});return s?daily():startDay()};if($('#rep'))$('#rep').onclick=()=>sendReport(today());bindNavigation();
