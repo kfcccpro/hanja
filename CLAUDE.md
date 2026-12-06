@@ -76,3 +76,8 @@
 - HAEIN_LINES/HAEIN_GROUPS/haeinSay: 50개 고정 ID, 학습·보상 이벤트에만 연결. 음색이나 음성을 앱 내에서 합성하지 않는다. ID는 H01~R06 범위의 실제 목록에서만 허용.
 - IndexedDB taei_haein_assets_v1, assets(id,blob)로 저장. 사용자가 등록한 음성 및 그림을 공개 GitHub, 외부 서비스에 전송하지 않는다. JSON 팩 format=taei-haein-v1, assets=[{id,mime,data(base64)}]. 기존 PREF_KEY, WALLET_KEY, 교재 및 기록 KEY 변경 금지.
 - 사용자 동작으로 재생 허용, 음성 1개만 재생, 중요 이벤트 우선. 문장 입력·탭 숨김·화면 전환 시 정지, TTS와 겹치지 않음. 낮은 빈도 기본. 음성 누락 시 말풍선만 표시. 기존 듀오 이미지를 학생 화면에서 사용하지 않는다.
+
+## V4.6 검증 및 백업
+- haeinCheckAsset/haeinValidateAssets: 브라우저 media metadata/그림 load 검사 후 IndexedDB 일괄 저장. 검증은 파일이 로딩 가능한지를 확인하며 발음·톤의 검증을 뜻하지 않음. 파일 교체 시 해당 청취 검토 기록 초기화.
+- haeinBackupPack: 기기 자산에서 동일 taei-haein-v1 JSON을 내보냄. 별도의 공개 서버, API 호출, URL 다운로드 없음. 기존 20MB 팩 제한 적용. 청취 결과는 taei_haein_review_v1에만 저장하며 학습/포인트 기록과 분리.
+- haeinSay는 텍스트 반복 제어와 오디오 간격을 분리. 최고 우선순위 완료/승인/휴식 안내. 재생 중 같은/낮은 우선순위 대사를 표시하지 않아 음성과 문장이 불일치하지 않도록 함. 입력창에서는 말풍선만 허용하고 음성은 차단. 부모 수동 미리 듣기만 학생 음성 사용 설정과 분리.

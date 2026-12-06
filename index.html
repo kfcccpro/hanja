@@ -428,6 +428,12 @@ body[data-theme="character"] .collection-tile{border:2px solid var(--comic-edge)
 .haein-settings label{display:block;margin:10px 0}.haein-settings input[type="file"]{display:block;max-width:100%;font-size:15px}.haein-settings select{max-width:100%}.haein-settings .haein-import{border-top:1px solid var(--line);padding-top:10px;margin-top:16px}.haein-settings h4{margin:12px 0 4px}.haein-settings #haeinCatalog p{font-size:15px;border-bottom:1px solid var(--line);padding-bottom:8px}
 .hero-art[data-haein-portrait]{object-fit:contain;max-height:235px;object-position:center bottom}.sentence-hero img[data-haein-portrait],.collection-head img[data-haein-portrait]{object-fit:contain}
 @media(max-width:550px){.haein-bar{gap:8px;margin-top:8px;padding:6px 9px}.haein-bar img{width:48px;height:48px;flex-basis:48px}.haein-replay{padding:6px 10px}.haein-text{font-size:15px}}
+
+.haein-settings progress{accent-color:#00876f;height:12px;margin:8px 0 12px}
+.haein-settings #haeinBackupLink:not([hidden]){display:inline-flex;align-items:center;min-height:44px;margin:8px 0;padding:8px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none}
+.haein-settings #haeinBackupLink[hidden]{display:none}
+.haein-settings #haeinPreviewId{flex:1;min-width:0;max-width:100%}
+.haein-settings .row{flex-wrap:wrap}
 </style>
 </head>
 <body data-theme="character">
@@ -915,7 +921,7 @@ function stepHE(card,{c},next){
     db.he[d]=db.he[d]||{};db.he[d][c.id]=mode==='assisted'?Math.max(1,fails):fails;
     db.heAssist[d]=db.heAssist[d]||{};db.heAssist[d][c.id]=mode;
     if(fails||mode==='assisted')addWrong(c.id);save();btn.disabled=true;get('heHelp').disabled=true;
-    haeinSay(mode==='assisted'?'wrong':'correct');toast(mode==='assisted'?'✓ 복습할 글자로 기록했어요':'✓ 정답!');next();
+    if(card.contains(document.activeElement))document.activeElement?.blur();if(mode==='text')haeinSay('correct');toast(mode==='assisted'?'✓ 복습할 글자로 기록했어요':'✓ 정답!');next();
   };
   function help(){
     if(done||!alive(card))return;const alt=get('heAlt');if(alt.childElementCount)return;
@@ -1955,7 +1961,7 @@ const HAEIN_MAP=Object.fromEntries(HAEIN_LINES.map(([id,event,text])=>[id,{event
 const HAEIN_GROUPS=HAEIN_LINES.reduce((a,[id,event])=>{(a[event]||(a[event]=[])).push(id);return a},{});
 const HAEIN_DB='taei_haein_assets_v1',HAEIN_MAX_AUDIO=2*1024*1024,HAEIN_MAX_PORTRAIT=2*1024*1024;
 const HAEIN_FALLBACK='icons/haein-placeholder.svg';
-let haeinBar=null,haeinAudio=null,haeinLastId=null,haeinPriority=0,haeinAt=0,haeinEpoch=0,haeinUrls=new Map(),haeinCursors={},haeinLoading=null,haeinSeen=new Set(),haeinAutoUnlocked=false;
+let haeinBar=null,haeinAudio=null,haeinLastId=null,haeinPriority=0,haeinAt=0,haeinEpoch=0,haeinUrls=new Map(),haeinCursors={},haeinLoading=null,haeinSeen=new Set(),haeinAutoUnlocked=false,haeinAudioAt=0,haeinViewAt=0,haeinLastEvent='',haeinStatusSink=null;
 function haeinFileId(name){const m=String(name).toUpperCase().match(/^(H|S|W|M|Q|T|R)\d{2}(?=[ ._-]|$)/);return m&&HAEIN_MAP[m[0]]?m[0]:null}
 function haeinChoose(event,available,cursors){
   const group=HAEIN_GROUPS[event]||[],ready=group.filter(id=>available.has(id)),pool=ready.length?ready:group;
@@ -1969,6 +1975,54 @@ function haeinDecodeAsset(a){
   if(portrait?!['image/png','image/webp','image/jpeg'].includes(a.mime):!HAEIN_MAP[a.id]||!haeinMime(a.mime))throw Error('지원하지 않는 파일 ID 또는 형식이에요.');
   const raw=atob(a.data);if(!raw.length||raw.length>(portrait?HAEIN_MAX_PORTRAIT:HAEIN_MAX_AUDIO))throw Error('파일 크기를 확인해 주세요.');
   return {id:a.id,blob:new Blob([Uint8Array.from(raw,c=>c.charCodeAt(0))],{type:a.mime})};
+}
+
+/* V4.6: validate real media before committing any imported assets. */
+function haeinCheckAsset(asset){
+  return new Promise((resolve,reject)=>{
+    const {id,blob}=asset||{};
+    if(!(blob instanceof Blob)||blob.size<64||blob.size>(id==='portrait'?HAEIN_MAX_PORTRAIT:HAEIN_MAX_AUDIO)||!(id==='portrait'||HAEIN_MAP[id]))return reject(Error('파일 크기 또는 ID를 확인해 주세요.'));
+    const image=id==='portrait';
+    if(image?!['image/png','image/jpeg','image/webp'].includes(blob.type):!haeinMime(blob.type))return reject(Error(id+' 파일 형식이 맞지 않아요.'));
+    const media=image?new Image():new Audio(),url=URL.createObjectURL(blob);
+    let settled=false,timer=0;
+    const end=(ok,value)=>{if(settled)return;settled=true;clearTimeout(timer);media.onload=media.onerror=media.onloadedmetadata=null;if(!image){media.pause();media.removeAttribute('src');media.load()}else media.removeAttribute('src');URL.revokeObjectURL(url);ok?resolve(value):reject(Error(id+' '+value))};
+    timer=setTimeout(()=>end(false,'파일 검사 시간이 초과됐어요.'),6500);
+    media.onerror=()=>end(false,'손상되었거나 재생할 수 없는 파일이에요.');
+    if(image)media.onload=()=>end(media.naturalWidth>0&&media.naturalHeight>0,'그림을 읽을 수 없어요.');
+    else{media.preload='metadata';media.onloadedmetadata=()=>{const duration=media.duration;end(Number.isFinite(duration)&&duration>=.2&&duration<=45,Number.isFinite(duration)&&duration>=.2&&duration<=45?duration:'0.2~45초 안내 음성을 등록해 주세요.')}};
+    media.src=url;
+  });
+}
+async function haeinValidateAssets(assets,onProgress=()=>{}){
+  if(!Array.isArray(assets)||!assets.length||assets.length>51||new Set(assets.map(a=>a.id)).size!==assets.length)throw Error('빈 팩 또는 중복 ID가 있어요.');
+  for(let i=0;i<assets.length;i++){onProgress(i+1,assets.length);await haeinCheckAsset(assets[i])}
+  return assets;
+}
+function haeinEncodeBlob(blob){
+  return new Promise((res,rej)=>{const reader=new FileReader();reader.onload=()=>res(String(reader.result).split(',')[1]);reader.onerror=()=>rej(Error('파일을 읽을 수 없어요.'));reader.readAsDataURL(blob)});
+}
+async function haeinBackupPack(rows){
+  if(!Array.isArray(rows)||!rows.length)throw Error('백업할 파일이 없어요.');
+  const assets=[];
+  for(const row of rows){if(!(row.blob instanceof Blob)||!(HAEIN_MAP[row.id]||row.id==='portrait'))continue;assets.push({id:row.id,mime:row.blob.type,data:await haeinEncodeBlob(row.blob)})}
+  if(!assets.length)throw Error('백업할 파일이 없어요.');
+  const blob=new Blob([JSON.stringify({format:'taei-haein-v1',assets})],{type:'application/json'});
+  if(blob.size>20*1024*1024)throw Error('백업 팩이 20MB를 넘어요. 개별 파일을 보관해 주세요.');
+  return {blob,count:assets.filter(a=>HAEIN_MAP[a.id]).length};
+}
+const HAEIN_REVIEW_KEY='taei_haein_review_v1';
+function haeinReadReviews(){
+  try{const obj=JSON.parse(localStorage.getItem(HAEIN_REVIEW_KEY)||'{}');return Object.fromEntries(Object.entries(obj).filter(([id,v])=>HAEIN_MAP[id]&&['ok','revise'].includes(v)))}catch(_){return {}}
+}
+function haeinSetReview(id,state){
+  if(!HAEIN_MAP[id]||!haeinUrls.has(id)||!['ok','revise',''].includes(state))return false;
+  const reviews=haeinReadReviews();if(state)reviews[id]=state;else delete reviews[id];
+  try{localStorage.setItem(HAEIN_REVIEW_KEY,JSON.stringify(reviews));return true}catch(_){return false}
+}
+function haeinClearReviews(assets){
+  const r=haeinReadReviews();for(const a of assets)delete r[a.id];
+  try{localStorage.setItem(HAEIN_REVIEW_KEY,JSON.stringify(r))}catch(_){}
 }
 function haeinOpenDB(){
   return new Promise((resolve,reject)=>{
@@ -1992,7 +2046,7 @@ function haeinRefreshPortrait(){
   document.querySelectorAll('[data-haein-portrait]').forEach(el=>{const src=haeinPortrait();if(el.getAttribute('src')!==src)el.setAttribute('src',src)});
 }
 function haeinStop(){
-  haeinEpoch++;haeinPriority=0;
+  haeinEpoch++;haeinPriority=0;haeinStatusSink=null;
   if(haeinAudio){try{haeinAudio.pause();haeinAudio.currentTime=0}catch(_){}}
   if(haeinBar)haeinBar.classList.remove('speaking');
 }
@@ -2014,27 +2068,32 @@ function haeinShow(id,event){
   const replay=haeinBar.querySelector('.haein-replay');replay.disabled=!haeinUrls.has(id)||preferences.haeinVoice===false;replay.title=replay.disabled?'부모 모드에서 이 음성을 등록해 주세요.':'해인의 대사 다시 듣기';
   haeinRefreshPortrait();
 }
-function haeinPlay(id,manual=false,priority=1){
-  if(!haeinAudio||!haeinUrls.has(id)||preferences.haeinVoice===false||document.hidden||haeinIsTyping()||(!manual&&!haeinAutoUnlocked)||(!manual&&preferences.theme!=='character'))return false;
+function haeinPlay(id,manual=false,priority=1,onStatus=null){
+  const parentPreview=manual&&curView==='parent'&&parentOK;
+  if(!haeinAudio||!haeinUrls.has(id)||(!parentPreview&&preferences.haeinVoice===false)||document.hidden||haeinIsTyping()||(!manual&&!haeinAutoUnlocked)||(!manual&&preferences.theme!=='character'))return false;
   if(!manual&&typeof activeSpeechStop!=='undefined'&&activeSpeechStop)return false;
   if(!haeinAudio.paused&&priority<=haeinPriority&&!manual)return false;
-  haeinStop();const epoch=haeinEpoch;haeinAudio.src=haeinUrls.get(id);haeinAudio.volume=Math.max(0,Math.min(1,Number(preferences.haeinVolume??.7)));haeinPriority=priority;
+  haeinStop();const epoch=haeinEpoch;haeinStatusSink=onStatus;haeinAudio.src=haeinUrls.get(id);haeinAudio.volume=Math.max(0,Math.min(1,Number(preferences.haeinVolume??.7)));haeinPriority=priority;
   if(haeinBar)haeinBar.classList.add('speaking');
-  haeinAudio.onended=()=>{if(epoch===haeinEpoch){haeinPriority=0;haeinBar?.classList.remove('speaking')}};
-  haeinAudio.onerror=()=>{if(epoch===haeinEpoch){haeinPriority=0;haeinBar?.classList.remove('speaking')}};
-  try{const promise=haeinAudio.play();if(promise&&promise.catch)promise.catch(()=>{if(epoch===haeinEpoch){haeinPriority=0;haeinBar?.classList.remove('speaking')}});return true}catch(_){haeinPriority=0;haeinBar?.classList.remove('speaking');return false}
+  const notify=status=>{if(epoch===haeinEpoch&&haeinStatusSink)haeinStatusSink(status)};
+  const ended=status=>{if(epoch===haeinEpoch){haeinPriority=0;haeinBar?.classList.remove('speaking');notify(status)}};
+  haeinAudio.onended=()=>ended('ended');haeinAudio.onerror=()=>ended('error');
+  try{const promise=haeinAudio.play();if(promise&&promise.then)promise.then(()=>notify('playing')).catch(()=>ended('error'));else notify('playing');return true}catch(_){ended('error');return false}
 }
-function haeinPriorityFor(event){return ['final','dayDone','approved','pause','writeDone'].includes(event)?3:['resume','start','demo','hint','half','wordDone','submit','sticker','reviewDone'].includes(event)?2:1}
+function haeinPriorityFor(event){return ['dayDone','approved','pause'].includes(event)?4:['final','writeDone','submit','reviewDone'].includes(event)?3:['resume','start','demo','hint','half','wordDone','sticker'].includes(event)?2:1}
 function haeinSay(event,opts={}){
   if(!haeinBar||curView==='parent'||preferences.theme!=='character'||document.hidden)return false;
-  if(haeinIsTyping()&&!opts.textOnly)return false;
   const priority=haeinPriorityFor(event),now=Date.now(),gap=preferences.haeinFrequency==='low'?12000:6500;
+  // Keep the bubble in sync with the clip that is currently playing.
   if(haeinAudio&&!haeinAudio.paused&&priority<=haeinPriority)return false;
-  if(!opts.force&&priority===1&&now-haeinAt<gap)return false;
-  if(!opts.force&&priority===2&&now-haeinAt<1800)return false;
+  // Text is independently throttled: do not suppress a new step just because no
+  // sound was available. Never announce every rapidly repeated stroke.
+  if(!opts.force&&event===haeinLastEvent&&now-haeinViewAt<1800)return false;
   const id=haeinChoose(event,haeinUrls,haeinCursors);if(!id)return false;
-  haeinShow(id,event);haeinAt=now;
-  if(!opts.textOnly)haeinPlay(id,false,priority);
+  if(haeinAudio&&!haeinAudio.paused&&priority>haeinPriority)haeinStop();
+  haeinShow(id,event);haeinViewAt=now;haeinLastEvent=event;
+  const audioAllowed=opts.force||priority>=3||now-haeinAudioAt>=(priority===2?1800:gap);
+  if(!opts.textOnly&&audioAllowed&&haeinPlay(id,false,priority)){haeinAudioAt=now}
   return true;
 }
 function haeinNoticeApproved(){
@@ -2062,17 +2121,62 @@ function haeinInit(){
 function addHaeinSettings(v){
   if(!parentOK||curView!=='parent')return;
   const panel=document.createElement('section');panel.className='preference-panel haein-settings';
-  panel.innerHTML='<h3>해인 음성 · 캐릭터</h3><p class="muted">태이 전용 음성과 그림은 이 기기에만 저장됩니다. GitHub 또는 음성 API에 업로드하지 않습니다.</p><label><input type="checkbox" id="haeinEnabled" style="width:auto"> 해인 음성 사용</label><label>음량 <input type="range" id="haeinVolume" min="0" max="1" step=".05"><span id="haeinVolText"></span></label><label>대사 빈도 <select id="haeinFrequency"><option value="low">낮음 (차분하게)</option><option value="normal">보통</option></select></label><button type="button" class="pri" id="haeinSave">설정 저장</button><div class="haein-import"><h4>개인용 팩 가져오기</h4><label>캐릭터와 음성 팩(JSON)<input type="file" id="haeinPack" accept=".json,application/json"></label><button type="button" class="pri" id="haeinPackImport">팩 가져오기</button><h4>추가 음성 등록</h4><label>H01.mp3처럼 대사 ID로 이름을 붙인 파일<input type="file" id="haeinFiles" accept=".mp3,.wav,.m4a,audio/*" multiple></label><label>한 파일만 등록할 때 ID 지정 <select id="haeinManual"><option value="">파일명으로 자동 연결</option></select></label><button type="button" class="ghost" id="haeinFilesImport">음성 저장</button><label>남자 캐릭터 그림(PNG/WebP/JPEG)<input type="file" id="haeinPortraitFile" accept="image/png,image/webp,image/jpeg"></label><button type="button" class="ghost" id="haeinPortraitImport">캐릭터 저장</button></div><p id="haeinLoaded" aria-live="polite"></p><div class="row"><select id="haeinPreviewId"></select><button type="button" class="ghost" id="haeinPreview">미리 듣기</button></div><details><summary>50개 대사와 등록 상태</summary><div id="haeinCatalog"></div></details><p id="haeinResult" class="muted" role="status"></p>';
+  panel.innerHTML='<h3>해인 음성 · 캐릭터</h3><p class="muted">태이 전용 음성과 그림은 이 기기에만 저장됩니다. GitHub 또는 음성 API에 업로드하지 않습니다.</p><label><input type="checkbox" id="haeinEnabled" style="width:auto"> 해인 음성 사용</label><label>음량 <input type="range" id="haeinVolume" min="0" max="1" step=".05"><span id="haeinVolText"></span></label><label>대사 빈도 <select id="haeinFrequency"><option value="low">낮음 (차분하게)</option><option value="normal">보통</option></select></label><button type="button" class="pri" id="haeinSave">설정 저장</button><div class="haein-import"><h4>개인용 팩 가져오기</h4><label>캐릭터와 음성 팩(JSON)<input type="file" id="haeinPack" accept=".json,application/json"></label><button type="button" class="pri" id="haeinPackImport">팩 가져오기</button><h4>추가 음성 등록</h4><label>H01.mp3처럼 대사 ID로 이름을 붙인 파일<input type="file" id="haeinFiles" accept=".mp3,.wav,.m4a,audio/*" multiple></label><label>한 파일만 등록할 때 ID 지정 <select id="haeinManual"><option value="">파일명으로 자동 연결</option></select></label><button type="button" class="ghost" id="haeinFilesImport">음성 저장</button><label>남자 캐릭터 그림(PNG/WebP/JPEG)<input type="file" id="haeinPortraitFile" accept="image/png,image/webp,image/jpeg"></label><button type="button" class="ghost" id="haeinPortraitImport">캐릭터 저장</button></div><p id="haeinLoaded" aria-live="polite"></p><progress id="haeinProgress" max="50" value="0" style="width:100%"></progress><h4>청취 점검 · 백업</h4><p class="muted">등록 완료는 음성 파일이 있다는 뜻입니다. 실제 톤과 발음은 미리 듣고 평가해 주세요.</p><div class="row"><select id="haeinPreviewId" aria-label="점검할 대사"></select><button type="button" class="ghost" id="haeinPreview">미리 듣기</button><button type="button" class="ghost" id="haeinStopPreview">정지</button></div><p id="haeinReviewState" aria-live="polite"></p><div class="row"><button type="button" class="ghost" id="haeinReviewOk">청취 확인 완료</button><button type="button" class="ghost" id="haeinReviewRedo">톤 재검토</button><button type="button" class="ghost" id="haeinReviewNext">다음 미검토 대사</button></div><p id="haeinPreviewStatus" role="status" class="muted"></p><button type="button" class="pri" id="haeinBackup">현재 기기 음성 팩 백업 준비</button><a id="haeinBackupLink" class="ghost" hidden download="taei_haein_backup.json">백업 파일 다운로드</a><p class="muted">백업 팩은 다른 태블릿의 부모 모드에서 다시 등록할 수 있어요. 청취 평가 표시는 이 기기에만 남습니다.</p><details><summary>50개 대사와 등록·검토 상태</summary><div id="haeinCatalog"></div></details><p id="haeinResult" class="muted" role="status"></p>';
   v.firstElementChild.prepend(panel);const q=id=>panel.querySelector('#'+id),live=()=>parentOK&&curView==='parent'&&panel.isConnected;
   q('haeinEnabled').checked=preferences.haeinVoice!==false;q('haeinVolume').value=preferences.haeinVolume??.7;q('haeinFrequency').value=preferences.haeinFrequency||'low';
   const updateVolume=()=>q('haeinVolText').textContent=Math.round(Number(q('haeinVolume').value)*100)+'%';q('haeinVolume').oninput=updateVolume;updateVolume();
-  const renderCatalog=()=>{if(!live())return;q('haeinLoaded').textContent=HAEIN_LINES.filter(x=>haeinUrls.has(x[0])).length+' / 50개 등록 · 캐릭터 '+(haeinUrls.has('portrait')?'등록':'미등록');q('haeinCatalog').replaceChildren();q('haeinPreviewId').replaceChildren();while(q('haeinManual').options.length>1)q('haeinManual').remove(1);for(const [id,event,line] of HAEIN_LINES){const div=document.createElement('p');div.textContent=(haeinUrls.has(id)?'✓ ':'○ ')+id+' · '+line;q('haeinCatalog').appendChild(div);const opt=document.createElement('option');opt.value=id;opt.textContent=id+' · '+line;q('haeinManual').appendChild(opt);if(haeinUrls.has(id))q('haeinPreviewId').appendChild(opt.cloneNode(true))}q('haeinPreview').disabled=!q('haeinPreviewId').options.length};
-  const run=async fn=>{if(!live())return;const buttons=[...panel.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);q('haeinResult').textContent='이 기기에 저장 중…';try{const assets=await fn();if(!live())return;if(haeinLoading)await haeinLoading.catch(()=>{});await haeinStoreAssets(assets);await haeinRefreshAssets();if(live())q('haeinResult').textContent=assets.length+'개 파일을 저장했습니다.'}catch(e){if(live())q('haeinResult').textContent='저장하지 못했어요. '+String(e.message||e)}finally{if(live()){buttons.forEach(b=>b.disabled=false);renderCatalog()}}};
+  let backupUrl=null,reviewPlayedId=null;
+  const clearBackup=()=>{if(backupUrl){URL.revokeObjectURL(backupUrl);backupUrl=null}q('haeinBackupLink').hidden=true;q('haeinBackupLink').removeAttribute('href')};
+  const updateReview=()=>{
+    if(!live())return;const id=q('haeinPreviewId').value,reviews=haeinReadReviews(),valid=!!id&&haeinUrls.has(id);
+    q('haeinReviewState').textContent=!valid?'먼저 음성 파일을 등록해 주세요.':id+' · '+(reviews[id]==='ok'?'청취 확인 완료':reviews[id]==='revise'?'톤 재검토 필요':'미검토');
+    q('haeinReviewOk').disabled=!valid||reviewPlayedId!==id;q('haeinReviewRedo').disabled=!valid||reviewPlayedId!==id;
+    q('haeinReviewNext').disabled=!HAEIN_LINES.some(([k])=>haeinUrls.has(k)&&!reviews[k]);
+  };
+  const renderCatalog=()=>{
+    if(!live())return;const last=q('haeinPreviewId').value,registered=HAEIN_LINES.filter(x=>haeinUrls.has(x[0])),reviews=haeinReadReviews();
+    q('haeinLoaded').textContent=registered.length+' / 50개 등록 · 캐릭터 '+(haeinUrls.has('portrait')?'등록':'미등록')+' · 청취 확인 '+registered.filter(([id])=>reviews[id]==='ok').length+'개 · 톤 재검토 '+registered.filter(([id])=>reviews[id]==='revise').length+'개';
+    q('haeinProgress').value=registered.length;q('haeinCatalog').replaceChildren();q('haeinPreviewId').replaceChildren();
+    while(q('haeinManual').options.length>1)q('haeinManual').remove(1);
+    for(const [id,event,line] of HAEIN_LINES){
+      const div=document.createElement('p'),ready=haeinUrls.has(id);
+      div.textContent=(ready?'등록 · '+(reviews[id]==='ok'?'확인 완료':reviews[id]==='revise'?'톤 재검토':'미검토'):'미등록')+' | '+id+' · '+line;q('haeinCatalog').appendChild(div);
+      const opt=document.createElement('option');opt.value=id;opt.textContent=id+' · '+line;q('haeinManual').appendChild(opt);if(ready)q('haeinPreviewId').appendChild(opt.cloneNode(true));
+    }
+    if(haeinUrls.has(last)&&HAEIN_MAP[last])q('haeinPreviewId').value=last;
+    q('haeinPreview').disabled=!registered.length;q('haeinStopPreview').disabled=!registered.length;q('haeinBackup').disabled=!haeinUrls.size;updateReview();
+  };
+  const run=async fn=>{
+    if(!live())return;haeinStop();reviewPlayedId=null;clearBackup();const buttons=[...panel.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);
+    q('haeinResult').textContent='파일을 검사하고 있어요.';
+    try{
+      const assets=await fn();if(!live())return;
+      await haeinValidateAssets(assets,(i,n)=>{if(live())q('haeinResult').textContent='파일 검사 '+i+' / '+n});
+      if(!live())return;if(haeinLoading)await haeinLoading.catch(()=>{});await haeinStoreAssets(assets);haeinClearReviews(assets);await haeinRefreshAssets();
+      if(live())q('haeinResult').textContent=assets.length+'개 파일을 검사하고 이 기기에 저장했습니다.';
+    }catch(e){if(live())q('haeinResult').textContent='저장하지 못했어요. '+String(e.message||e)}
+    finally{if(live()){buttons.forEach(b=>b.disabled=false);renderCatalog()}}
+  };
   q('haeinSave').onclick=()=>{preferences.haeinVoice=q('haeinEnabled').checked;preferences.haeinVolume=Number(q('haeinVolume').value);preferences.haeinFrequency=q('haeinFrequency').value;haeinStop();if(savePreferences())q('haeinResult').textContent='해인 설정을 저장했어요.'};
   q('haeinPackImport').onclick=()=>run(async()=>{const f=q('haeinPack').files[0];if(!f||f.size>20*1024*1024)throw Error('20MB 이하의 JSON 팩을 선택하세요.');const pack=JSON.parse(await f.text());if(pack.format!=='taei-haein-v1'||!Array.isArray(pack.assets)||!pack.assets.length||pack.assets.length>51)throw Error('태이 한자 전용 팩이 아니에요.');return pack.assets.map(haeinDecodeAsset)});
   q('haeinFilesImport').onclick=()=>run(async()=>{const files=[...q('haeinFiles').files],manual=q('haeinManual').value;if(!files.length||files.length>50||(manual&&files.length!==1))throw Error('파일 개수와 대사 ID를 확인하세요.');return files.map(f=>{const id=manual||haeinFileId(f.name),mime=haeinInferMime(f);if(!id||!mime||!f.size||f.size>HAEIN_MAX_AUDIO)throw Error('파일명, 형식 또는 크기를 확인하세요: '+f.name);return {id,blob:new Blob([f],{type:mime})}})});
   q('haeinPortraitImport').onclick=()=>run(async()=>{const f=q('haeinPortraitFile').files[0];if(!f||!['image/png','image/webp','image/jpeg'].includes(f.type)||!f.size||f.size>HAEIN_MAX_PORTRAIT)throw Error('2MB 이하의 그림을 선택하세요.');return [{id:'portrait',blob:f}]});
-  q('haeinPreview').onclick=()=>{haeinAutoUnlocked=true;if(typeof activeSpeechStop!=='undefined'&&activeSpeechStop)activeSpeechStop();const id=q('haeinPreviewId').value;if(!haeinPlay(id,true,3))q('haeinResult').textContent='음성 사용 설정을 켜거나 입력칸에서 나온 뒤 다시 눌러 주세요.'};
+  q('haeinPreview').onclick=()=>{
+    haeinAutoUnlocked=true;reviewPlayedId=null;updateReview();if(typeof activeSpeechStop!=='undefined'&&activeSpeechStop)activeSpeechStop();
+    const id=q('haeinPreviewId').value;
+    q('haeinPreviewStatus').textContent='재생을 준비하고 있어요.';
+    if(!haeinPlay(id,true,4,status=>{if(!live()||q('haeinPreviewId').value!==id)return;q('haeinPreviewStatus').textContent=status==='playing'?'해인 음성을 재생하고 있어요.':status==='ended'?'청취를 마쳤어요. 아래에서 확인 결과를 선택하세요.':'재생하지 못했어요. 파일과 브라우저 설정을 확인해 주세요.';if(status==='ended'){reviewPlayedId=id;updateReview()}}))q('haeinPreviewStatus').textContent='등록된 음성을 선택하고 입력칸에서 나온 뒤 다시 눌러 주세요.';
+  };
+  q('haeinStopPreview').onclick=()=>{haeinStop();q('haeinPreviewStatus').textContent='재생을 멈췄어요.'};
+  q('haeinPreviewId').onchange=()=>{haeinStop();reviewPlayedId=null;q('haeinPreviewStatus').textContent='';updateReview()};
+  const mark=state=>{const id=q('haeinPreviewId').value;if(reviewPlayedId!==id)return;if(haeinSetReview(id,state)){renderCatalog();q('haeinResult').textContent=id+' 검토 상태를 저장했어요.'}else q('haeinResult').textContent='검토 상태를 저장하지 못했어요.'};
+  q('haeinReviewOk').onclick=()=>mark('ok');q('haeinReviewRedo').onclick=()=>mark('revise');
+  q('haeinReviewNext').onclick=()=>{const reviews=haeinReadReviews(),next=HAEIN_LINES.find(([id])=>haeinUrls.has(id)&&!reviews[id]);if(!next)return;haeinStop();reviewPlayedId=null;q('haeinPreviewId').value=next[0];q('haeinPreviewStatus').textContent='미리 듣기를 눌러 확인하세요.';updateReview()};
+  q('haeinBackup').onclick=async()=>{
+    if(!live())return;clearBackup();q('haeinBackup').disabled=true;q('haeinResult').textContent='백업 팩을 준비하고 있어요.';
+    try{const pack=await haeinBackupPack(await haeinReadAssets());if(!live())return;backupUrl=URL.createObjectURL(pack.blob);const link=q('haeinBackupLink');link.href=backupUrl;link.download='taei_haein_'+pack.count+'_of_50.json';link.hidden=false;link.textContent='백업 팩 다운로드 ('+pack.count+'/50)';q('haeinResult').textContent='다운로드 링크를 눌러 개인용 팩을 보관하세요.'}
+    catch(e){if(live())q('haeinResult').textContent=String(e.message||e)}finally{if(live())q('haeinBackup').disabled=!haeinUrls.size}
+  };
   renderCatalog();haeinRefreshAssets().then(renderCatalog).catch(()=>{if(live())q('haeinResult').textContent='기기 저장소를 열지 못했어요.'});
 }
 
@@ -2395,12 +2499,12 @@ function homeV4(){
   const cta=s?'이어서 공부하기':doneToday?'더 공부하기':'오늘 공부 시작';
   const mainButton=words.length?'<button class="pri student-start" id="start">'+cta+' <span aria-hidden="true">→</span></button>':'<button class="pri student-start" data-go="bookIdx">한자 다시 보기 →</button>';
   const progress=s?'<div class="student-progress"><span>오늘 학습 '+pct+'%</span><div class="prog"><div style="width:'+pct+'%"></div></div></div>':'<p class="student-sub">'+(doneToday?'오늘 공부를 해냈어요!':words.length?'한 단어씩 차근차근!':'교재를 모두 배웠어요!')+'</p>';
-  const hero=preferences.theme==='character'?'<section class="adventure-hero student-hero"><div class="hero-copy"><h2 class="hero-title"><span>태이 한자</span><span>탐험대</span></h2>'+progress+'</div><img class="hero-art" data-haein-portrait src="icons/haein-placeholder.svg" width="1536" height="1024" alt="한자 탐험 친구들"><div class="student-main-action">'+mainButton+'</div></section>':'<section class="card practiceHero student-hero serious-hero"><div class="hero-copy"><h2>오늘의 한자</h2>'+progress+'</div><div class="student-main-action">'+mainButton+'</div></section>';
+  const hero=preferences.theme==='character'?'<section class="adventure-hero student-hero"><div class="hero-copy"><h2 class="hero-title"><span>태이 한자</span><span>탐험대</span></h2>'+progress+'</div><img class="hero-art" data-haein-portrait src="icons/haein-placeholder.svg" width="1536" height="1024" alt="해인"><div class="student-main-action">'+mainButton+'</div></section>':'<section class="card practiceHero student-hero serious-hero"><div class="hero-copy"><h2>오늘의 한자</h2>'+progress+'</div><div class="student-main-action">'+mainButton+'</div></section>';
   const modes=preferences.studentChoice?'<div class="student-modes" role="group" aria-label="공부 화면 선택"><button class="ghost" data-mode="character" aria-pressed="'+(preferences.theme==='character')+'">캐릭터 모드</button><button class="ghost" data-mode="serious" aria-pressed="'+(preferences.theme==='serious')+'">진지 모드</button></div>':'';
   const wallet=walletSummary();
-  app.innerHTML=hero+homeWordChecklist(words,s,doneToday)+'<button class="pri big sentence-entry" data-go="sentenceHub">🎙 나만의 문장 만들기 <small>+50P</small></button><div class="student-actions"><button class="step" data-go="reviewHub"><span class="student-action-icon hz">復</span><span class="t">복습하기</span></button><button class="step" data-go="studyCheck"><span class="student-action-icon hz">試</span><span class="t">시험 점검</span></button></div><button class="student-wallet ghost" data-go="wallet"><span>오늘 모은 포인트</span><strong><b data-wallet-today>'+wallet.today.toLocaleString()+'</b>P</strong></button>'+modes+'<details class="student-more"><summary>다른 기능</summary><div class="student-actions"><button class="ghost" data-go="bookIdx">책 속 한자 찾기</button><button class="ghost" data-go="record">나의 성장 기록</button>'+(doneToday?'<button class="ghost" id="rep">학습 리포트 공유</button>':'')+'</div></details><p class="muted app-version">V4.5 · '+esc(activeBook.title)+'</p>';
+  app.innerHTML=hero+homeWordChecklist(words,s,doneToday)+'<button class="pri big sentence-entry" data-go="sentenceHub">🎙 나만의 문장 만들기 <small>+50P</small></button><div class="student-actions"><button class="step" data-go="reviewHub"><span class="student-action-icon hz">復</span><span class="t">복습하기</span></button><button class="step" data-go="studyCheck"><span class="student-action-icon hz">試</span><span class="t">시험 점검</span></button></div><button class="student-wallet ghost" data-go="wallet"><span>오늘 모은 포인트</span><strong><b data-wallet-today>'+wallet.today.toLocaleString()+'</b>P</strong></button>'+modes+'<details class="student-more"><summary>다른 기능</summary><div class="student-actions"><button class="ghost" data-go="bookIdx">책 속 한자 찾기</button><button class="ghost" data-go="record">나의 성장 기록</button>'+(doneToday?'<button class="ghost" id="rep">학습 리포트 공유</button>':'')+'</div></details><p class="muted app-version">V4.6 · '+esc(activeBook.title)+'</p>';
   app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{preferences.theme=b.dataset.mode;if(savePreferences())homeV4()});
-  if(!haeinNoticeApproved())haeinSay(s?'resume':'home',{force:true,textOnly:true});
+  if(!haeinNoticeApproved())haeinSay(s?'resume':'home',{force:true,textOnly:!haeinAutoUnlocked});
   if($('#start'))$('#start').onclick=()=>{haeinSay(s?'resume':'start',{force:true});return s?daily():startDay()};if($('#rep'))$('#rep').onclick=()=>sendReport(today());bindNavigation();
 }
 /* V4.3: date-based review, no extra cash points; each book keeps its own review log. */
@@ -2579,7 +2683,7 @@ applyPreferences();
 let curView='home';
 haeinInit();
 function go(v){
-  haeinStop();if(haeinBar)haeinBar.hidden=true;
+  haeinStop();haeinLastEvent='';haeinViewAt=0;if(haeinBar)haeinBar.hidden=true;
   window.scrollTo(0,0);
   disposeLesson();
   if(v!=='parent')parentOK=false;
