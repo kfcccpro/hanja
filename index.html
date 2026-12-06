@@ -403,6 +403,10 @@ body[data-theme="character"] .student-hero .student-start{background:#ffe74a;col
 .student-more{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}.student-more summary{cursor:pointer;color:var(--sub);font-size:15px}.student-more .student-actions{margin:12px 0}
 .strictWriteDemo{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:inherit;overflow:hidden}.strictWriteDemo[hidden]{display:none!important}.strictWriteDemo .strokeLesson{gap:4px}.strictWriteDemo .strokeStatus{color:#444;font-size:12px}.strictWriteDemo .strokePause{min-height:34px;font-size:12px;padding:3px 12px}
 @media(max-width:550px){body[data-theme="character"] .student-hero{padding:16px;gap:8px}.student-hero .student-start,body[data-theme="character"] .student-hero .student-start{min-height:68px;font-size:24px}.student-actions{gap:10px;margin:16px 0}.student-actions .step{min-height:96px}.student-hero .hero-art{max-height:155px}}
+
+.speech-tools{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px}.speech-button{font-size:17px;min-height:48px}.speech-status{font-size:13px;color:var(--sub)}
+.sentence-bit.speaking{background:#ffe74a!important;color:#202024!important;border-radius:5px;box-shadow:0 0 0 3px #ffe74a;transition:background .12s}
+.sentence-bit.speaking mark{background:#ffe74a;color:#202024}.interest-control{display:flex;align-items:center;justify-content:center;gap:10px}.interest-control select{font-size:18px;padding:10px 12px;min-height:48px;max-width:100%;border-radius:12px}
 </style>
 </head>
 <body data-theme="character">
@@ -1903,11 +1907,14 @@ function stepWriteV4(card,{c},next){
 const PREF_KEY='hanja_app_v4_preferences', WALLET_KEY='hanja_app_v4_wallet';
 const REWARD_LABELS={observe:'획순 관찰',write:'획순 6번 쓰기',meaning:'글자 뜻·소리',word:'단어 이해',quiz:'누적 쪽지 완료',complete:'하루 학습 완주'};
 const REWARD_VALUES={observe:10,write:50,meaning:15,word:20,quiz:20,complete:50};
-let preferences={theme:'character',defaultTheme:'character',studentChoice:true,motion:'normal',favorite:'흔한남매'};
+let preferences={theme:'character',defaultTheme:'character',studentChoice:true,motion:'normal',favorite:'흔한남매',interest:'star',speech:true,speechRate:0.9};
 try{Object.assign(preferences,JSON.parse(localStorage.getItem(PREF_KEY)||'{}'))}catch(_){}
 if(!['character','serious'].includes(preferences.theme))preferences.theme='character';
 if(!['character','serious'].includes(preferences.defaultTheme))preferences.defaultTheme='character';
 preferences.favorite=String(preferences.favorite||'').trim().slice(0,24);
+if(!['life','game','sport','food','school','star'].includes(preferences.interest))preferences.interest='star';
+preferences.speech=preferences.speech!==false;
+preferences.speechRate=Math.min(1.15,Math.max(.7,Number(preferences.speechRate)||.9));
 function applyPreferences(){
   document.body.dataset.theme=preferences.theme;
   document.body.dataset.motion=preferences.motion==='reduce'?'reduce':'normal';
@@ -1942,6 +1949,47 @@ function walletHTML(){const w=walletSummary();return `<section class="wallet-bar
 function disposeLesson(){document.querySelectorAll('#stepCard,#bookLearnCard').forEach(c=>{if(c._cleanup){c._cleanup();c._cleanup=null}})}
 function resetCard(card,html){if(card._cleanup){card._cleanup();card._cleanup=null}card.innerHTML=html}
 function motionReduced(){return preferences.motion==='reduce'||matchMedia('(prefers-reduced-motion: reduce)').matches}
+/* V4.2: TTS uses OS voices. Phrase-level start is the fallback when word-boundary events are unavailable. */
+function speechChunks(bits,max=3){
+  const out=[];let words=[],indices=[];
+  bits.forEach((bit,i)=>{words.push(bit);indices.push(i);if(words.length>=max||/[.!?。！？]$/.test(bit)||i===bits.length-1){out.push({text:words.join(' '),indices:indices.slice(),offsets:words.map((_,n)=>words.slice(0,n).join(' ').length+(n?1:0))});words=[];indices=[]}});
+  return out;
+}
+let activeSpeechStop=null;
+function attachSpeech(host,bits,spans,revealAll){
+  if(!preferences.speech||!bits.length)return ()=>{};
+  const bar=document.createElement('div');bar.className='speech-tools';
+  const play=document.createElement('button');play.type='button';play.className='ghost speech-button';play.textContent='▶ 문장 듣기';
+  const msg=document.createElement('span');msg.className='speech-status';msg.setAttribute('role','status');bar.append(play,msg);host.after(bar);
+  if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance!=='function'){play.disabled=true;msg.textContent='이 브라우저는 음성 듣기를 지원하지 않아요.';return ()=>{}}
+  const synth=window.speechSynthesis;let playing=false,run=0,watchdog=0,utterances=[];
+  const clear=()=>spans.forEach(x=>x.classList.remove('speaking'));
+  const highlight=ids=>{clear();ids.forEach(i=>{if(spans[i])spans[i].classList.add('speaking')})};
+  const stop=()=>{run++;clearTimeout(watchdog);if(playing){playing=false;try{synth.cancel()}catch(_){}}utterances=[];clear();play.textContent='▶ 문장 듣기';if(activeSpeechStop===stop)activeSpeechStop=null};
+  const end=message=>{stop();msg.textContent=message||''};
+  play.onclick=()=>{
+    if(playing)return end('');if(activeSpeechStop)activeSpeechStop();
+    revealAll();const chunks=speechChunks(bits);if(!chunks.length)return;
+    let voices=[];try{voices=synth.getVoices()}catch(_){}
+    const voice=voices.find(v=>/^ko(?:-|_|$)/i.test(v.lang)&&v.localService)||voices.find(v=>/^ko(?:-|_|$)/i.test(v.lang));
+    if(voices.length&&!voice){msg.textContent='한국어 음성을 기기 설정에서 추가해 주세요.';return}
+    const token=++run;playing=true;activeSpeechStop=stop;play.textContent='■ 듣기 멈추기';msg.textContent='천천히 읽어 줄게요.';
+    const valid=()=>playing&&token===run&&alive(host)&&!document.hidden;
+    utterances=chunks.map((ch,i)=>{
+      const u=new SpeechSynthesisUtterance(ch.text);u.lang='ko-KR';u.rate=preferences.speechRate;u.pitch=1;if(voice)u.voice=voice;
+      u.onstart=()=>{if(valid())highlight(ch.indices)};
+      u.onboundary=e=>{if(!valid()||!Number.isFinite(e.charIndex))return;let n=0;for(let j=0;j<ch.offsets.length;j++)if(ch.offsets[j]<=e.charIndex)n=j;highlight([ch.indices[n]])};
+      u.onend=()=>{if(valid()&&i===chunks.length-1)end('다 읽었어요.')};
+      u.onerror=()=>{if(valid())end('음성을 읽지 못했어요. 기기의 한국어 음성 설정을 확인해 주세요.')};
+      return u;
+    });
+    watchdog=setTimeout(()=>{if(playing&&token===run)end('음성 연결이 지연됐어요. 다시 눌러 주세요.')},Math.max(30000,bits.length*3500));
+    try{utterances.forEach(u=>synth.speak(u))}catch(_){end('이 기기에서 음성을 재생하지 못했어요.')}
+  };
+  const visibility=()=>{if(document.hidden&&playing)end('')};document.addEventListener('visibilitychange',visibility);
+  return ()=>{stop();document.removeEventListener('visibilitychange',visibility);bar.remove()};
+}
+
 /* One word at a time, pause while the learner is away, and provide a fast reveal. */
 function revealText(host,text,{highlight='',onDone=()=>{},delay=260}={}){
   const bits=String(text||'').split(/\s+/).filter(Boolean),spans=[];host.replaceChildren();
@@ -1953,10 +2001,118 @@ function revealText(host,text,{highlight='',onDone=()=>{},delay=260}={}){
   const finish=()=>{if(done||stopped)return;done=true;clearTimeout(timer);spans.forEach(x=>x.hidden=false);onDone()};
   const tick=()=>{if(stopped||!alive(host))return;if(document.hidden||(curView==='daily'&&wasAway)){timer=setTimeout(tick,200);return}if(i<spans.length)spans[i++].hidden=false;if(i>=spans.length)finish();else timer=setTimeout(tick,delay)};
   if(motionReduced())finish();else tick();
-  return {finish,stop:()=>{stopped=true;clearTimeout(timer)}};
+  const stopSpeech=attachSpeech(host,bits,spans,finish);
+  return {finish,stop:()=>{stopped=true;clearTimeout(timer);stopSpeech()}};
 }
 function kidChar(c){return KID_CHARS[c.ch]||{plain:c.hun+'라는 뜻으로 쓰여요.',word:c.read,hanja:c.word,example:c.sent||''}}
 function kidWord(w){return KID_WORDS[w.word]||{plain:w.mean,example:w.sent||'',star:'',question:'이 단어의 뜻을 골라요.',choices:[w.mean,'물건의 크기를 재는 일','서로 떨어진 거리'],answer:0}}
+/* A checked set of extra usage sentences. Themes not available for a word are not fabricated. */
+const INTEREST_LABELS={life:'생활',game:'게임',sport:'운동',food:'음식',school:'학교',star:'스타'};
+const TOPIC_EXAMPLES={
+'加工':{food:'우유를 가공해서 치즈를 만들어요.',game:'게임 속 광석을 가공해 검을 만들어요.',school:'미술 시간에 나무를 가공해 연필꽂이를 만들어요.'},
+'可能':{game:'연습하면 어려운 게임 미션도 성공하는 것이 가능해요.',sport:'연습하면 줄넘기 100번도 가능해요.',school:'친구와 힘을 합치면 오늘 안에 작품을 완성하는 것도 가능해요.'},
+'角度':{game:'게임 속 카메라의 각도를 돌리니 숨은 문이 보여요.',sport:'공을 차는 각도를 바꾸니 골문 쪽으로 날아가요.',school:'각도기로 삼각형의 각도를 재요.'},
+'感性':{school:'그림과 동시를 보며 감성을 키워요.',game:'게임 속 음악과 이야기가 마음을 울리며 감성을 자극해요.'},
+'結實':{sport:'매일 달린 노력의 결실로 완주했어요.',school:'열심히 준비한 발표에서 노력의 결실을 맺었어요.',food:'봄에 핀 꽃이 가을에 사과로 결실을 맺었어요.'},
+'決定':{food:'가족과 상의해 저녁 메뉴를 비빔밥으로 결정했어요.',game:'팀에서 어떤 캐릭터를 쓸지 결정했어요.',sport:'가위바위보로 먼저 공을 받을 팀을 결정했어요.'},
+'敬愛':{school:'우리를 정성껏 가르치는 선생님을 경애하는 마음을 담아 편지를 썼어요.'},
+'輕重':{sport:'운동 기구를 옮길 때 무게의 경중을 살펴요.',school:'과제의 중요도를 비교하며 일의 경중을 따져요.'},
+'苦待':{game:'좋아하는 게임의 새 이야기가 나오는 날을 고대해요.',sport:'응원하는 팀의 결승전을 고대해요.',school:'현장 체험 학습을 손꼽아 고대해요.'},
+'告知':{school:'학교는 안내문으로 운동회 일정을 고지했어요.',game:'게임 운영자는 새 규칙을 공지 글로 고지했어요.'},
+'曲直':{school:'미술 시간에 선의 곡직, 즉 굽음과 곧음을 살펴 그림을 그려요.'},
+'功勞':{sport:'수비를 잘한 친구도 승리에 큰 공로가 있어요.',school:'학급 공연을 준비한 친구들의 공로를 인정해요.'},
+'公園':{sport:'공원에서 가족과 배드민턴을 쳐요.',school:'학교 옆 공원에서 자연 관찰을 했어요.'},
+'過失':{sport:'공을 던지다 친구의 물통을 깨뜨린 과실을 인정하고 사과했어요.',school:'실험 도구를 조심하지 않아 망가뜨린 과실을 인정했어요.'},
+'敎材':{school:'수학 시간에 자와 교과서를 교재로 사용해요.',sport:'수영의 기본 자세를 설명하는 교재를 보며 배워요.'},
+'郡界':{school:'사회 시간에 지도에서 두 군 사이의 군계를 찾아 색칠했어요.'},
+'貴族':{game:'역사 배경 게임에서 왕과 귀족이 사는 성을 구경해요.',school:'역사 시간에 옛날 귀족의 생활을 배웠어요.'},
+'根本':{sport:'운동 실력을 키우는 근본은 기본 자세를 연습하는 것이에요.',school:'수학의 근본이 되는 덧셈부터 다시 배워요.'},
+'吉凶':{school:'옛사람들은 새해의 길흉을 알아보려 했다는 이야기를 배웠어요.',game:'옛날을 배경으로 한 게임 속 인물이 길흉을 점치는 장면이 나와요.'},
+'道路':{school:'등굣길에 도로를 건널 때 신호를 지켜요.',sport:'자전거를 탈 때는 도로에서 교통 규칙을 지켜요.'},
+'圖畫':{school:'미술 시간에 도화, 즉 그림 그리기를 배워요.'},
+'同窓':{school:'우리 학교를 졸업한 부모님 두 분은 같은 학교 동창이에요.'},
+'落第':{school:'옛날 시험에 합격하지 못하면 낙제라고 불렀어요.'},
+'良藥':{food:'약은 사탕이 아니에요. 몸에 맞는 양약도 어른의 안내에 따라 먹어요.',school:'옛이야기에서 병을 고치는 좋은 약을 양약이라고 불렀어요.'},
+'歷史':{school:'역사 시간에 옛날 사람들의 생활을 배워요.',sport:'야구의 역사를 읽으니 처음 생겼을 때가 궁금해졌어요.',game:'역사 속 도시를 배경으로 만든 게임을 해요.'},
+'例問':{school:'선생님이 시험과 비슷한 예문을 한 문제 보여 주셨어요.'},
+'禮式':{school:'예식장에서는 결혼 예식을 올린다는 것을 배웠어요.'},
+'流速':{school:'과학 시간에 물에 띄운 물체로 물의 유속을 살펴요.',sport:'강에서 물의 유속이 빠르면 안전을 위해 물놀이를 하지 않아요.'},
+'李花':{school:'식물 관찰 시간에 이화, 즉 자두나무의 꽃을 그림으로 그려요.'},
+'亡者':{school:'역사 이야기에서 망자를 기리는 옛날 풍습을 배웠어요.'},
+'賣買':{game:'모의 상점 게임에서 물건을 매매하는 활동을 해요.',school:'시장 놀이에서 물건을 사고파는 매매를 배워요.'},
+'文章':{school:'그림일기에 오늘 있었던 일을 한 문장으로 써요.',game:'게임 규칙을 쉬운 문장으로 적어요.'},
+'美德':{school:'친구를 배려하는 것은 좋은 미덕이에요.',sport:'진 팀을 존중하고 악수하는 것은 스포츠의 미덕이에요.'},
+'朴直':{school:'꾸밈없이 정직하게 말하는 사람을 박직하다고 표현해요.'},
+'反省':{school:'친구에게 심한 말을 한 일을 반성하고 사과했어요.',sport:'반칙한 일을 반성하고 다음 경기에서는 규칙을 지켜요.'},
+'法典':{school:'역사 시간에 옛 나라가 만든 법전을 살펴요.',game:'역사 게임 속 나라의 규칙을 적은 법전을 발견했어요.'},
+'病院':{sport:'운동하다 다치면 보호자와 병원에 가요.',school:'학교에서 몸이 많이 아프면 보호자와 병원에 가요.'},
+'兵卒':{school:'역사책에서 옛 군대의 병졸이 어떤 일을 했는지 배워요.',game:'옛날 성을 배경으로 한 이야기 게임에 병졸이 등장해요.'},
+'奉仕':{school:'친구들과 학교 주변을 깨끗하게 하는 봉사 활동을 했어요.',sport:'운동장 정리 봉사에 함께 참여해요.'},
+'冰雪':{sport:'빙설 위에서 하는 겨울 스포츠에는 특별한 장비가 필요해요.',school:'극지방에는 빙설, 즉 얼음과 눈이 많다는 것을 배워요.'},
+'思考':{game:'퍼즐을 풀 때 여러 방법을 사고해 봐요.',school:'문제의 답을 찾으려고 깊이 사고해요.'},
+'使臣':{school:'역사 시간에 임금의 명령을 받고 외국에 간 사신 이야기를 배워요.',game:'옛 나라를 배경으로 한 이야기 속 사신이 다른 나라를 방문해요.'},
+'算數':{school:'산수 시간에는 수와 기본 계산을 배워요.',game:'산수 퀴즈 게임에서 곱셈 문제를 풀어요.'},
+'相對':{sport:'테니스 경기에서 상대 선수와 인사해요.',game:'게임에서 상대 팀과 규칙을 지키며 겨뤄요.'},
+'書堂':{school:'옛날 서당에서 아이들이 글을 배웠어요.'},
+'洗禮':{school:'문화 수업에서 기독교의 세례라는 의식을 배웠어요.'},
+'消化':{food:'밥을 먹으면 몸속에서 음식이 소화돼요.',school:'과학 시간에 음식이 소화되는 과정을 배워요.'},
+'宿題':{school:'오늘의 수학 숙제를 먼저 끝냈어요.',game:'게임을 하기 전에 숙제를 마쳤어요.'},
+'順番':{game:'보드게임에서는 순번을 기다렸다가 주사위를 굴려요.',sport:'체육 시간에 순번대로 공을 던져요.',food:'급식실에서는 순번대로 음식을 받아요.'},
+'勝戰':{game:'역사 전략 게임에서 우리 편이 승전했어요.',school:'역사책에서 싸움에 이긴 일을 승전이라고 배웠어요.'},
+'始初':{school:'이 학교의 시초는 작은 교실이었다고 배웠어요.',game:'좋아하는 게임 시리즈의 시초는 아주 단순한 게임이었어요.'},
+'植樹':{school:'식목일에 학교에서 식수 활동을 했어요.',game:'마을 만들기 게임에서 나무를 심는 식수 활동을 해요.'},
+'信號':{sport:'출발 신호가 울리면 달리기를 시작해요.',school:'초록불 신호를 확인하고 횡단보도를 건너요.',game:'팀원이 보낸 신호에 맞춰 함께 움직여요.'},
+'兒童':{school:'어린이 도서관에서 아동 도서를 빌렸어요.',sport:'체육관에 아동 수영 교실이 있어요.'},
+'野球':{sport:'야구 경기에서 공을 치고 1루로 달려요.',game:'야구 게임에서 타자와 투수를 바꿔 가며 해요.'},
+'藥品':{school:'과학실 약품은 선생님의 안내 없이 만지지 않아요.'},
+'洋服':{school:'교장 선생님이 졸업식에서 양복을 입으셨어요.',game:'옷 입히기 게임에서 캐릭터에게 양복을 골라 줘요.'},
+'漁業':{school:'사회 시간에 바다에서 물고기를 잡는 어업을 배워요.',food:'우리가 먹는 생선은 어업으로 얻기도 해요.'},
+'億萬':{school:'억만은 아주 많은 수를 표현할 때 쓰는 말이에요.',game:'상상 속 우주 게임에서 억만 개의 별을 여행하는 이야기가 나와요.'},
+'如前':{sport:'작년에 연습한 기본 자세는 올해도 여전해요.',school:'방학이 끝나도 친구의 밝은 웃음은 여전해요.'},
+'勇氣':{sport:'처음 수영장에 들어갈 때 용기를 냈어요.',school:'친구 앞에서 발표할 용기를 냈어요.'},
+'運動':{sport:'줄넘기는 몸을 움직이는 좋은 운동이에요.',school:'쉬는 시간에 가볍게 운동해요.'},
+'雲集':{sport:'결승전을 보려고 관중들이 경기장에 운집했어요.',school:'축제를 보려고 학생들이 강당에 운집했어요.'},
+'由來':{school:'우리 동네 이름의 유래를 조사했어요.',food:'김밥이라는 음식의 유래를 찾아봤어요.'},
+'飮食':{food:'따뜻한 국과 밥은 내가 좋아하는 음식이에요.',school:'급식 시간에는 골고루 음식을 먹어요.'},
+'醫術':{school:'의사가 병을 고치는 기술을 의술이라고 배웠어요.',game:'이야기 속 의사가 의술로 다친 인물을 치료해요.'},
+'以北':{school:'지도에서 서울 이북의 지역을 찾아요.'},
+'因果':{school:'과학 시간에 씨앗에 물을 주는 원인과 싹이 트는 결과의 인과 관계를 살펴요.',game:'버튼을 눌러 문이 열리는 인과 관계를 알아차렸어요.'},
+'自然':{school:'숲의 자연을 관찰하고 그림으로 기록해요.',sport:'자연 속 산책로를 걸으며 운동해요.'},
+'昨年':{school:'작년에는 3학년이었고 올해는 4학년이에요.',sport:'작년보다 올해 달리기 기록이 좋아졌어요.'},
+'再發':{school:'같은 문제가 재발하지 않도록 학급 규칙을 지켜요.',sport:'부상이 재발하지 않도록 충분히 쉬고 보호자와 상의해요.'},
+'赤字':{game:'상점 운영 게임에서 번 돈보다 쓴 돈이 많아 적자가 났어요.',school:'모의 장터에서 적자가 무엇인지 계산해 봤어요.'},
+'的中':{sport:'화살이 과녁에 적중했어요.',game:'공을 조준해 목표물에 적중시켰어요.'},
+'展示':{school:'미술 작품을 복도에 전시했어요.',game:'꾸민 게임 속 방에 수집한 그림을 전시해요.'},
+'庭園':{school:'학교에서 가꾸는 정원의 꽃을 관찰해요.',game:'마을 만들기 게임에서 꽃이 핀 정원을 꾸며요.'},
+'祖孫':{school:'할아버지와 손자가 함께 나온 사진에서 조손의 관계를 배워요.'},
+'主客':{school:'발표에서는 가장 중요한 내용과 덧붙이는 내용의 주객이 바뀌지 않게 해요.',game:'이야기 속 집주인과 찾아온 손님이 주객이에요.'},
+'注油':{school:'자동차에 연료를 넣는 일을 주유라고 배웠어요.',game:'자동차 게임에서 연료가 부족해 주유소에 들러요.'},
+'止血':{school:'보건 시간에 피가 날 때 어른에게 도움을 요청하고 지혈하는 방법을 배워요.',sport:'운동 중 피가 나면 코치에게 알려 지혈을 도와달라고 해요.'},
+'參席':{school:'가족과 학교 발표회에 참석했어요.',sport:'팀 친구들과 시상식에 참석했어요.'},
+'責任':{school:'내가 맡은 교실 정리는 책임지고 끝내요.',game:'팀 게임에서 내가 맡은 역할에 책임을 다해요.'},
+'清州':{school:'사회 시간에 충청북도 청주를 지도에서 찾아요.'},
+'體溫':{school:'보건 선생님이 체온을 재 주셨어요.',sport:'운동한 뒤 체온이 올라 몸이 따뜻해졌어요.'},
+'草綠':{school:'미술 시간에 초록 물감으로 풀밭을 칠했어요.',game:'캐릭터에게 초록색 모자를 씌워요.',food:'오이 껍질은 초록빛을 띠어요.'},
+'充電':{game:'게임을 하기 전에 태블릿을 충전해요.',school:'수업에 쓸 태블릿을 충전해 두었어요.'},
+'太陽':{school:'과학 시간에 태양이 태양계의 중심인 별이라고 배웠어요.',sport:'태양이 강하게 비치는 날에는 그늘에서 쉬어요.'},
+'特級':{game:'게임 속 상점에 특급 장비가 등장했어요.',school:'책에서 특급 열차가 무엇인지 알아봤어요.'},
+'表紙':{school:'좋아하는 책의 표지를 직접 꾸며요.',game:'게임 안내 책자의 표지를 디자인해요.'},
+'品格':{sport:'상대 팀을 존중하는 행동에서 선수의 품격이 드러나요.',school:'친구에게 예의 있게 대하는 태도에서 품격이 드러나요.'},
+'風習':{school:'설날에 세배하는 풍습을 배웠어요.',food:'명절에 떡국을 먹는 풍습이 있어요.'},
+'必要':{food:'김밥을 만들려면 김과 밥이 필요해요.',game:'문을 열려면 열쇠가 필요해요.',sport:'야구를 하려면 공과 글러브가 필요해요.'},
+'幸福':{school:'친구와 사이좋게 지낼 때 행복을 느껴요.',food:'가족과 맛있는 음식을 나눠 먹을 때 행복해요.'},
+'現在':{school:'현재 시각은 오전 열 시예요.',game:'현재 게임의 진행 상황을 확인해요.',sport:'현재 우리 팀은 두 점 앞서 있어요.'},
+'黃河':{school:'세계 지도를 보며 중국의 황하를 찾아요.'},
+'訓長':{school:'옛날 서당의 훈장은 아이들에게 글을 가르쳤어요.'},
+'黑白':{school:'미술 시간에 흑백 사진을 보고 밝고 어두운 부분을 찾아요.',game:'게임 속 퍼즐의 흑백 칸을 맞춰요.'}
+};
+function interestExamples(w,d,favorite){
+  const result={life:d.example||w.sent||d.plain};
+  for(const [theme,example] of Object.entries(TOPIC_EXAMPLES[w.word]||{}))if(example)result[theme]=example;
+  if(d.star)result.star=starExample(d.star,favorite||'좋아하는 가수');
+  return result;
+}
+
 function starExample(template,name){
   const last=name.trim().codePointAt(name.trim().length-1),jong=last>=0xac00&&last<=0xd7a3?(last-0xac00)%28:0;
   return template.replace(/\{star\}(와|과|을|를|은|는|이|가)?/g,(_,josa)=>name+(josa?({와:jong?'과':'와',과:jong?'과':'와',을:jong?'을':'를',를:jong?'을':'를',은:jong?'은':'는',는:jong?'은':'는',이:jong?'이':'가',가:jong?'이':'가'}[josa]):''));
@@ -1981,7 +2137,7 @@ function homeV4(){
   const hero=preferences.theme==='character'?'<section class="adventure-hero student-hero"><div class="hero-copy"><h2 class="hero-title"><span>장원 한자</span><span>탐험대</span></h2>'+progress+'</div><img class="hero-art" src="icons/character-duo.png" width="1536" height="1024" alt="한자 탐험 친구들"><div class="student-main-action">'+mainButton+'</div></section>':'<section class="card practiceHero student-hero serious-hero"><div class="hero-copy"><h2>오늘의 한자</h2>'+progress+'</div><div class="student-main-action">'+mainButton+'</div></section>';
   const modes=preferences.studentChoice?'<div class="student-modes" role="group" aria-label="공부 화면 선택"><button class="ghost" data-mode="character" aria-pressed="'+(preferences.theme==='character')+'">캐릭터 모드</button><button class="ghost" data-mode="serious" aria-pressed="'+(preferences.theme==='serious')+'">진지 모드</button></div>':'';
   const wallet=walletSummary();
-  app.innerHTML=hero+'<div class="student-actions"><button class="step" data-go="recall"><span class="student-action-icon hz">復</span><span class="t">복습하기</span></button><button class="step" data-go="studyCheck"><span class="student-action-icon hz">試</span><span class="t">시험 점검</span></button></div><button class="student-wallet ghost" data-go="wallet"><span>오늘 모은 포인트</span><strong><b data-wallet-today>'+wallet.today.toLocaleString()+'</b>P</strong></button>'+modes+'<details class="student-more"><summary>다른 기능</summary><div class="student-actions"><button class="ghost" data-go="bookIdx">책 속 한자 찾기</button><button class="ghost" data-go="record">나의 성장 기록</button>'+(doneToday?'<button class="ghost" id="rep">학습 리포트 공유</button>':'')+'</div></details><p class="muted app-version">V4.1 · '+esc(activeBook.title)+'</p>';
+  app.innerHTML=hero+'<div class="student-actions"><button class="step" data-go="recall"><span class="student-action-icon hz">復</span><span class="t">복습하기</span></button><button class="step" data-go="studyCheck"><span class="student-action-icon hz">試</span><span class="t">시험 점검</span></button></div><button class="student-wallet ghost" data-go="wallet"><span>오늘 모은 포인트</span><strong><b data-wallet-today>'+wallet.today.toLocaleString()+'</b>P</strong></button>'+modes+'<details class="student-more"><summary>다른 기능</summary><div class="student-actions"><button class="ghost" data-go="bookIdx">책 속 한자 찾기</button><button class="ghost" data-go="record">나의 성장 기록</button>'+(doneToday?'<button class="ghost" id="rep">학습 리포트 공유</button>':'')+'</div></details><p class="muted app-version">V4.2 · '+esc(activeBook.title)+'</p>';
   app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{preferences.theme=b.dataset.mode;if(savePreferences())homeV4()});
   if($('#start'))$('#start').onclick=()=>s?daily():startDay();if($('#rep'))$('#rep').onclick=()=>sendReport(today());bindNavigation();
 }
@@ -2027,7 +2183,7 @@ function charStory(card,c,onDone,finishLabel='뜻과 소리 떠올리기'){
 function stepHEV4(card,{c},next){charStory(card,c,()=>{resetCard(card,'');stepHE(card,{c},()=>{if(earnPoints('meaning',c.id,15)!==null)next();else{const b=document.createElement('button');b.className='pri big';b.textContent='포인트 저장 후 이어서';b.onclick=()=>{if(earnPoints('meaning',c.id,15)!==null)next()};card.appendChild(b)}})})}
 function stepWordV4(card,{w},next,finishLabel='누적 쪽지 풀기'){
   w=WL.find(x=>x.word===w.word)||w;
-  const d=kidWord(w);let phase=0,settled=false;
+  const d=kidWord(w);let phase=0,settled=false,theme=preferences.interest;const available=interestExamples(w,d,preferences.favorite);if(!Object.prototype.hasOwnProperty.call(available,theme))theme=available.star?'star':'life';
   const render=()=>{
     resetCard(card,rewardHeader('단어 미션 · '+(phase+1)+'/4','word')+'<div class="microProgress">'+[0,1,2,3].map(n=>'<i class="'+(n<=phase?'on':'')+'"></i>').join('')+'</div><div class="microContent" id="wordContent"></div><div class="row story-controls"><button class="ghost" id="wordAll">한눈에 보기</button><button class="pri" id="wordGo">다음 이야기</button></div>');
     const area=card.querySelector('#wordContent'),btn=card.querySelector('#wordGo'),all=card.querySelector('#wordAll');btn.disabled=true;
@@ -2040,8 +2196,9 @@ function stepWordV4(card,{w},next,finishLabel='누적 쪽지 풀기'){
       area.innerHTML='<h2>두 글자가 만나면?</h2><div class="word-combine">'+charsOf(w).map((c,i)=>'<span class="char-token kid-reveal pop" style="animation-delay:'+i*.4+'s">'+esc(c.ch)+'<small>'+esc(c.hun)+' '+esc(c.eum)+'</small></span>').join('<span class="plus">+</span>')+'</div><div class="kid-word kid-reveal ink">'+esc(w.read)+'</div><div class="kid-card"><p id="wordSentence"></p></div>';text=d.plain;
     }else if(phase===1){area.innerHTML='<h2>우리 생활에서 써 봐요</h2><div class="kid-word">'+esc(w.read)+'</div><div class="story-panel"><span class="story-tag">쉬운 예문</span><p id="wordSentence"></p></div>';text=d.example;
     }else{
-      const star=preferences.favorite||'좋아하는 가수';text=d.star?starExample(d.star,star):d.example;
-      area.innerHTML='<h2>스타와 상상해 봐요</h2><div class="kid-word">'+esc(w.read)+'</div><div class="story-panel star"><span class="story-tag">상상 예문 · '+esc(star)+'</span><p id="wordSentence"></p><small class="muted">낱말을 이해하려고 만든 상상 속 장면이에요.</small></div><details class="original-example"><summary>교재의 뜻·예문도 보기</summary><p>'+esc(w.mean)+'</p><p>'+esc(w.sent)+'</p></details>';
+      text=available[theme];
+      area.innerHTML='<h2>좋아하는 이야기로 만나기</h2><div class="kid-word">'+esc(w.read)+'</div><div class="interest-control"><label for="interestPick">관심사</label><select id="interestPick">'+Object.keys(INTEREST_LABELS).filter(key=>Object.prototype.hasOwnProperty.call(available,key)).map(key=>'<option value="'+key+'" '+(key===theme?'selected':'')+'>'+INTEREST_LABELS[key]+'</option>').join('')+'</select></div><div class="story-panel '+(theme==='star'?'star':'')+'"><span class="story-tag">'+(theme==='star'?'상상 예문 · '+esc(preferences.favorite||'좋아하는 가수'):esc(INTEREST_LABELS[theme])+' 예문')+'</span><p id="wordSentence"></p>'+(theme==='star'?'<small class="muted">낱말을 이해하려고 만든 상상 속 장면이에요.</small>':'')+'</div><details class="original-example"><summary>교재의 뜻·예문도 보기</summary><p>'+esc(w.mean)+'</p><p>'+esc(w.sent)+'</p></details>';
+      area.querySelector('#interestPick').onchange=e=>{theme=e.target.value;render()};
     }
     let r=null,timer=0,cancelled=false;
     const reveal=()=>{if(cancelled)return;r=revealText(area.querySelector('#wordSentence'),text,{highlight,onDone:()=>btn.disabled=false})};
@@ -2078,9 +2235,9 @@ function parentWallet(v){
   v.querySelector('#recordPayment').onclick=()=>{const amount=Number(v.querySelector('#paidAmount').value),latest=readWallet();if(!Number.isInteger(amount)||amount<=0||amount>walletSummary(latest).balance)return toast('잔액 안에서 1원 이상 정수로 입력해 주세요.');if(!confirm('이미 지급한 '+amount.toLocaleString()+'원을 기록하고 포인트 잔액에서 뺄까요?'))return;latest.payouts.push({date:today(),amount,id:Date.now().toString(36)});try{localStorage.setItem(WALLET_KEY,JSON.stringify(latest));parentWallet(v);toast('지급 기록을 저장했어요.')}catch(_){toast('지급 기록을 저장하지 못했어요.')}};
 }
 function addLearningPreferences(v){
-  const panel=document.createElement('div');panel.className='preference-panel';panel.innerHTML='<h3>아이에게 맞는 공부 화면</h3><div class="parent-choice"><label>기본 모드 <select id="defaultMode"><option value="character">캐릭터 모드</option><option value="serious">진지 모드</option></select></label><label><input id="studentChoice" type="checkbox" style="width:auto"> 첫 화면에서 학생이 모드 선택</label></div><p class="muted">기본값을 저장하면 현재 화면에도 적용돼요. 그 뒤 학생이 고른 모드는 이 기기에 기억됩니다.</p><div class="parent-choice"><label>움직임 <select id="motionMode"><option value="normal">보통 · 순서대로 등장</option><option value="reduce">최소 · 바로 표시</option></select></label></div><label for="favoriteStar">아이가 좋아하는 연예인·캐릭터</label><div class="parent-choice"><input id="favoriteStar" maxlength="24" placeholder="예: 흔한남매, 아이유" style="width:280px"><button class="pri" id="saveLearningPrefs">화면·예문 설정 저장</button></div><p class="muted">입력한 이름은 상상 예문에만 사용합니다. 빈칸이면 ‘좋아하는 가수’로 표시돼요.</p>';
-  v.firstElementChild.prepend(panel);panel.querySelector('#defaultMode').value=preferences.defaultTheme;panel.querySelector('#studentChoice').checked=preferences.studentChoice;panel.querySelector('#motionMode').value=preferences.motion;panel.querySelector('#favoriteStar').value=preferences.favorite;
-  panel.querySelector('#saveLearningPrefs').onclick=()=>{preferences.defaultTheme=panel.querySelector('#defaultMode').value;preferences.theme=preferences.defaultTheme;preferences.studentChoice=panel.querySelector('#studentChoice').checked;preferences.motion=panel.querySelector('#motionMode').value;preferences.favorite=panel.querySelector('#favoriteStar').value.trim().slice(0,24);if(savePreferences())toast('공부 화면과 상상 예문 설정을 저장했어요.')};
+  const panel=document.createElement('div');panel.className='preference-panel';panel.innerHTML='<h3>아이에게 맞는 공부 화면</h3><div class="parent-choice"><label>기본 모드 <select id="defaultMode"><option value="character">캐릭터 모드</option><option value="serious">진지 모드</option></select></label><label><input id="studentChoice" type="checkbox" style="width:auto"> 첫 화면에서 학생이 모드 선택</label></div><p class="muted">기본값을 저장하면 현재 화면에도 적용돼요. 그 뒤 학생이 고른 모드는 이 기기에 기억됩니다.</p><div class="parent-choice"><label>움직임 <select id="motionMode"><option value="normal">보통 · 순서대로 등장</option><option value="reduce">최소 · 바로 표시</option></select></label></div><label for="favoriteStar">아이가 좋아하는 연예인·캐릭터</label><div class="parent-choice"><input id="favoriteStar" maxlength="24" placeholder="예: 흔한남매, 아이유" style="width:280px"><button class="pri" id="saveLearningPrefs">화면·예문 설정 저장</button></div><p class="muted">입력한 이름은 상상 예문에만 사용합니다. 빈칸이면 ‘좋아하는 가수’로 표시돼요.</p><div class="parent-choice"><label>기본 관심사 <select id="interestDefault"><option value="star">스타</option><option value="game">게임</option><option value="sport">운동</option><option value="food">음식</option><option value="school">학교</option><option value="life">생활</option></select></label><label><input id="speechEnabled" type="checkbox" style="width:auto"> 문장 듣기 사용</label><label>읽기 속도 <input type="number" id="speechRate" min="0.7" max="1.15" step="0.05" style="width:90px"></label></div><p class="muted">선택한 주제의 예문이 없는 단어는 생활 또는 상상 예문을 사용합니다. 듣기는 기기에 있는 한국어 음성을 사용합니다.</p>';
+  v.firstElementChild.prepend(panel);panel.querySelector('#defaultMode').value=preferences.defaultTheme;panel.querySelector('#studentChoice').checked=preferences.studentChoice;panel.querySelector('#motionMode').value=preferences.motion;panel.querySelector('#favoriteStar').value=preferences.favorite;panel.querySelector('#interestDefault').value=preferences.interest;panel.querySelector('#speechEnabled').checked=preferences.speech;panel.querySelector('#speechRate').value=preferences.speechRate;
+  panel.querySelector('#saveLearningPrefs').onclick=()=>{preferences.defaultTheme=panel.querySelector('#defaultMode').value;preferences.theme=preferences.defaultTheme;preferences.studentChoice=panel.querySelector('#studentChoice').checked;preferences.motion=panel.querySelector('#motionMode').value;preferences.favorite=panel.querySelector('#favoriteStar').value.trim().slice(0,24);preferences.interest=panel.querySelector('#interestDefault').value;preferences.speech=panel.querySelector('#speechEnabled').checked;preferences.speechRate=Math.min(1.15,Math.max(.7,Number(panel.querySelector('#speechRate').value)||.9));if(savePreferences())toast('공부 화면과 상상 예문 설정을 저장했어요.')};
 }
 applyPreferences();
 
