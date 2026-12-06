@@ -384,6 +384,25 @@ body[data-motion="reduce"] .points-pop,html[data-motion="reduce"] .points-pop{tr
 body[data-theme="serious"] .kid-reveal,body[data-theme="serious"] .sentence-bit{animation-name:kid-slide;animation-duration:.2s}
 @media(max-width:500px){.daily-top{font-size:16px}.daily-wallet{font-size:13px;padding:7px 10px}.story-controls{gap:10px}.story-controls>.pri{flex:1;min-width:130px;font-size:17px}.story-controls>.ghost{font-size:14px;padding:10px 12px}.wallet-meta{align-items:center}.wordChoices button{font-size:19px}.completion-card .score{font-size:30px}}
 
+
+/* V4.1 - less information on the child home screen */
+.student-hero{grid-template-columns:minmax(0,1fr) minmax(110px,.65fr);gap:14px}
+body[data-theme="character"] .student-hero{min-height:0;padding:24px;gap:12px}
+.student-hero .hero-title{margin:0;font-size:clamp(32px,5vw,54px)}
+body[data-theme="character"] .student-hero .hero-title{margin:0;font-size:clamp(32px,5vw,54px)}
+.student-hero .hero-art{max-height:clamp(120px,24vw,240px);align-self:center;margin:0}
+.student-hero .hero-copy{align-self:center}.student-sub{margin:12px 0 0;font-size:17px;font-weight:600}
+.student-main-action{grid-column:1/-1;width:100%;position:relative;z-index:2}
+.student-hero .student-start,body[data-theme="character"] .student-hero .student-start{width:100%;min-height:76px;font-size:clamp(24px,4vw,36px);font-weight:750;display:flex;align-items:center;justify-content:center;gap:16px;padding:15px 20px}
+body[data-theme="character"] .student-hero .student-start{background:#ffe74a;color:#232924;border:2px solid #232924;box-shadow:3px 4px 0 #232924}
+.serious-hero{display:grid;grid-template-columns:1fr}.serious-hero h2{margin:0;font-size:clamp(28px,4vw,40px)}.serious-hero .student-start{background:#fff;color:#202024}
+.student-progress{margin-top:14px;color:inherit;font-size:17px}.student-progress .prog{margin-top:8px;background:#ffffff45;height:9px}.student-progress .prog>div{background:#ffe74a}
+.student-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0}.student-actions .step{min-height:112px;padding:14px;justify-content:center;align-items:center;text-align:center;gap:8px}.student-action-icon{font-size:35px;line-height:1.15;color:var(--sky)}
+.student-wallet{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:55px;gap:10px}.student-wallet strong{font-size:23px;white-space:nowrap}
+.student-modes{display:flex;justify-content:center;gap:8px;margin-top:18px}.student-modes button{min-height:44px;font-size:15px}.student-modes [aria-pressed="true"]{border:2px solid var(--sky);background:var(--paper);font-weight:750}
+.student-more{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}.student-more summary{cursor:pointer;color:var(--sub);font-size:15px}.student-more .student-actions{margin:12px 0}
+.strictWriteDemo{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:inherit;overflow:hidden}.strictWriteDemo[hidden]{display:none!important}.strictWriteDemo .strokeLesson{gap:4px}.strictWriteDemo .strokeStatus{color:#444;font-size:12px}.strictWriteDemo .strokePause{min-height:34px;font-size:12px;padding:3px 12px}
+@media(max-width:550px){body[data-theme="character"] .student-hero{padding:16px;gap:8px}.student-hero .student-start,body[data-theme="character"] .student-hero .student-start{min-height:68px;font-size:24px}.student-actions{gap:10px;margin:16px 0}.student-actions .step{min-height:96px}.student-hero .hero-art{max-height:155px}}
 </style>
 </head>
 <body data-theme="character">
@@ -1741,14 +1760,14 @@ function stepWriteV4(card,{c},next){
   const goodRounds=[];for(const r of rec.rounds.slice(0,6)){if(!r||!Array.isArray(r.paths)||r.paths.length!==c.hoek||!r.paths.every(validPath))break;goodRounds.push(r)}rec.rounds=goodRounds;
   if(!Array.isArray(rec.paths)||rec.paths.length>=c.hoek||!rec.paths.every(validPath))rec.paths=[];
   rec.mistakes=Number.isFinite(rec.mistakes)?Math.max(0,rec.mistakes):0;
-  let disposed=false,locked=true,writer=null,data=null,svg=null,guideGroup=null,activePointer=null,lastPoint=null,correcting=false,roundTimer=0,saveBlocked=false,generation=0,hinted=false;
+  let disposed=false,locked=true,writer=null,data=null,svg=null,guideGroup=null,activePointer=null,lastPoint=null,correcting=false,roundTimer=0,saveBlocked=false,generation=0,hinted=false,demoStop=null,demoPlaying=false;
   const timers=new Set(),listeners=[];
   const later=(fn,ms)=>{const t=setTimeout(()=>{timers.delete(t);if(!disposed&&alive(card))fn()},ms);timers.add(t);return t};
   const listen=(el,type,fn,opts)=>{el.addEventListener(type,fn,opts);listeners.push(()=>el.removeEventListener(type,fn,opts))};
   const current=()=>!disposed&&alive(card)&&(!session||db.sess===session);
   const escapeText=s=>String(s).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
-  card.innerHTML=(typeof rewardHeader==='function'?rewardHeader('획순대로 6번 쓰기','write'):'<div class="stepTag">획순대로 6번 쓰기 · 완료하면 50P</div>')+'<div class="strictWriteHead"><div><h2 class="strictWriteTitle"></h2><p class="strictWriteTip"></p></div><div class="strictWriteChar"><span class="hz">'+escapeText(c.ch)+'</span><b>'+escapeText(c.hun)+' '+escapeText(c.eum)+'</b></div></div><div class="strictWriteRounds" aria-label="6번 쓰기 진행"></div><div class="strictWriteLayout"><div class="strictWriteBoard"><div class="strictWriteMount"></div><div class="strictWritePointer" role="img" aria-label="'+escapeText(c.ch)+' 쓰기 칸"></div></div><div class="strictWriteSide"><div class="strictWriteCount" aria-live="polite"></div><p class="strictWriteMessage" role="status">획순 자료를 준비하고 있어요.</p><button type="button" class="ghost strictWriteHint" disabled>다음 획 힌트</button><button type="button" class="ghost strictWriteReset" disabled>이번 글자 다시 쓰기</button><p class="muted strictWriteInput"></p><button type="button" class="pri strictWriteRetry" hidden>저장 다시 시도</button></div></div><div class="strictWriteCompletion" hidden></div>';
-  const q=s=>card.querySelector(s),board=q('.strictWriteBoard'),mount=q('.strictWriteMount'),overlay=q('.strictWritePointer'),title=q('.strictWriteTitle'),tip=q('.strictWriteTip'),status=q('.strictWriteMessage'),count=q('.strictWriteCount'),hint=q('.strictWriteHint'),reset=q('.strictWriteReset'),retry=q('.strictWriteRetry'),completion=q('.strictWriteCompletion');
+  card.innerHTML=(typeof rewardHeader==='function'?rewardHeader('획순대로 6번 쓰기','write'):'<div class="stepTag">획순대로 6번 쓰기 · 완료하면 50P</div>')+'<div class="strictWriteHead"><div><h2 class="strictWriteTitle"></h2><p class="strictWriteTip"></p></div><div class="strictWriteChar"><span class="hz">'+escapeText(c.ch)+'</span><b>'+escapeText(c.hun)+' '+escapeText(c.eum)+'</b></div></div><div class="strictWriteRounds" aria-label="6번 쓰기 진행"></div><div class="strictWriteLayout"><div class="strictWriteBoard"><div class="strictWriteMount"></div><div class="strictWriteDemo" hidden></div><div class="strictWritePointer" role="img" aria-label="'+escapeText(c.ch)+' 쓰기 칸"></div></div><div class="strictWriteSide"><div class="strictWriteCount" aria-live="polite"></div><p class="strictWriteMessage" role="status">획순 자료를 준비하고 있어요.</p><button type="button" class="ghost strictWriteReplay" disabled>전체 획순 다시 보기</button><button type="button" class="ghost strictWriteHint" disabled>다음 획 힌트</button><button type="button" class="ghost strictWriteReset" disabled>이번 글자 다시 쓰기</button><p class="muted strictWriteInput"></p><button type="button" class="pri strictWriteRetry" hidden>저장 다시 시도</button></div></div><div class="strictWriteCompletion" hidden></div>';
+  const q=s=>card.querySelector(s),board=q('.strictWriteBoard'),mount=q('.strictWriteMount'),overlay=q('.strictWritePointer'),title=q('.strictWriteTitle'),tip=q('.strictWriteTip'),status=q('.strictWriteMessage'),count=q('.strictWriteCount'),hint=q('.strictWriteHint'),reset=q('.strictWriteReset'),retry=q('.strictWriteRetry'),completion=q('.strictWriteCompletion'),demo=q('.strictWriteDemo'),replay=q('.strictWriteReplay');
   const size=Math.max(220,Math.min(360,(card.clientWidth||420)-44));board.style.width=size+'px';board.style.height=size+'px';
   const inputText=()=>{q('.strictWriteInput').textContent=db.penOnly?'펜으로 써 주세요. 손가락과 손바닥은 무시해요.':'펜이나 손가락으로 쓸 수 있어요.'};inputText();
   function paintProgress(){
@@ -1757,11 +1776,11 @@ function stepWriteV4(card,{c},next){
     count.textContent=rec.rounds.length>=6?'6 / 6번 완료':Math.min(c.hoek,rec.paths.length+1)+'번째 획 / '+c.hoek+'획';
   }
   const persist=()=>{if(!session)return true;const ok=save()!==false;if(!ok){saveBlocked=true;locked=true;status.textContent='기록을 저장하지 못했어요. 저장 공간을 정리한 뒤 다시 시도해요.';retry.hidden=false;hint.disabled=reset.disabled=true}return ok};
-  function cleanup(){if(disposed)return;disposed=true;locked=true;generation++;for(const t of timers)clearTimeout(t);timers.clear();listeners.forEach(f=>f());if(writer){writer.cancelQuiz();writer.pauseAnimation()}try{if(activePointer!==null)overlay.releasePointerCapture(activePointer)}catch(_){}activePointer=null;if(card._cleanup===cleanup)card._cleanup=null}
+  function cleanup(){if(disposed)return;disposed=true;locked=true;generation++;if(demoStop)demoStop();demoStop=null;for(const t of timers)clearTimeout(t);timers.clear();listeners.forEach(f=>f());if(writer){writer.cancelQuiz();writer.pauseAnimation()}try{if(activePointer!==null)overlay.releasePointerCapture(activePointer)}catch(_){}activePointer=null;if(card._cleanup===cleanup)card._cleanup=null}
   card._cleanup=cleanup;
   function finish(){
     if(!current()||rec.rounds.length!==6)return;
-    locked=true;if(writer)writer.cancelQuiz();hint.disabled=reset.disabled=true;paintProgress();
+    locked=true;if(writer)writer.cancelQuiz();hint.disabled=reset.disabled=replay.disabled=true;paintProgress();
     if(session){db.notes[session.date]=db.notes[session.date]||{};db.notes[session.date][c.id]=writingImageV4(c,rec.rounds)}
     if(!persist())return;
     const earned=typeof earnPoints==='function'&&session?earnPoints('write',c.id,50):0;
@@ -1801,8 +1820,22 @@ function stepWriteV4(card,{c},next){
         if(rec.rounds.length===6){finish();return}
         status.textContent=rec.rounds.length+'번 완료! 다음 칸을 준비해요.';roundTimer=later(beginRound,650);
       }
-    }).then(()=>{if(!current()||token!==generation||saveBlocked)return;locked=false;hint.disabled=reset.disabled=false;showGuide(hinted)}).catch(()=>{if(current())showLoadError('쓰기 칸을 준비하지 못했어요. 다시 불러와 주세요.')});
+    }).then(()=>{if(!current()||token!==generation||saveBlocked)return;locked=false;hint.disabled=reset.disabled=replay.disabled=false;showGuide(hinted)}).catch(()=>{if(current())showLoadError('쓰기 칸을 준비하지 못했어요. 다시 불러와 주세요.')});
   }
+  function fullDemo(){
+    if(!current()||!writer||!data||saveBlocked||demoPlaying||rec.rounds.length>=6)return;
+    demoPlaying=true;locked=true;generation++;writer.cancelQuiz();hint.disabled=reset.disabled=replay.disabled=true;
+    overlay.style.visibility='hidden';mount.style.visibility='hidden';if(guideGroup)guideGroup.style.visibility='hidden';
+    demo.hidden=false;status.textContent='먼저 한 글자의 전체 획순을 봐요.';
+    if(demoStop)demoStop();
+    demoStop=playStrokeLesson(demo,c,{repeat:1,size:Math.max(130,size-90),onEnd:ok=>{
+      if(!current()||!demoPlaying)return;demoPlaying=false;if(demoStop)demoStop();demoStop=null;
+      demo.hidden=true;demo.replaceChildren();overlay.style.visibility='';mount.style.visibility='';if(guideGroup)guideGroup.style.visibility='';
+      beginRound();
+      if(!ok)status.textContent='시범 재생이 어려워요. 다음 획 안내를 보고 써 보세요.';
+    }});
+  }
+  replay.onclick=()=>{if(!locked&&activePointer===null)fullDemo()};
   function beginRound(){
     if(!current()||saveBlocked)return;if(rec.rounds.length>=6)return finish();
     paintProgress();const level=STRICT_WRITE_LEVELS_V4[rec.rounds.length];hinted=false;
@@ -1841,7 +1874,7 @@ function stepWriteV4(card,{c},next){
   hint.onclick=()=>{if(!current()||!writer||locked)return;hinted=true;showGuide(true);writer.highlightStroke(rec.paths.length);status.textContent=(rec.paths.length+1)+'번째 획을 보고, 빨간 점부터 써요.'};
   reset.onclick=()=>{if(!current()||!writer||locked)return;cancelInput();rec.paths=[];rec.mistakes=0;if(persist())beginRound()};
   retry.onclick=()=>{if(!current())return;saveBlocked=false;retry.hidden=true;if(!persist())return;if(rec.rounds.length===6)return finish();if(writer)beginRound();else load()};
-  function showLoadError(message){locked=true;hint.disabled=reset.disabled=true;status.textContent=message;retry.hidden=false;retry.textContent='획순 자료 다시 불러오기';mount.innerHTML='<div class="strictWriteUnavailable"><strong class="hz">'+escapeText(c.ch)+'</strong><p>획순 자료를 확인해야<br>이 글자를 쓸 수 있어요.</p></div>'}
+  function showLoadError(message){locked=true;hint.disabled=reset.disabled=replay.disabled=true;status.textContent=message;retry.hidden=false;retry.textContent='획순 자료 다시 불러오기';mount.innerHTML='<div class="strictWriteUnavailable"><strong class="hz">'+escapeText(c.ch)+'</strong><p>획순 자료를 확인해야<br>이 글자를 쓸 수 있어요.</p></div>'}
   async function load(){
     locked=true;retry.hidden=true;status.textContent='쓰기 기능과 획순 자료를 준비하고 있어요.';
     try{await ensureHanziWriterV4()}catch(_){if(current())showLoadError('쓰기 기능을 불러오지 못했어요. 인터넷 연결 후 다시 시도해요.');return}
@@ -1860,7 +1893,7 @@ function stepWriteV4(card,{c},next){
       board.querySelectorAll('.strictWriteGuide').forEach(node=>node.remove());
       const ns='http://www.w3.org/2000/svg',guideSvg=document.createElementNS(ns,'svg');guideSvg.classList.add('strictWriteGuide');guideSvg.setAttribute('width',size);guideSvg.setAttribute('height',size);guideSvg.setAttribute('aria-hidden','true');
       guideGroup=document.createElementNS(ns,'g');guideGroup.setAttribute('transform',HanziWriter.getScalingTransform(size,size,18).transform);guideSvg.append(guideGroup);board.insertBefore(guideSvg,overlay);
-      retry.textContent='저장 다시 시도';beginRound();
+      retry.textContent='저장 다시 시도';fullDemo();
     }catch(_){showLoadError('쓰기 칸을 준비하지 못했어요. 다시 불러와 주세요.')}
   }
   paintProgress();if(rec.rounds.length===6)finish();else load();
@@ -1941,14 +1974,19 @@ function bindNavigation(root=app){root.querySelectorAll('[data-go]').forEach(b=>
 function modeChooser(){return `<div class="mode-switch" role="group" aria-label="공부 화면 선택"><button class="mode-option" data-mode="character" aria-pressed="${preferences.theme==='character'}"><span>캐릭터 모드<small>만화 친구들과 신나게</small></span></button><button class="mode-option" data-mode="serious" aria-pressed="${preferences.theme==='serious'}"><span>진지 모드<small>차분하게 한 글자씩</small></span></button></div><p class="mode-caption">${preferences.studentChoice?'오늘은 어떤 분위기로 공부할까요?':'부모님이 정한 모드로 공부해요.'}</p>`}
 function homeV4(){
   curView='home';disposeLesson();const s=db.sess,base=s?s.start:db.wordNext,words=sessionWords(base),doneToday=(db.days[today()]||[]).length>0;
-  const pct=s?Math.round(s.step/buildSteps(s.start).length*100):0,st=streakDays();
-  const title=words.length?`${Math.floor(base/WPD)+1}일차 학습`:'교재를 모두 배웠어요!';
-  const cta=s?`이어서 공부하기 · ${pct}%`:doneToday?'더 공부하기':'오늘의 모험 시작';
-  const start=words.length?`<button class="pri" id="start">${preferences.theme==='serious'&&!s&&!doneToday?'오늘 공부 시작하기':cta} →</button>`:'';
-  const hero=preferences.theme==='character'?`<section class="adventure-hero"><div class="hero-copy"><span class="hero-eyebrow">한 글자씩, 모험처럼!</span><h2 class="hero-title"><span>장원 한자</span><span>탐험대</span></h2><p class="hero-description">한자가 낱말이 되고, 이야기가 되는 곳.<br>오늘도 친구들과 다섯 가지 미션에 도전해요!</p><div class="hero-bubble">${doneToday&&!s?'오늘 미션을 해냈어! 정말 멋져!':'틀려도 괜찮아. 함께 다시 써 보자!'}</div><div class="hero-actions">${start}</div>${st?`<span class="streak">${st}일째 한자와 만났어요</span>`:''}</div><img class="hero-art" src="icons/character-duo.png" width="1536" height="1024" alt="연필과 책을 든 초록 옷과 주황 옷의 한자 탐험 친구들"></section>`:`<div class="card practiceHero"><div class="row" style="justify-content:space-between"><div class="heroDay">${title}</div><span class="muted">누적 ${db.learned.length}자</span></div>${st?`<span class="streak">${st}일 연속 학습</span>`:''}<div class="hero-actions">${start}</div>${doneToday?'<p class="okMsg">오늘 학습 완료!</p>':''}</div>`;
-  app.innerHTML=modeChooser()+hero+walletHTML()+`<section class="card mission-card"><div class="section-heading" style="margin-top:0"><h2>${title}</h2><p>${words.length}단어 · 완주 ${words.length?Math.min(1000,words.length*190+50).toLocaleString():0}P</p></div>${missionHTML(words,s?Math.floor(s.step/8):0)}<p class="muted">획순 보기 → 6번 쓰기 → 쉬운 이야기 → 뜻·소리 확인 → 단어 미션</p>${doneToday?'<button class="ghost" id="rep">부모님께 학습 리포트 공유</button>':''}</section><div class="card" style="margin-top:20px"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">기억을 깨우는 5문제</h2><p class="muted" style="margin:4px 0">헷갈렸던 글자를 차근차근 다시 만나요.</p></div><button class="pri" data-go="recall">복습 시작</button></div></div><div class="path" style="margin-top:20px"><button class="step" data-go="exam" ${db.exam?'':'disabled'}><span class="big">📝</span><span class="t">학원 쪽지시험</span><span class="muted">${db.exam?`${db.exam.start}~${db.exam.end}쪽 · 20문제`:'부모님이 범위를 정하면 열려요'}</span></button><button class="step" data-go="fast"><span class="big">⚡</span><span class="t">시험 전 점검</span><span class="muted">헷갈린 글자 ${Object.keys(db.wrong).length}개</span></button><button class="step" data-go="bookIdx"><span class="big">📖</span><span class="t">책 속 한자 찾기</span><span class="muted">쉬운 이야기와 예문 다시 보기</span></button><button class="step" data-go="record"><span class="big">🌱</span><span class="t">나의 성장 기록</span><span class="muted">공부한 날 ${Object.keys(db.days).length}일</span></button></div><p class="muted app-version">V4 · ${esc(activeBook.title)}</p>`;
-  app.querySelectorAll('[data-mode]').forEach(b=>{b.disabled=!preferences.studentChoice;b.onclick=()=>{preferences.theme=b.dataset.mode;if(savePreferences())homeV4()}});
+  const pct=s?Math.round(s.step/Math.max(1,buildSteps(s.start).length)*100):0;
+  const cta=s?'이어서 공부하기':doneToday?'더 공부하기':'오늘 공부 시작';
+  const mainButton=words.length?'<button class="pri student-start" id="start">'+cta+' <span aria-hidden="true">→</span></button>':'<button class="pri student-start" data-go="bookIdx">한자 다시 보기 →</button>';
+  const progress=s?'<div class="student-progress"><span>오늘 학습 '+pct+'%</span><div class="prog"><div style="width:'+pct+'%"></div></div></div>':'<p class="student-sub">'+(doneToday?'오늘 공부를 해냈어요!':words.length?'한 단어씩 차근차근!':'교재를 모두 배웠어요!')+'</p>';
+  const hero=preferences.theme==='character'?'<section class="adventure-hero student-hero"><div class="hero-copy"><h2 class="hero-title"><span>장원 한자</span><span>탐험대</span></h2>'+progress+'</div><img class="hero-art" src="icons/character-duo.png" width="1536" height="1024" alt="한자 탐험 친구들"><div class="student-main-action">'+mainButton+'</div></section>':'<section class="card practiceHero student-hero serious-hero"><div class="hero-copy"><h2>오늘의 한자</h2>'+progress+'</div><div class="student-main-action">'+mainButton+'</div></section>';
+  const modes=preferences.studentChoice?'<div class="student-modes" role="group" aria-label="공부 화면 선택"><button class="ghost" data-mode="character" aria-pressed="'+(preferences.theme==='character')+'">캐릭터 모드</button><button class="ghost" data-mode="serious" aria-pressed="'+(preferences.theme==='serious')+'">진지 모드</button></div>':'';
+  const wallet=walletSummary();
+  app.innerHTML=hero+'<div class="student-actions"><button class="step" data-go="recall"><span class="student-action-icon hz">復</span><span class="t">복습하기</span></button><button class="step" data-go="studyCheck"><span class="student-action-icon hz">試</span><span class="t">시험 점검</span></button></div><button class="student-wallet ghost" data-go="wallet"><span>오늘 모은 포인트</span><strong><b data-wallet-today>'+wallet.today.toLocaleString()+'</b>P</strong></button>'+modes+'<details class="student-more"><summary>다른 기능</summary><div class="student-actions"><button class="ghost" data-go="bookIdx">책 속 한자 찾기</button><button class="ghost" data-go="record">나의 성장 기록</button>'+(doneToday?'<button class="ghost" id="rep">학습 리포트 공유</button>':'')+'</div></details><p class="muted app-version">V4.1 · '+esc(activeBook.title)+'</p>';
+  app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{preferences.theme=b.dataset.mode;if(savePreferences())homeV4()});
   if($('#start'))$('#start').onclick=()=>s?daily():startDay();if($('#rep'))$('#rep').onclick=()=>sendReport(today());bindNavigation();
+}
+function studyCheck(){
+  app.innerHTML='<div class="card"><h2>시험 점검</h2><div class="student-actions"><button class="step" data-go="fast"><span class="t">헷갈린 한자 점검</span></button><button class="step" data-go="exam" '+(db.exam?'':'disabled')+'><span class="t">학원 쪽지시험</span><small>'+(db.exam?'시험 보기':'부모님이 범위를 정하면 열려요')+'</small></button></div><button class="ghost" data-go="home">홈으로</button></div>';bindNavigation();
 }
 function startDayV4(){
   if(db.wordNext>=WL.length)return toast('교재 끝까지 모두 배웠어요! 책 속 한자 찾기에서 복습할 수 있어요.');
@@ -2052,7 +2090,7 @@ let curView='home';
 function go(v){
   window.scrollTo(0,0);
   disposeLesson();
-  curView=v;({home,daily,bookIdx,fast,exam,record,recall,wallet:walletView,parent:parentLogin})[v]()
+  curView=v;({home,daily,bookIdx,fast,exam,record,recall,studyCheck,wallet:walletView,parent:parentLogin})[v]()
 }
 $('#homeBtn').onclick=()=>go('home');
 $('#parentBtn').onclick=()=>go('parent');
