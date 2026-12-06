@@ -259,7 +259,7 @@ div.hero-art{aspect-ratio:3/2}.hero-art img{width:100%;height:100%;object-fit:co
 .mission-node{position:relative;z-index:1;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:flex-start;border:0;background:transparent;min-width:0;min-height:90px;padding:0 3px;line-height:1.35;text-align:center;font-size:15px;box-shadow:none!important}
 .mission-node .node-number,.mission-node>i{display:grid;place-items:center;min-width:50px;width:50px;height:50px;border-radius:50%;font-size:23px;background:var(--card);color:var(--sub);border:2px solid var(--line);font-family:'Jua',sans-serif;font-style:normal}
 .mission-node small{display:block;font-size:12px;color:var(--sub);font-weight:500}.mission-node.done .node-number,.mission-node.done>i{background:var(--leaf);border-color:var(--leaf);color:white}.mission-node.current .node-number,.mission-node.now .node-number,.mission-node.current>i,.mission-node.now>i{background:var(--sky);border-color:var(--sky);color:white;box-shadow:0 0 0 5px color-mix(in srgb,var(--sky) 15%,transparent)}
-.mission-node:disabled{opacity:1;cursor:default}.mission-node:disabled .node-number{color:var(--sub)}
+.mission-node:disabled{opacity:1;cursor:default}.mission-node:disabled:not(.current):not(.now):not(.done) .node-number{color:var(--sub)}
 .kid-card{padding:22px;border-radius:22px;background:var(--paper);text-align:center;border:1px solid var(--line);width:100%;max-width:740px;margin:0 auto}
 .kid-card h2,.kid-card h3{margin:0 0 12px}.kid-card p{margin:10px 0;font-size:clamp(20px,3vw,28px);line-height:1.75;word-break:keep-all;overflow-wrap:anywhere}.kid-card .muted{font-size:14px}.kid-card .hz{color:var(--ink)}
 .kid-label{display:inline-block;background:var(--card);color:var(--sub);font-size:13px;font-weight:750;padding:3px 10px;border-radius:8px;margin-bottom:8px}
@@ -1665,6 +1665,26 @@ const STRICT_WRITE_LEVELS_V4=[
   {title:'마지막 한 번!',tip:'순서를 지켜 완성하면 6번 쓰기 성공!',outline:null,guide:false}
 ];
 let strictWriterPoolV4=null;
+let hanziWriterLoadV4=null;
+
+/* A script tag can exist without having executed (preview tools or a failed
+   first network request). Recover using the same pinned library, without eval. */
+function ensureHanziWriterV4(){
+  const ready=()=>window.HanziWriter&&typeof window.HanziWriter.create==='function'&&typeof window.HanziWriter.getScalingTransform==='function';
+  if(ready())return Promise.resolve(window.HanziWriter);
+  if(hanziWriterLoadV4)return hanziWriterLoadV4;
+  const pending=new Promise((resolve,reject)=>{
+    const script=document.createElement('script');let settled=false;
+    script.src='https://cdn.jsdelivr.net/npm/hanzi-writer@3.5.0/dist/hanzi-writer.min.js';script.async=true;script.dataset.hanziRecovery='v4';
+    const settle=error=>{if(settled)return;settled=true;clearTimeout(timer);script.onload=script.onerror=null;if(error){script.remove();reject(error)}else resolve(window.HanziWriter)};
+    const timer=setTimeout(()=>settle(new Error('Hanzi Writer loading timed out')),12000);
+    script.onload=()=>settle(ready()?null:new Error('Hanzi Writer did not initialize'));
+    script.onerror=()=>settle(new Error('Hanzi Writer could not be loaded'));
+    try{(document.head||document.body).appendChild(script)}catch(error){settle(error)}
+  });
+  const active=pending.catch(error=>{if(hanziWriterLoadV4===active)hanziWriterLoadV4=null;throw error});
+  hanziWriterLoadV4=active;return active;
+}
 
 function compactStrokeV4(points){
   const input=(points||[]).filter(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y));
@@ -1823,8 +1843,9 @@ function stepWriteV4(card,{c},next){
   retry.onclick=()=>{if(!current())return;saveBlocked=false;retry.hidden=true;if(!persist())return;if(rec.rounds.length===6)return finish();if(writer)beginRound();else load()};
   function showLoadError(message){locked=true;hint.disabled=reset.disabled=true;status.textContent=message;retry.hidden=false;retry.textContent='획순 자료 다시 불러오기';mount.innerHTML='<div class="strictWriteUnavailable"><strong class="hz">'+escapeText(c.ch)+'</strong><p>획순 자료를 확인해야<br>이 글자를 쓸 수 있어요.</p></div>'}
   async function load(){
-    locked=true;retry.hidden=true;status.textContent='획순 자료를 준비하고 있어요.';
-    if(!window.HanziWriter)return showLoadError('쓰기 기능을 불러오지 못했어요. 인터넷 연결 후 다시 시도해요.');
+    locked=true;retry.hidden=true;status.textContent='쓰기 기능과 획순 자료를 준비하고 있어요.';
+    try{await ensureHanziWriterV4()}catch(_){if(current())showLoadError('쓰기 기능을 불러오지 못했어요. 인터넷 연결 후 다시 시도해요.');return}
+    if(!current())return;
     data=await lessonData(c);if(!current())return;
     if(!data)return showLoadError('교재의 '+c.hoek+'획과 맞는 자료가 없어요. 부모님과 교재를 확인해 주세요. 완료와 포인트는 기록하지 않았어요.');
     try{
