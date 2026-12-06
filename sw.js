@@ -2,16 +2,16 @@
    - index.html: 인터넷 먼저(최신 버전 우선), 안 되면 저장본
    - 글꼴·획순 데이터(jsdelivr, Google Fonts): 저장본 먼저, 뒤에서 새로 받아 갱신
    앱 파일 구성을 바꾸면 VERSION 숫자를 올릴 것 */
-const VERSION = 'hanja-v1';
+const VERSION = 'hanja-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+  './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(
-    keys.filter(k => k !== VERSION).map(k => caches.delete(k))
+    keys.filter(k => k.startsWith('hanja-') && k !== VERSION).map(k => caches.delete(k))
   )).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
@@ -20,7 +20,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (req.mode === 'navigate' || (url.origin === location.origin && url.pathname.endsWith('.html'))) {
     e.respondWith(fetch(req).then(res => {
-      const copy = res.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return res;
+      if (!res.ok) throw new Error('Navigation failed'); const copy = res.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return res;
     }).catch(() => caches.match('./index.html').then(r => r || caches.match('./'))));
     return;
   }

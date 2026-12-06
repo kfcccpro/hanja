@@ -2,16 +2,16 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="한자앱">
-<meta name="theme-color" content="#D8443A">
+<meta name="theme-color" content="#202024">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<title>태이를 위해 아빠가 만든 한자앱</title>
+<title>장원 한자</title>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Noto+Serif+KR:wght@700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5.0/dist/hanzi-writer.min.js"></script>
 <style>
@@ -192,11 +192,36 @@ a.btnlink{display:inline-block;border-radius:14px;padding:12px 20px;font-family:
 .installbar .msg{flex:1;min-width:220px;line-height:1.5}
 .installbar button{padding:10px 16px;font-size:17px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* v2: calm study design */
+:root{--paper:#f4f3f5;--card:#fff;--ink:#202024;--sub:#62616a;--line:#dedde2;--sky:#65518e;--seal:#b33c4a;--leaf:#247758;--sun:#e8e0f3}
+:root[data-theme="dark"]{--paper:#1e1d22;--card:#29282e;--ink:#f4f3f5;--sub:#c1bdc9;--line:#45434c;--sky:#a18ac9}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#1e1d22;--card:#29282e;--ink:#f4f3f5;--sub:#c1bdc9;--line:#45434c;--sky:#a18ac9}}
+body{font-family:system-ui,"Gowun Dodum",sans-serif;font-weight:500;line-height:1.55;font-size:19px}
+h1,h2,h3,button,.jua,.heroDay,.step span.t,.stepTag{font-family:system-ui,"Gowun Dodum",sans-serif;font-weight:750;letter-spacing:-.035em}
+header{padding:12px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));border-bottom:1px solid var(--line);gap:8px}
+header h1{font-size:20px;line-height:1.3}.seal{transform:none;background:#202024;border-radius:12px}
+main{max-width:1060px;padding:24px 24px calc(100px + env(safe-area-inset-bottom))}
+.card,.step{border:1px solid var(--line);border-radius:26px;box-shadow:0 2px 8px #00000005}
+.card{padding:28px}.step{min-height:160px;padding:22px;gap:8px}.step .big{font-size:36px}.step span.t{font-size:23px}
+button{min-height:48px;border-radius:999px;font-size:18px;padding:12px 20px}
+button.pri{background:#202024;color:#fff}button.ghost{border:1px solid var(--line)}button.sun{background:#e8e0f3;color:#302449}
+button.big{font-size:24px;padding:18px}.stepTag{background:#e8e0f3;color:#302449;border-radius:99px;font-size:16px}
+.stepCard{border:1px solid var(--line)}.prog{height:8px}.prog>div{background:var(--sky)}
+.book{background:#e8e0f3;color:#302449;font-size:15px;border-radius:99px}
+.streak{background:#e8e0f3;color:#302449}.path{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.choice button{border:1px solid var(--line);border-radius:20px;font-size:24px;min-height:64px}
+.pad.active{box-shadow:0 0 0 3px var(--sky)}.pad .cell{border-color:#777}.pad .cell.grid::before,.pad .cell.grid::after{border-color:#c9c5cf}
+.practiceHero{background:#202024;color:#fff;border:0}.practiceHero .muted{color:#dedbe4}.practiceHero button.pri{background:#fff;color:#202024}
+.practiceHero .heroDay{font-size:clamp(25px,4vw,38px)}.practiceHero .prog{background:#55515e}.practiceHero .prog>div{background:#c6b4ed}
+.reviewFeedback{min-height:70px;padding:14px;background:var(--paper);border-radius:16px;margin-top:16px}
+@media(max-width:650px){main{padding:16px 12px 100px}header h1{font-size:15px}header button{font-size:13px;padding:8px 12px}.seal{width:30px;height:30px;font-size:19px}.card{padding:18px}.step{padding:14px;min-height:135px}.step span.t{font-size:18px}.path{gap:10px}.choice button{font-size:20px}.noteHead{grid-template-columns:1fr}.installbar .msg{min-width:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <header>
-  <h1><span class="seal">漢</span>태이를 위해 아빠가 만든 한자앱</h1>
+  <h1><span class="seal">漢</span>장원 한자</h1>
     <button class="ghost" id="homeBtn">처음으로</button>
   <button class="ghost" id="parentBtn">부모 모드</button>
 </header>
@@ -509,25 +534,25 @@ function makePad(host,{cells=2,size=150,grid=true,trace='',alpha=0.2,w=null,h=nu
   ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#111A2E';
   pad.append(cw,bg,cv);host.appendChild(pad);
   const k=Math.max(.7,H/150);
-  let drawing=false,last=null,strokes=0,locked=false;
+  let drawing=false,last=null,strokes=0,locked=false,activePointer=null;
   const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top,p:(e.pressure>0?e.pressure:0.5)}};
   const line=(a,b)=>{ctx.lineWidth=(4.5+b.p*7)*k;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()};
   // iOS: 길게 누르기(텍스트 선택·확대경) 방지
   pad.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
   pad.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
   cv.addEventListener('pointerdown',e=>{
-    if(locked)return;
+    if(locked||drawing)return;
     if(db.penOnly&&e.pointerType==='touch')return;          // 손바닥·손가락 무시
     if(e.pointerType==='pen'&&(e.buttons&~1))return;          // S펜 버튼·지우개 입력 무시
-    e.preventDefault();drawing=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}
+    e.preventDefault();drawing=true;activePointer=e.pointerId;try{cv.setPointerCapture(e.pointerId)}catch(_){}
     last=pos(e);line(last,{...last,x:last.x+.1});strokes++;onDown&&onDown();
   });
   cv.addEventListener('pointermove',e=>{
-    if(!drawing)return;e.preventDefault();
+    if(!drawing||e.pointerId!==activePointer)return;e.preventDefault();
     const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
     for(const ev of (evs.length?evs:[e])){const p=pos(ev);line(last,p);last=p}
   });
-  const end=()=>{if(!drawing)return;drawing=false;onUp&&onUp();onChange&&onChange()};
+  const end=e=>{if(!drawing||e.pointerId!==activePointer)return;drawing=false;activePointer=null;onUp&&onUp();onChange&&onChange()};
   cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);cv.addEventListener('lostpointercapture',end);
   return{
     el:pad,canvas:cv,
@@ -757,6 +782,7 @@ function stepQuiz(card,{k,start},next){
       <div id="fb" class="hint" style="text-align:center"></div>
       <button class="pri big" id="ck">확인</button>`;
       const ck=()=>{
+        if(!alive(card)||$('#ck').disabled)return;
         const v=$('#ans').value.replace(/\s/g,'');if(!v)return toast('답을 써 주세요');
         const ok=v===w.read;if(ok)okN++;else{addWrong(w.id);addWrong(w.id+1)}
         db.qz[date].push({tag,type:'read',wid:w.id,ans:v,ok});save();
@@ -792,7 +818,7 @@ function finishDay(){
   const focusMsg=ms<=goal?`🏅 집중 시간 ${mm}분 ${ss}초 · ${db.focusGoalMin||30}분 목표 달성!`:`집중 시간 ${mm}분 ${ss}초 (목표 ${db.focusGoalMin||30}분)`;
   app.innerHTML=`<div class="card" style="text-align:center">
     <span class="stampOk" style="width:140px;height:140px;font-size:28px">오늘<br>학습 끝</span>
-    <h2>10자 × 5번 = 50번 썼어요!</h2>
+    <h2>${ids.length}자 × 5번 = ${ids.length*5}번 썼어요!</h2>
     <p class="hz" style="font-size:30px">${words.map(w=>w.word).join(' · ')}</p>
     <p class="jua" style="font-size:20px;color:${ms<=goal?'var(--leaf)':'var(--seal)'}">${focusMsg}${awayN?` · 자리비움 ${awayN}회`:''}</p>
     <p class="muted" style="margin:10px 0 0">📤 부모님께 보내야 다음으로 넘어가요</p>
@@ -865,7 +891,7 @@ function home(){
   const dayLabel=next.length?`${Math.floor(base/WPD)+1}일차 학습`:'교재를 모두 배웠어요! 🎉';
   const ctaLabel=s?`이어서 하기 (${pct}%)`:doneToday?'하루 더 공부하기':'오늘 공부 시작하기';
   app.innerHTML=`
-  <div class="card">
+  <div class="card practiceHero">
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <div><div class="heroDay">${dayLabel}</div>${st>=1?`<span class="streak">🔥 ${st}일 연속 학습 중</span>`:''}</div>
       <span class="muted" style="font-size:14px;white-space:nowrap">누적 ${db.learned.length}자</span>
@@ -874,7 +900,8 @@ function home(){
     ${next.length?`<button class="pri big" id="start">${ctaLabel}</button>`:''}
     ${doneToday?'<button class="sun big" id="rep">📤 부모님께 카톡 보내기</button>':''}
   </div>
-  <div class="path" style="margin-top:14px">
+  <div class="card" style="margin-top:16px"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">5문제 기억 꺼내기</h2><p class="muted" style="margin:4px 0">오답 우선 · 시간 제한 없음 · 바로 해설</p></div><button class="pri" data-go="recall">복습 시작</button></div></div>
+  <div class="path" style="margin-top:16px">
     <button class="step" data-go="exam" ${db.exam?'':'disabled'}><span class="big">📝</span><span class="t">학원 쪽지시험</span><span class="muted">${db.exam?`${db.exam.start}~${db.exam.end}쪽 · 20문제`:'범위를 정하면 열려요'}</span></button>
     <button class="step" data-go="fast"><span class="big">⚡</span><span class="t">시험 전 점검</span><span class="muted">오답 ${Object.keys(db.wrong).length}개 · 스피드 퀴즈</span></button>
     <button class="step" data-go="bookIdx"><span class="big">📖</span><span class="t">책으로 찾기</span><span class="muted">쪽별 단어 다시 보기</span></button>
@@ -971,6 +998,25 @@ function fast(){
   $('#f3').onclick=()=>speedWrite(shuffle(pool()).slice(0,10));
   $('#f4').onclick=()=>ex?flipCards(pool()):toast('부모님이 시험 범위를 먼저 정해야 해요');
 }
+function recall(){
+  const wrong=Object.keys(db.wrong).map(Number).map(byId).filter(Boolean);
+  const learned=DATA.filter(d=>db.learned.includes(d.id));
+  const pool=wrong.length?wrong:learned;
+  if(!pool.length){app.innerHTML='<div class="card"><h2>먼저 한자를 배워요</h2><p>학습한 글자가 생기면 5문제 복습을 할 수 있어요.</p><button class="pri" onclick="go(\'home\')">홈으로</button></div>';return}
+  const queue=shuffle(pool).slice(0,5).map(d=>({d,retry:false}));let i=0,correct=0;
+  const show=()=>{
+    if(curView!=='recall')return;
+    if(i>=queue.length){save();app.innerHTML='<div class="card" style="text-align:center"><h2>복습 완료</h2><div class="score">'+correct+' / '+queue.length+'</div><p>틀린 글자는 다시 복습 목록에서 만나요.</p><button class="pri big" onclick="go(\'home\')">홈으로</button></div>';return}
+    const item=queue[i],d=item.d,answer=d.hun+' '+d.eum;
+    const distract=[...new Set(DATA.map(x=>x.hun+' '+x.eum))].filter(x=>x!==answer);
+    const opts=shuffle([answer,...shuffle(distract).slice(0,3)]);
+    app.innerHTML='<div class="row" style="justify-content:space-between"><b>기억 꺼내기</b><span>'+ (i+1)+' / '+queue.length+'</span></div><div class="prog" style="margin:12px 0"><div style="width:'+i/queue.length*100+'%"></div></div><div class="card"><p class="q">'+(item.retry?'다시 도전 · ':'')+'이 한자의 뜻과 소리는?</p><div class="bigchar">'+d.ch+'</div><div class="choice" style="margin-top:18px"></div><div class="reviewFeedback" id="recFb" aria-live="polite">정답을 선택해 보세요.</div><button class="pri big" id="recNext" disabled>다음</button></div>';
+    const buttons=opts.map(o=>{const b=document.createElement('button');b.textContent=o;app.querySelector('.choice').appendChild(b);return b});
+    buttons.forEach(b=>b.onclick=()=>{buttons.forEach(x=>x.disabled=true);const ok=b.textContent===answer;if(ok){correct++;addWrong(d.id,-1)}else{addWrong(d.id);if(!item.retry)queue.push({d,retry:true})}save();b.style.borderColor=ok?'var(--leaf)':'var(--seal)';$('#recFb').textContent=(ok?'정답! ':'정답은 '+answer+'. ')+d.word+' ('+d.read+') · '+d.mean;$('#recNext').disabled=false});
+    $('#recNext').onclick=()=>{i++;show()};
+  };show();
+}
+
 function wrongReview(){
   const ids=Object.keys(db.wrong).map(Number).sort((a,b)=>db.wrong[b]-db.wrong[a]);
   if(!ids.length){app.innerHTML=`<div class="card"><h2>오답이 없어요</h2><button class="pri" onclick="go('fast')">돌아가기</button></div>`;return}
@@ -992,9 +1038,9 @@ function speedRead(list){
     app.innerHTML=`<div class="row" style="justify-content:space-between"><span class="jua">${i+1} / ${list.length}</span><span class="timer" id="tm">5초</span></div>
     <div class="prog" style="margin:10px 0"><div style="width:${i/list.length*100}%"></div></div>
     <div class="card"><div style="text-align:center"><span class="book">📖 ${d.page}쪽</span></div><div class="qword">${d.word}</div><div class="choice" style="margin-top:16px">${opts.map(o=>`<button>${o}</button>`).join('')}</div></div>`;
-    const pick=v=>{clearInterval(timer);
+    let picked=false;const pick=v=>{if(picked||curView!=='fast'){clearInterval(timer);return}picked=true;clearInterval(timer);
       if(v===d.read){ok++;toast('정답!')}else{addWrong(d.id);save();toast(`정답: ${d.read} · 📖 ${d.page}쪽`)}
-      i++;setTimeout(step,v===d.read?400:1200)};
+      i++;setTimeout(()=>{if(curView==='fast')step()},v===d.read?400:1200)};
     app.querySelectorAll('.choice button').forEach(b=>b.onclick=()=>pick(b.textContent));
     timer=setInterval(()=>{left--;const t=$('#tm');if(t)t.textContent=left+'초';if(left<=0)pick(null)},1000);
   };
@@ -1231,7 +1277,7 @@ let curView='home';
 function go(v){
   window.scrollTo(0,0);
   if(db.pendingReport){curView='gate';return reportGate()}
-  curView=v;({home,daily,bookIdx,fast,exam,record,parent:parentLogin})[v]()
+  curView=v;({home,daily,bookIdx,fast,exam,record,recall,parent:parentLogin})[v]()
 }
 $('#homeBtn').onclick=()=>go('home');
 $('#parentBtn').onclick=()=>go('parent');

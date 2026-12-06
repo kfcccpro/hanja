@@ -1,5 +1,5 @@
 {
-  "name": "태이 한자앱",
+  "name": "장원 한자",
   "short_name": "한자앱",
   "description": "장원급제Ⅲ(준4급) 한자 학습·쪽지시험 대비",
   "lang": "ko",
@@ -8,11 +8,26 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#F3F7FB",
-  "theme_color": "#D8443A",
+  "background_color": "#f4f3f5",
+  "theme_color": "#202024",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
