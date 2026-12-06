@@ -45,7 +45,7 @@
 
 ## 획 데이터
 
-- KOREAN_STROKE_OVERRIDES 5자 → ACJK1.0 Ko → JP → CN 순서로 교재 획수와 일치하는 자료를 사용한다.
+- V4.7부터 고정 strokes/base-ko-v1.json: 한국용 175자, 참고 12자. 추가 교재는 한국용 데이터만 자동 사용. STROKE_AUDIT.md 기준.
 - 187자 전체 획수 일치 자료가 있다. 한국 교재 필순 전체를 수작업 대조했다는 뜻은 아니다.
 - 자료가 없으면 명시적으로 재시도를 안내하고 통과·포인트 처리하지 않는다.
 - STROKE_DATA_LICENSE.txt 및 ARPHICPL.TXT의 출처·라이선스를 보존한다.
@@ -86,3 +86,7 @@
 - 획순: `BASE_STROKE_COUNTS`, `STROKE_REVISION`, `baseStrokeData`, `lessonData`가 원본 교재의 고정 자료를 검증하여 시범과 필기 판정에서 공통 사용한다. 원본 175 한국용, 11 전통자형 참고, 1 점 있는 구자체(者/者) 참고. 참고 자형은 `review:true` 및 출처 라벨 유지. 교재 검증 전 정답으로 확정하지 않는다. 다른 나라 자료 자동 폴백 금지. 원본 출처/라이선스 고지 유지. 새 기준에서 기존 완료 학습은 보존하되 미완성 현재 획은 초기화.
 - `oneCharEraseRange` / `bindOneCharErase`: Unicode grapheme 단위로 커서 또는 선택 끝 바로 앞 한 글자만 삭제. IME 조합 중 비활성. `makePad.clearCell`은 지정한 칸만 지움. 기존 학습·지갑·교재·음성 저장 키 불변.
 - 낭독 확대는 비용 승인 전 생성하지 않는다. `NARRATION_PLAN.md` 범위·비용 및 향후 별도 교재 음성 팩 설계 참조.
+
+## V4.8 및 인계
+- PROJECT_STATE.md/REQUIREMENTS.md/TODO.md/CHANGELOG.md/TEST_REPORT.md와 실제 main 확인. 수정 후 상태·검증·남은 일 갱신.
+- taei_lesson_narration_v1 IndexedDB, format=taei-narration-v1. source/ID/교재/버전 일치 시 재생. 안내 대사와 낭독 중복 금지. 자동재생 거부 시 수동 듣기. 기존 50개 팩 유지. 비용 승인 전 유료 생성 금지. NARRATION_PACK_GUIDE.md 참조.

@@ -1,6 +1,6 @@
 # AI 수정 가이드
 
-현재 버전은 V4입니다. index.html에 화면·디자인·학습 기능·교재·보충 설명이 있으며 CLAUDE.md를 따릅니다. 저장소는 kfcccpro/hanja, GitHub Pages의 main 루트로 배포합니다.
+현재 버전은 V4.8입니다. index.html에 화면·디자인·학습 기능·교재·보충 설명이 있으며 CLAUDE.md를 따릅니다. 저장소는 kfcccpro/hanja, GitHub Pages의 main 루트로 배포합니다.
 
 ## 반드시 유지할 것
 
@@ -33,3 +33,6 @@
 
 ## V4.7
 획순 기준은 STROKE_AUDIT.md의 고정 출처를 따른다. 한국용 자료와 교재 획수의 대조 결과를 교육적 정답 검증과 구분한다. 12개 참고 자형의 교재 대조 필요 표시는 지우지 않는다. 새 교재 획순이 없으면 타국 자료로 무단 대체하지 않는다. 한 글자 지우기는 입력란별/캔버스 칸별로 독립적으로 동작하며 이미 완료한 반복을 삭제하지 않는다.
+
+## V4.8
+PROJECT_STATE.md, REQUIREMENTS.md, TODO.md, CHANGELOG.md, TEST_REPORT.md와 실제 main부터 확인. 교재 낭독은 기존 안내 팩과 별도 IndexedDB, 원문/ID/교재/버전 일치, 미디어 검사, 자동재생 제한 대응. 원고·음성·API 키 공개 금지. 유료 생성은 승인 후. 실기기 검증은 실제 수행 시에만 완료 기록.

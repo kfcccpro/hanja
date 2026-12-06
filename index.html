@@ -435,6 +435,8 @@ body[data-theme="character"] .collection-tile{border:2px solid var(--comic-edge)
 .haein-settings #haeinPreviewId{flex:1;min-width:0;max-width:100%}
 .haein-settings .row{flex-wrap:wrap}
 
+/* V4.8: lesson narration controls. */
+.lesson-intro{font-size:clamp(17px,2.5vw,23px);line-height:1.6;padding:12px;border:1px solid var(--line);border-radius:12px;text-align:left}.narration-tools{flex-wrap:wrap}.narration-tools .speech-button{min-height:44px}
 /* V4.7: erasing controls sized for pen and touch. */
 .field-erase-row{display:flex;align-items:stretch;gap:8px;min-width:0}
 .field-erase-row input{flex:1;min-width:0;width:100%}
@@ -728,7 +730,7 @@ setInterval(()=>{
   if(curView!=='daily'||!s){if(!pauseOv.hidden){wasAway=false;pauseOv.hidden=true}return}
   const away=document.hidden||(Date.now()-lastActive>90000);
   if(!wasAway){
-    if(away){wasAway=true;s.awayN=(s.awayN||0)+1;pauseOv.hidden=false;haeinSay('pause',{force:true})}
+    if(away){wasAway=true;s.awayN=(s.awayN||0)+1;pauseOv.hidden=false;if(typeof activeSpeechStop!=='undefined'&&activeSpeechStop)activeSpeechStop();haeinSay('pause',{force:true})}
     else s.activeMs=(s.activeMs||0)+1000;
   }
   paintFocus();
@@ -1453,7 +1455,7 @@ function pSet(v){
   $('#setfg').onclick=()=>{const m=+$('#fg').value;if(!m||m<5)return toast('5분 이상으로 정해 주세요');db.focusGoalMin=m;save();toast(`목표를 ${m}분으로 정했습니다`)};
   $('#sp').onclick=()=>{const p=$('#np').value.trim();if(p.length<4)return toast('4자리 이상 입력하세요');db.pw=p;save();toast('비밀번호를 바꿨습니다')};
   $('#rs').onclick=()=>{if(confirm('학습·시험 기록을 모두 지울까요? 포인트·용돈 기록은 별도로 보관됩니다.')){const pw=db.pw;db=blank();db.pw=pw;save();toast('초기화했습니다')}};
-  addLearningPreferences(v);addHaeinSettings(v);const audit=document.createElement('div');audit.className='card';audit.innerHTML='<h3>교재 획순 데이터 점검</h3><p>원본 187종: 한국용 원본 175종, 교재 대조가 필요한 참고 자형 12종. 시범과 필기 판정에 같은 자료를 사용합니다.</p><p class="muted">참고: 敬 苦 落 藥 花 者 冰 萬 如 血 清 草</p><a href="https://github.com/kfcccpro/hanja/blob/main/STROKE_AUDIT.md" target="_blank" rel="noopener noreferrer">187종 점검 내역 보기</a>';v.appendChild(audit);
+  addLearningPreferences(v);addHaeinSettings(v);addNarrationSettings(v);const audit=document.createElement('div');audit.className='card';audit.innerHTML='<h3>교재 획순 데이터 점검</h3><p>원본 187종: 한국용 원본 175종, 교재 대조가 필요한 참고 자형 12종. 시범과 필기 판정에 같은 자료를 사용합니다.</p><p class="muted">참고: 敬 苦 落 藥 花 者 冰 萬 如 血 清 草</p><a href="https://github.com/kfcccpro/hanja/blob/main/STROKE_AUDIT.md" target="_blank" rel="noopener noreferrer">187종 점검 내역 보기</a>';v.appendChild(audit);
 }
 
 /* ===== 책으로 찾기 ===== */
@@ -2011,13 +2013,13 @@ function stepWriteV4(card,{c},next){
 const PREF_KEY='hanja_app_v4_preferences', WALLET_KEY='hanja_app_v4_wallet';
 const REWARD_LABELS={observe:'획순 관찰',write:'획순 6번 쓰기',meaning:'글자 뜻·소리',word:'단어 이해',quiz:'누적 쪽지 완료',complete:'하루 학습 완주',sentence:'나만의 문장 보너스'};
 const REWARD_VALUES={observe:10,write:50,meaning:15,word:20,quiz:20,complete:50};
-let preferences={theme:'character',defaultTheme:'character',studentChoice:true,motion:'normal',favorite:'흔한남매',interest:'star',speech:true,speechRate:0.9,haeinVoice:true,haeinVolume:.7,haeinFrequency:'low'};
+let preferences={theme:'character',defaultTheme:'character',studentChoice:true,motion:'normal',favorite:'흔한남매',interest:'star',speech:true,speechRate:0.9,haeinVoice:true,haeinVolume:.7,haeinFrequency:'low',narrationAuto:true,narrationFallback:true};
 try{Object.assign(preferences,JSON.parse(localStorage.getItem(PREF_KEY)||'{}'))}catch(_){}
 if(!['character','serious'].includes(preferences.theme))preferences.theme='character';
 if(!['character','serious'].includes(preferences.defaultTheme))preferences.defaultTheme='character';
 preferences.favorite=String(preferences.favorite||'').trim().slice(0,24);
 if(!['life','game','sport','food','school','star'].includes(preferences.interest))preferences.interest='star';
-preferences.speech=preferences.speech!==false;
+preferences.speech=preferences.speech!==false;preferences.narrationAuto=preferences.narrationAuto!==false;preferences.narrationFallback=preferences.narrationFallback!==false;
 preferences.speechRate=Math.min(1.15,Math.max(.7,Number(preferences.speechRate)||.9));
 preferences.haeinVoice=preferences.haeinVoice!==false;preferences.haeinVolume=Number.isFinite(Number(preferences.haeinVolume))?Math.max(0,Math.min(1,Number(preferences.haeinVolume))):.7;preferences.haeinFrequency=preferences.haeinFrequency==='normal'?'normal':'low';
 function applyPreferences(){
@@ -2289,6 +2291,167 @@ function speechChunks(bits,max=3){
   return out;
 }
 let activeSpeechStop=null;
+/* V4.8: lesson narration, separate private offline audio packs. */
+const NARRATION_DB='taei_lesson_narration_v1', NARRATION_REVISION='20261206-v1';
+const NARRATION_PACK_LIMIT=20*1024*1024,NARRATION_CLIP_LIMIT=2*1024*1024,NARRATION_BATCH=50;
+function narrationKorean(text){
+  const terms=Object.fromEntries(BASE_WORDS.map(w=>[w[1],w[2]]));
+  Object.assign(terms,{'觀點':'관점','郡':'군','不問':'불문','浩然之氣':'호연지기','孝':'효','圖畫紙':'도화지','前漢':'전한','加減乘除':'가감승제','以南':'이남','主客顚倒':'주객전도','群鷄一鶴':'군계일학','百年河淸':'백년하청','例文':'예문','事故':'사고','食水':'식수','勳章':'훈장','氷':'빙'});
+  for(const w of WL)terms[w.word]=w.read;
+  let out=String(text||'').replace(/\p{Script=Han}+/gu,part=>{
+    if(terms[part])return terms[part];
+    let result='',rest=part;const keys=Object.keys(terms).sort((a,b)=>b.length-a.length);
+    while(rest){const key=keys.find(x=>rest.startsWith(x));if(key){result+=terms[key];rest=rest.slice(key.length)}else{const ch=Array.from(rest)[0];result+=ch;rest=rest.slice(ch.length)}}
+    return result;
+  });
+  return out.replace(/([가-힣]+)\(([가-힣]+)\)/g,(m,a,b)=>a.endsWith(b)?a:m).replace(/90°/g,'구십 도').replace(/\s+/g,' ').trim();
+}
+function narrationEntry(kind,target,source,page){
+  const id=kind+'-'+Array.from(target).map(ch=>ch.codePointAt(0).toString(16)).join('-'),text=narrationKorean(source);
+  return {id,kind,page,source,text,needsReview:/\p{Script=Han}/u.test(text)};
+}
+function narrationChar(c,phase){
+  const d=kidChar(c);
+  return narrationEntry(phase?'char-use':'char-meaning',c.ch,phase?'이 낱말에서 만나요. '+d.word+'. '+d.example:'이 글자는 이런 뜻이에요. '+c.hun+' '+c.eum+'. '+d.plain,c.page);
+}
+function narrationWord(w,kind,theme='life',favorite=preferences.favorite){
+  const d=kidWord(w);
+  if(kind==='core'){
+    const names=charsOf(w).filter(Boolean).map(c=>c.hun+' '+c.eum).join(', ');
+    return narrationEntry('word-core',w.word,'이번에 배울 단어는 '+w.read+'입니다. '+(names?names+'. ':'')+d.plain,w.page);
+  }
+  if(kind==='original-meaning')return narrationEntry('original-meaning',w.word,'교재의 뜻. '+w.mean,w.page);
+  if(kind==='original-example')return narrationEntry('original-example',w.word,'교재 예문. '+w.sent,w.page);
+  const options=interestExamples(w,d,favorite),value=options[theme];if(typeof value!=='string'||!value.trim())return null;
+  const label=theme==='life'?'우리 생활에서 써 봐요. ':theme==='star'?'상상 예문. ':INTEREST_LABELS[theme]+' 예문. ';
+  return narrationEntry('word-'+theme,w.word,label+value,w.page);
+}
+function narrationCatalog(favorite=preferences.favorite){
+  const map=new Map();
+  for(const c of DATA)for(const phase of [0,1]){const e=narrationChar(c,phase);if(!map.has(e.id))map.set(e.id,e)}
+  for(const w of WL){
+    for(const kind of ['core','original-meaning','original-example']){const e=narrationWord(w,kind,'life',favorite);map.set(e.id,e)}
+    for(const theme of Object.keys(interestExamples(w,kidWord(w),favorite))){const e=narrationWord(w,'example',theme,favorite);if(e)map.set(e.id,e)}
+  }return map;
+}
+function narrationExport(favorite=preferences.favorite){
+  const entries=[...narrationCatalog(favorite).values()],groups={};
+  for(const e of entries){const group=groups[e.kind]||(groups[e.kind]={clips:0,characters:0});group.clips++;group.characters+=Array.from('[warmly] '+e.text).length}
+  return {format:'taei-narration-script-v1',revision:NARRATION_REVISION,bookId:activeBook.id,bookTitle:activeBook.title,entries,groups,characters:Object.values(groups).reduce((n,g)=>n+g.characters,0),needsReview:entries.filter(e=>e.needsReview).map(e=>e.id)};
+}
+function narrationKey(bookId,id){return bookId+'|'+id}
+function narrationMatches(row,entry,bookId=activeBook.id){return !!row&&row.key===narrationKey(bookId,entry.id)&&row.source===entry.source&&row.revision===NARRATION_REVISION&&row.blob instanceof Blob&&haeinMime(row.blob.type)}
+function narrationOpen(){
+  return new Promise((resolve,reject)=>{
+    if(!window.indexedDB)return reject(Error('기기 저장소를 사용할 수 없어요.'));
+    const req=indexedDB.open(NARRATION_DB,1);
+    req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('clips'))req.result.createObjectStore('clips',{keyPath:'key'})};
+    req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||Error('기기 저장소 오류'));req.onblocked=()=>reject(Error('다른 탭을 닫고 다시 시도해 주세요.'));
+  });
+}
+async function narrationGet(bookId,id){
+  const d=await narrationOpen();try{return await new Promise((res,rej)=>{const q=d.transaction('clips','readonly').objectStore('clips').get(narrationKey(bookId,id));q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)})}finally{d.close()}
+}
+async function narrationKeys(){
+  const d=await narrationOpen();try{return await new Promise((res,rej)=>{const q=d.transaction('clips','readonly').objectStore('clips').getAllKeys();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)})}finally{d.close()}
+}
+function narrationDecodePack(pack,bookId=activeBook.id,catalog=narrationCatalog()){
+  if(!pack||pack.format!=='taei-narration-v1'||pack.revision!==NARRATION_REVISION||pack.bookId!==bookId||!Array.isArray(pack.assets)||!pack.assets.length||pack.assets.length>NARRATION_BATCH)throw Error('이 교재의 낭독 팩 형식·버전·파일 수를 확인해 주세요.');
+  const seen=new Set(),rows=[];let total=0;
+  for(const a of pack.assets){
+    const e=a&&catalog.get(a.id);
+    if(!e||seen.has(a.id)||a.source!==e.source||typeof a.text!=='string'||!a.text.trim()||a.text.length>1000||/\p{Script=Han}/u.test(a.text)||!haeinMime(a.mime)||typeof a.data!=='string'||a.data.length>4*Math.ceil(NARRATION_CLIP_LIMIT/3)||!(/^[A-Za-z0-9+/]+={0,2}$/).test(a.data))throw Error('중복·문장 불일치·미검수 한자 또는 파일 형식 오류: '+String(a?.id||''));
+    const raw=atob(a.data);total+=raw.length;if(raw.length<64||raw.length>NARRATION_CLIP_LIMIT||total>NARRATION_PACK_LIMIT)throw Error('음성 파일 크기를 확인해 주세요.');
+    seen.add(a.id);rows.push({key:narrationKey(bookId,a.id),revision:NARRATION_REVISION,source:a.source,text:a.text,blob:new Blob([Uint8Array.from(raw,c=>c.charCodeAt(0))],{type:a.mime})});
+  }return rows;
+}
+function narrationCheckMedia(row){
+  return new Promise((resolve,reject)=>{
+    const audio=new Audio(),url=URL.createObjectURL(row.blob);let settled=false;
+    const finish=ok=>{if(settled)return;settled=true;clearTimeout(timer);audio.onloadedmetadata=audio.onerror=null;try{audio.pause();audio.removeAttribute('src');audio.load()}catch(_){}URL.revokeObjectURL(url);ok?resolve():reject(Error('재생할 수 없는 낭독 파일: '+row.key))};
+    const timer=setTimeout(()=>finish(false),8000);audio.preload='metadata';audio.onloadedmetadata=()=>finish(Number.isFinite(audio.duration)&&audio.duration>=.2&&audio.duration<=90);audio.onerror=()=>finish(false);audio.src=url;
+  });
+}
+async function narrationStore(rows){
+  const d=await narrationOpen();try{await new Promise((res,rej)=>{const tx=d.transaction('clips','readwrite'),store=tx.objectStore('clips');tx.oncomplete=res;tx.onabort=tx.onerror=()=>rej(tx.error||Error('낭독 팩 저장 실패'));for(const row of rows)store.put(row)})}finally{d.close()}
+}
+function narrationDownload(name,obj){
+  const url=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+/* One audio owner at a time; exact source match prevents stale custom-name clips. */
+function mountNarration(host,entry,{auto=true,revealAll=()=>{},spans=[],onAutoDone=()=>{}}={}){
+  if(!entry||!preferences.speech){onAutoDone();return ()=>{}}
+  const bar=document.createElement('div');bar.className='speech-tools narration-tools';
+  const play=document.createElement('button');play.type='button';play.className='ghost speech-button';play.textContent='▶ 문장 듣기';play.disabled=true;
+  const msg=document.createElement('span');msg.className='speech-status';msg.setAttribute('role','status');msg.textContent='낭독 음성을 확인하고 있어요.';bar.append(play,msg);host.after(bar);
+  const bookId=activeBook.id;let disposed=false,ready=false,clip=null,url=null,audio=null,utterance=null,playing=false,run=0,watchdog=0,autoDone=false;
+  const finishAuto=()=>{if(!autoDone){autoDone=true;if(!disposed)onAutoDone()}};
+  const clear=()=>spans.forEach(x=>x.classList.remove('speaking'));
+  const stop=(message='')=>{
+    run++;clearTimeout(watchdog);const wasPlaying=playing;playing=false;
+    if(audio){audio.onended=audio.onerror=null;try{audio.pause();audio.currentTime=0}catch(_){}audio=null}
+    if(utterance){utterance.onend=utterance.onerror=utterance.onstart=null;try{window.speechSynthesis.cancel()}catch(_){}utterance=null}
+    if(activeSpeechStop===stop)activeSpeechStop=null;clear();
+    play.textContent='▶ 문장 듣기';msg.textContent=message||(!ready?'음성을 확인하고 있어요.':clip&&preferences.haeinVoice?'해인 음성':preferences.narrationFallback!==false?'기기 한국어 음성 · 해인 미등록/끄기':'해인 음성 팩을 등록해 주세요.');
+    if(wasPlaying)finishAuto();
+  };
+  const canPlay=()=>!!(clip&&preferences.haeinVoice!==false)||preferences.narrationFallback!==false;
+  function start(manual){
+    if(disposed||!ready||!alive(host)||document.hidden||haeinIsTyping()||(!manual&&(!haeinAutoUnlocked||preferences.narrationAuto===false))){finishAuto();return}
+    if(!canPlay()){msg.textContent='해인 음성 팩을 등록해 주세요.';finishAuto();return}
+    if(activeSpeechStop&&activeSpeechStop!==stop)activeSpeechStop();haeinStop();
+    revealAll();const token=++run;playing=true;activeSpeechStop=stop;play.textContent='■ 듣기 멈추기';spans.forEach(x=>x.classList.add('speaking'));
+    const valid=()=>!disposed&&playing&&token===run&&alive(host)&&!document.hidden;
+    const ended=message=>{if(valid())stop(message)};
+    watchdog=setTimeout(()=>ended('재생이 지연됐어요. 다시 눌러 주세요.'),95000);
+    if(clip&&preferences.haeinVoice!==false){
+      msg.textContent='해인 목소리로 읽고 있어요.';audio=new Audio();audio.preload='auto';audio.setAttribute('playsinline','');audio.src=url;audio.volume=Math.max(0,Math.min(1,Number(preferences.haeinVolume??.7)));
+      audio.onended=()=>ended('해인이 다 읽었어요.');audio.onerror=()=>ended('해인 음성 오류 · 팩을 확인해 주세요.');
+      try{const p=audio.play();if(p&&p.catch)p.catch(()=>ended('자동재생이 제한됐어요. 문장 듣기를 눌러 주세요.'))}catch(_){ended('음성 재생에 실패했어요. 다시 눌러 주세요.')}
+    }else{
+      if(entry.needsReview){ended('한국어 발음 검수가 필요한 문장이에요.');return}
+      if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance!=='function'){ended('이 기기는 한국어 음성 듣기를 지원하지 않아요.');return}
+      const synth=window.speechSynthesis;let voices=[];try{voices=synth.getVoices()}catch(_){}
+      const voice=voices.find(v=>/^ko(?:-|_|$)/i.test(v.lang)&&v.localService===true);
+      if(!voice){ended('기기 설정에서 오프라인 한국어 음성을 설치하거나 해인 팩을 등록해 주세요.');return}
+      msg.textContent='기기 한국어 음성으로 읽고 있어요.';utterance=new SpeechSynthesisUtterance(entry.text);utterance.lang='ko-KR';utterance.voice=voice;utterance.rate=preferences.speechRate;utterance.volume=Math.max(0,Math.min(1,Number(preferences.haeinVolume??.7)));
+      utterance.onend=()=>ended('다 읽었어요.');utterance.onerror=()=>ended('기기 음성 재생이 제한됐어요. 문장 듣기를 눌러 주세요.');
+      try{synth.speak(utterance)}catch(_){ended('기기 음성을 재생하지 못했어요.')}
+    }
+  }
+  play.onclick=()=>{haeinAutoUnlocked=true;if(playing)stop('듣기를 멈췄어요.');else start(true)};
+  const hide=()=>{if(document.hidden){if(playing)stop('');else finishAuto()}};
+  const focus=e=>{if(e.target.matches('input,textarea,[contenteditable="true"]')&&playing)stop('')};
+  document.addEventListener('visibilitychange',hide);document.addEventListener('focusin',focus);
+  let loadTimer=0;
+  const prepare=row=>{
+    if(disposed||ready)return;clearTimeout(loadTimer);
+    if(narrationMatches(row,entry,bookId)){clip=row;url=URL.createObjectURL(row.blob)}
+    ready=true;play.disabled=!canPlay();stop();if(auto)start(false);else finishAuto();
+  };
+  loadTimer=setTimeout(()=>prepare(null),2000);
+  narrationGet(bookId,entry.id).then(prepare).catch(()=>prepare(null));
+  return ()=>{disposed=true;clearTimeout(loadTimer);stop();document.removeEventListener('visibilitychange',hide);document.removeEventListener('focusin',focus);if(url)URL.revokeObjectURL(url);bar.remove()};
+}
+function addNarrationSettings(v){
+  if(!parentOK||curView!=='parent')return;
+  const panel=document.createElement('div');panel.className='card';
+  panel.innerHTML='<h3>교재 전체 낭독 · 해인</h3><p>단어 시작, 한자 뜻·쓰임, 단어 설명·예문을 읽어요. 기존 50개 안내 대사와 별도의 개인용 낭독 팩입니다. 음성·API 키를 GitHub에 올리지 않아요.</p><label><input type="checkbox" id="lessonAuto" style="width:auto"> 학습 화면에서 자동 낭독</label><label><input type="checkbox" id="lessonFallback" style="width:auto"> 해인 미등록 시 기기 오프라인 한국어 음성 사용</label><p class="muted">문장 듣기 사용 및 해인 음성 설정을 따릅니다. 기기 자동재생 정책에 막히면 문장 듣기를 직접 누르세요.</p><button type="button" class="pri" id="lessonSave">낭독 설정 저장</button><p id="lessonCount" role="status">낭독 등록 현황 확인 중</p><button type="button" class="ghost" id="lessonScript">현재 교재 낭독 원고 내려받기 (JSON)</button><label for="lessonPack">제작한 낭독 팩 등록 (한 팩 최대 50개 / 20MB)</label><input type="file" id="lessonPack" accept=".json,application/json"><button type="button" class="pri" id="lessonImport">낭독 팩 검사 및 등록</button><p id="lessonResult" role="status"></p><p class="muted">원고 다운로드·등록·반복 듣기는 크레딧을 쓰지 않습니다. 실제 음성 제작 및 청취 검수는 별도입니다. 원고에 보호자 설정의 상상 예문 이름이 들어갈 수 있으므로 공개 업로드하지 마세요.</p>';
+  v.appendChild(panel);const q=id=>panel.querySelector('#'+id),live=()=>alive(panel)&&curView==='parent'&&parentOK;
+  q('lessonAuto').checked=preferences.narrationAuto!==false;q('lessonFallback').checked=preferences.narrationFallback!==false;
+  const update=async()=>{try{const keys=await narrationKeys(),prefix=activeBook.id+'|',catalog=narrationCatalog();if(live())q('lessonCount').textContent='이 기기의 '+activeBook.title+' 낭독 파일 '+keys.filter(k=>typeof k==='string'&&k.startsWith(prefix)&&catalog.has(k.slice(prefix.length))).length+'개 / 현재 원고 '+catalog.size+'개 (문장 변경 시 재등록 필요)'}catch(_){if(live())q('lessonCount').textContent='기기 낭독 저장소를 확인할 수 없어요.'}};
+  q('lessonSave').onclick=()=>{if(!live())return;preferences.narrationAuto=q('lessonAuto').checked;preferences.narrationFallback=q('lessonFallback').checked;if(savePreferences())q('lessonResult').textContent='낭독 설정을 저장했어요.'};
+  q('lessonScript').onclick=()=>{if(!live())return;const script=narrationExport();narrationDownload('taei-narration-'+activeBook.id+'-'+NARRATION_REVISION+'.json',script);q('lessonResult').textContent=script.entries.length+'개 원고, 예상 '+script.characters.toLocaleString()+'자. 발음 검수 필요 '+script.needsReview.length+'개.'};
+  q('lessonImport').onclick=async()=>{
+    if(!live())return;const file=q('lessonPack').files?.[0];if(!file||file.size>NARRATION_PACK_LIMIT){q('lessonResult').textContent='20MB 이하 JSON 팩을 선택해 주세요.';return}
+    const b=q('lessonImport');b.disabled=true;try{
+      const rows=narrationDecodePack(JSON.parse(await file.text()));
+      for(let i=0;i<rows.length;i++){if(!live())return;q('lessonResult').textContent='재생 가능 여부 검사 '+(i+1)+' / '+rows.length;await narrationCheckMedia(rows[i])}
+      if(!live())return;await narrationStore(rows);
+      if(live()){q('lessonResult').textContent=rows.length+'개 등록 완료. 실제 발음·음색은 직접 청취해 확인해 주세요.';q('lessonPack').value='';update()}
+    }catch(e){if(live())q('lessonResult').textContent='등록하지 않았어요. '+(e.message||'오류')}finally{if(live())b.disabled=false}
+  };update();
+}
 function attachSpeech(host,bits,spans,revealAll){
   if(!preferences.speech||!bits.length)return ()=>{};
   const bar=document.createElement('div');bar.className='speech-tools';
@@ -2324,7 +2487,7 @@ function attachSpeech(host,bits,spans,revealAll){
 }
 
 /* One word at a time, pause while the learner is away, and provide a fast reveal. */
-function revealText(host,text,{highlight='',onDone=()=>{},delay=260}={}){
+function revealText(host,text,{highlight='',onDone=()=>{},delay=260,narration=null}={}){
   const bits=String(text||'').split(/\s+/).filter(Boolean),spans=[];host.replaceChildren();
   bits.forEach(bit=>{const el=document.createElement('span');el.className='sentence-bit';el.hidden=true;
     if(highlight&&bit.includes(highlight)){const at=bit.indexOf(highlight);el.append(document.createTextNode(bit.slice(0,at)));const mark=document.createElement('mark');mark.textContent=highlight;el.append(mark,document.createTextNode(bit.slice(at+highlight.length)))}else el.textContent=bit;
@@ -2334,7 +2497,7 @@ function revealText(host,text,{highlight='',onDone=()=>{},delay=260}={}){
   const finish=()=>{if(done||stopped)return;done=true;clearTimeout(timer);spans.forEach(x=>x.hidden=false);onDone()};
   const tick=()=>{if(stopped||!alive(host))return;if(document.hidden||(curView==='daily'&&wasAway)){timer=setTimeout(tick,200);return}if(i<spans.length)spans[i++].hidden=false;if(i>=spans.length)finish();else timer=setTimeout(tick,delay)};
   if(motionReduced())finish();else tick();
-  const stopSpeech=attachSpeech(host,bits,spans,finish);
+  const stopSpeech=narration?mountNarration(host,narration,{revealAll:finish,spans}):attachSpeech(host,bits,spans,finish);
   return {finish,stop:()=>{stopped=true;clearTimeout(timer);stopSpeech()}};
 }
 function kidChar(c){return KID_CHARS[c.ch]||{plain:c.hun+'라는 뜻으로 쓰여요.',word:c.read,hanja:c.word,example:c.sent||''}}
@@ -2576,7 +2739,7 @@ function homeV4(){
   const hero=preferences.theme==='character'?'<section class="adventure-hero student-hero"><div class="hero-copy"><h2 class="hero-title"><span>태이 한자</span><span>탐험대</span></h2>'+progress+'</div><img class="hero-art" data-haein-portrait src="icons/haein-placeholder.svg" width="1536" height="1024" alt="해인"><div class="student-main-action">'+mainButton+'</div></section>':'<section class="card practiceHero student-hero serious-hero"><div class="hero-copy"><h2>오늘의 한자</h2>'+progress+'</div><div class="student-main-action">'+mainButton+'</div></section>';
   const modes=preferences.studentChoice?'<div class="student-modes" role="group" aria-label="공부 화면 선택"><button class="ghost" data-mode="character" aria-pressed="'+(preferences.theme==='character')+'">캐릭터 모드</button><button class="ghost" data-mode="serious" aria-pressed="'+(preferences.theme==='serious')+'">진지 모드</button></div>':'';
   const wallet=walletSummary();
-  app.innerHTML=hero+homeWordChecklist(words,s,doneToday)+'<button class="pri big sentence-entry" data-go="sentenceHub">🎙 나만의 문장 만들기 <small>+50P</small></button><div class="student-actions"><button class="step" data-go="reviewHub"><span class="student-action-icon hz">復</span><span class="t">복습하기</span></button><button class="step" data-go="studyCheck"><span class="student-action-icon hz">試</span><span class="t">시험 점검</span></button></div><button class="student-wallet ghost" data-go="wallet"><span>오늘 모은 포인트</span><strong><b data-wallet-today>'+wallet.today.toLocaleString()+'</b>P</strong></button>'+modes+'<details class="student-more"><summary>다른 기능</summary><div class="student-actions"><button class="ghost" data-go="bookIdx">책 속 한자 찾기</button><button class="ghost" data-go="record">나의 성장 기록</button>'+(doneToday?'<button class="ghost" id="rep">학습 리포트 공유</button>':'')+'</div></details><p class="muted app-version">V4.7 · '+esc(activeBook.title)+'</p>';
+  app.innerHTML=hero+homeWordChecklist(words,s,doneToday)+'<button class="pri big sentence-entry" data-go="sentenceHub">🎙 나만의 문장 만들기 <small>+50P</small></button><div class="student-actions"><button class="step" data-go="reviewHub"><span class="student-action-icon hz">復</span><span class="t">복습하기</span></button><button class="step" data-go="studyCheck"><span class="student-action-icon hz">試</span><span class="t">시험 점검</span></button></div><button class="student-wallet ghost" data-go="wallet"><span>오늘 모은 포인트</span><strong><b data-wallet-today>'+wallet.today.toLocaleString()+'</b>P</strong></button>'+modes+'<details class="student-more"><summary>다른 기능</summary><div class="student-actions"><button class="ghost" data-go="bookIdx">책 속 한자 찾기</button><button class="ghost" data-go="record">나의 성장 기록</button>'+(doneToday?'<button class="ghost" id="rep">학습 리포트 공유</button>':'')+'</div></details><p class="muted app-version">V4.8 · '+esc(activeBook.title)+'</p>';
   app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{preferences.theme=b.dataset.mode;if(savePreferences())homeV4()});
   if(!haeinNoticeApproved())haeinSay(s?'resume':'home',{force:true,textOnly:!haeinAutoUnlocked});
   if($('#start'))$('#start').onclick=()=>{haeinSay(s?'resume':'start',{force:true});return s?daily():startDay()};if($('#rep'))$('#rep').onclick=()=>sendReport(today());bindNavigation();
@@ -2666,33 +2829,36 @@ function dailyV4(){
   app.innerHTML=`<div class="daily-top"><div><b>${preferences.theme==='character'?'오늘의 모험':'오늘의 학습'} · ${cur.k+1} / ${words.length}단어</b><div id="focusTime" class="focusTime"></div></div><span class="daily-wallet">오늘 <b data-wallet-today>${walletSummary().today.toLocaleString()}</b>P</span></div><div class="prog"><div style="width:${pct}%"></div></div>${missionHTML(words,cur.k,{jump:true})}<div class="row navRow" style="justify-content:space-between"><button class="ghost" id="prevBtn" ${s.step<=0?'disabled':''}>이전 단계</button><span class="muted">${STEP_NAME[cur.t]} · ${pct}%</span><button class="ghost" id="nextBtn" ${canForward?'':'disabled'}>이어서</button></div><div class="card stepCard" id="stepCard"></div>`;
   $('#prevBtn').onclick=()=>gotoStep(s.step-1);$('#nextBtn').onclick=()=>gotoStep(s.step+1);app.querySelectorAll('[data-mission]').forEach(b=>b.onclick=()=>gotoStep(Number(b.dataset.mission)*8));const card=$('#stepCard');
   const next=()=>{if(!alive(card)||db.sess!==s)return;s.completed[s.step]=true;s.step++;if(!save()){s.step--;return}daily()};
-  ({learn:stepLearnV4,write:stepWriteV4,he:stepHEV4,word:stepWordV4,quiz:stepQuiz})[cur.t](card,cur,next);paintFocus();
+  ({learn:stepLearnV4,write:stepWriteV4,he:stepHEV4,word:stepWordV4,quiz:stepQuiz})[cur.t](card,{...cur,intro:cur.t==='learn'&&s.step%8===0?words[cur.k]:null},next);paintFocus();
 }
-function stepLearnV4(card,{c},next){
-  haeinSay('observe');
+function stepLearnV4(card,{c,intro=null},next){
+  haeinSay('observe',{textOnly:!!intro&&preferences.speech&&preferences.narrationAuto!==false});
   resetCard(card,rewardHeader('획순을 눈으로 따라가요','observe')+'<div class="microContent"><div class="hunEum" style="font-size:32px">'+esc(c.hun)+' <span>'+esc(c.eum)+'</span></div><div id="strokeLessonHost"></div><p class="muted" id="observeMsg">끝나면 바로 획순대로 쓰기를 시작해요.</p></div><button class="ghost" id="observeRetry" hidden>획순 다시 불러오기</button>');
-  const run=()=>{if(card._cleanup)card._cleanup();card.querySelector('#observeRetry').hidden=true;
-    card._cleanup=playStrokeLesson(card.querySelector('#strokeLessonHost'),c,{repeat:Math.min(5,Math.max(1,Number(db.strokeRepeats)||3)),size:Math.min(280,Math.max(210,card.clientWidth-60)),onEnd:ok=>{
+  let stopStroke=()=>{},stopIntro=()=>{},disposed=false;
+  card._cleanup=()=>{disposed=true;stopIntro();stopStroke()};
+  const run=()=>{if(disposed||!alive(card))return;stopStroke();card.querySelector('#observeRetry').hidden=true;
+    stopStroke=playStrokeLesson(card.querySelector('#strokeLessonHost'),c,{repeat:Math.min(5,Math.max(1,Number(db.strokeRepeats)||3)),size:Math.min(280,Math.max(210,card.clientWidth-60)),onEnd:ok=>{
       if(!alive(card))return;const retry=card.querySelector('#observeRetry');if(!retry)return;
       if(!ok){card.querySelector('#observeMsg').textContent='교재 획수와 맞는 획순을 불러오지 못했어요. 연결을 확인하고 다시 눌러 주세요.';retry.hidden=false;return}
       if(earnPoints('observe',c.id,10)===null){retry.hidden=false;retry.textContent='저장 후 이어서';retry.onclick=()=>{if(earnPoints('observe',c.id,10)!==null)next()};return}next();
     }});
-  };card.querySelector('#observeRetry').onclick=run;run();
+  };card.querySelector('#observeRetry').onclick=run;
+  if(intro&&preferences.speech){const entry=narrationWord(intro,'core'),p=document.createElement('p');p.className='lesson-intro';p.textContent=entry.source;card.querySelector('.microContent').prepend(p);stopIntro=mountNarration(p,entry,{onAutoDone:run});}else run();
 }
 function charStory(card,c,onDone,finishLabel='뜻과 소리 떠올리기'){
-  haeinSay('meaning');
+  haeinSay('meaning',{textOnly:preferences.speech&&preferences.narrationAuto!==false});
   const d=kidChar(c);let phase=0;
   const render=()=>{
     resetCard(card,rewardHeader('한 글자, 쉬운 이야기 · '+(phase+1)+'/2','meaning')+'<div class="microContent"><div class="kid-card" id="kidContent"></div></div><div class="row story-controls"><button class="ghost" id="showAll">한눈에 보기</button><button class="pri" id="storyNext">'+(phase?esc(finishLabel):'어떤 낱말에 쓸까?')+'</button></div>');
     const area=card.querySelector('#kidContent'),btn=card.querySelector('#storyNext');btn.disabled=true;
     area.innerHTML=phase===0?'<span class="kid-label">이 글자는 이런 뜻이에요</span><div class="microGlyph hz kid-reveal pop small">'+esc(c.ch)+'</div><div class="hunEum kid-reveal" style="font-size:34px">'+esc(c.hun)+' <span>'+esc(c.eum)+'</span></div><p id="kidSentence"></p>':'<span class="kid-label">이 낱말에서 만나요</span><div class="kid-word kid-reveal pop">'+esc(d.word)+'</div><div class="hz kid-reveal ink" style="font-size:32px">'+[...d.hanja].map(ch=>ch===c.ch?'<mark>'+esc(ch)+'</mark>':esc(ch)).join('')+'</div><p id="kidSentence"></p>';
-    const r=revealText(area.querySelector('#kidSentence'),phase?d.example:d.plain,{highlight:phase?d.word:'',onDone:()=>btn.disabled=false});card._cleanup=r.stop;card.querySelector('#showAll').onclick=r.finish;
+    const r=revealText(area.querySelector('#kidSentence'),phase?d.example:d.plain,{highlight:phase?d.word:'',onDone:()=>btn.disabled=false,narration:narrationChar(c,phase)});card._cleanup=r.stop;card.querySelector('#showAll').onclick=r.finish;
     btn.onclick=()=>{if(!phase){phase++;render()}else{r.stop();onDone()}};
   };render();
 }
 function stepHEV4(card,{c},next){charStory(card,c,()=>{resetCard(card,'');stepHE(card,{c},()=>{if(earnPoints('meaning',c.id,15)!==null)next();else{const b=document.createElement('button');b.className='pri big';b.textContent='포인트 저장 후 이어서';b.onclick=()=>{if(earnPoints('meaning',c.id,15)!==null)next()};card.appendChild(b)}})})}
 function stepWordV4(card,{w},next,finishLabel='누적 쪽지 풀기'){
-  haeinSay('word');
+  haeinSay('word',{textOnly:preferences.speech&&preferences.narrationAuto!==false});
   w=WL.find(x=>x.word===w.word)||w;
   const d=kidWord(w);let phase=0,settled=false,theme=preferences.interest;const available=interestExamples(w,d,preferences.favorite);if(!Object.prototype.hasOwnProperty.call(available,theme))theme=available.star?'star':'life';
   const render=()=>{
@@ -2711,15 +2877,17 @@ function stepWordV4(card,{w},next,finishLabel='누적 쪽지 풀기'){
       area.innerHTML='<h2>좋아하는 이야기로 만나기</h2><div class="kid-word">'+esc(w.read)+'</div><div class="interest-control"><label for="interestPick">관심사</label><select id="interestPick">'+Object.keys(INTEREST_LABELS).filter(key=>Object.prototype.hasOwnProperty.call(available,key)).map(key=>'<option value="'+key+'" '+(key===theme?'selected':'')+'>'+INTEREST_LABELS[key]+'</option>').join('')+'</select></div><div class="story-panel '+(theme==='star'?'star':'')+'"><span class="story-tag">'+(theme==='star'?'상상 예문 · '+esc(preferences.favorite||'좋아하는 가수'):esc(INTEREST_LABELS[theme])+' 예문')+'</span><p id="wordSentence"></p>'+(theme==='star'?'<small class="muted">낱말을 이해하려고 만든 상상 속 장면이에요.</small>':'')+'</div><details class="original-example"><summary>교재의 뜻·예문도 보기</summary><p>'+esc(w.mean)+'</p><p>'+esc(w.sent)+'</p></details>';
       area.querySelector('#interestPick').onchange=e=>{theme=e.target.value;render()};
     }
-    let r=null,timer=0,cancelled=false;
-    const reveal=()=>{if(cancelled)return;r=revealText(area.querySelector('#wordSentence'),text,{highlight,onDone:()=>btn.disabled=false})};
+    let r=null,timer=0,cancelled=false,originalStops=[];
+    const entry=phase===0?narrationWord(w,'core'):narrationWord(w,'example',phase===1?'life':theme);
+    const reveal=()=>{if(cancelled||r)return;r=revealText(area.querySelector('#wordSentence'),text,{highlight,onDone:()=>btn.disabled=false,narration:entry})};
+    if(phase===2){const details=area.querySelector('.original-example');details.addEventListener('toggle',()=>{if(cancelled)return;if(details.open&&!originalStops.length){const p=details.querySelectorAll('p');originalStops=[mountNarration(p[0],narrationWord(w,'original-meaning'),{auto:false}),mountNarration(p[1],narrationWord(w,'original-example'),{auto:false})]}else if(!details.open){originalStops.forEach(stop=>stop());originalStops=[]}})}
     const tokens=phase===0?[...area.querySelectorAll('.char-token'),area.querySelector('.plus'),area.querySelector('.kid-word')]:[];
     if(tokens.length&&!motionReduced()){
       tokens.forEach(el=>{el.hidden=true;el.style.animationDelay='0s'});let n=0;
       const order=[tokens[0],tokens[2],tokens[1],tokens[3]];
       const show=()=>{if(cancelled||!alive(area))return;if(document.hidden||(curView==='daily'&&wasAway)){timer=setTimeout(show,200);return}if(n<order.length)order[n++].hidden=false;if(n<order.length)timer=setTimeout(show,420);else reveal()};show();
     }else reveal();
-    card._cleanup=()=>{cancelled=true;clearTimeout(timer);if(r)r.stop()};all.onclick=()=>{clearTimeout(timer);tokens.forEach(el=>el.hidden=false);if(!r)reveal();r.finish()};btn.onclick=()=>{phase++;render()};
+    card._cleanup=()=>{cancelled=true;clearTimeout(timer);if(r)r.stop();originalStops.forEach(stop=>stop())};all.onclick=()=>{clearTimeout(timer);tokens.forEach(el=>el.hidden=false);if(!r)reveal();r.finish()};btn.onclick=()=>{phase++;render()};
   };render();
 }
 function finishDayV4(){
@@ -2746,7 +2914,7 @@ function parentWallet(v){
   v.querySelector('#recordPayment').onclick=()=>{const amount=Number(v.querySelector('#paidAmount').value),latest=readWallet();if(!Number.isInteger(amount)||amount<=0||amount>walletSummary(latest).balance)return toast('잔액 안에서 1원 이상 정수로 입력해 주세요.');if(!confirm('이미 지급한 '+amount.toLocaleString()+'원을 기록하고 포인트 잔액에서 뺄까요?'))return;latest.payouts.push({date:today(),amount,id:Date.now().toString(36)});try{localStorage.setItem(WALLET_KEY,JSON.stringify(latest));parentWallet(v);toast('지급 기록을 저장했어요.')}catch(_){toast('지급 기록을 저장하지 못했어요.')}};
 }
 function addLearningPreferences(v){
-  const panel=document.createElement('div');panel.className='preference-panel';panel.innerHTML='<h3>아이에게 맞는 공부 화면</h3><div class="parent-choice"><label>기본 모드 <select id="defaultMode"><option value="character">캐릭터 모드</option><option value="serious">진지 모드</option></select></label><label><input id="studentChoice" type="checkbox" style="width:auto"> 첫 화면에서 학생이 모드 선택</label></div><p class="muted">기본값을 저장하면 현재 화면에도 적용돼요. 그 뒤 학생이 고른 모드는 이 기기에 기억됩니다.</p><div class="parent-choice"><label>움직임 <select id="motionMode"><option value="normal">보통 · 순서대로 등장</option><option value="reduce">최소 · 바로 표시</option></select></label></div><label for="favoriteStar">아이가 좋아하는 연예인·캐릭터</label><div class="parent-choice"><input id="favoriteStar" maxlength="24" placeholder="예: 흔한남매, 아이유" style="width:280px"><button class="pri" id="saveLearningPrefs">화면·예문 설정 저장</button></div><p class="muted">입력한 이름은 상상 예문에만 사용합니다. 빈칸이면 ‘좋아하는 가수’로 표시돼요.</p><div class="parent-choice"><label>기본 관심사 <select id="interestDefault"><option value="star">스타</option><option value="game">게임</option><option value="sport">운동</option><option value="food">음식</option><option value="school">학교</option><option value="life">생활</option></select></label><label><input id="speechEnabled" type="checkbox" style="width:auto"> 문장 듣기 사용</label><label>읽기 속도 <input type="number" id="speechRate" min="0.7" max="1.15" step="0.05" style="width:90px"></label></div><p class="muted">선택한 주제의 예문이 없는 단어는 생활 또는 상상 예문을 사용합니다. 듣기는 기기에 있는 한국어 음성을 사용합니다.</p>';
+  const panel=document.createElement('div');panel.className='preference-panel';panel.innerHTML='<h3>아이에게 맞는 공부 화면</h3><div class="parent-choice"><label>기본 모드 <select id="defaultMode"><option value="character">캐릭터 모드</option><option value="serious">진지 모드</option></select></label><label><input id="studentChoice" type="checkbox" style="width:auto"> 첫 화면에서 학생이 모드 선택</label></div><p class="muted">기본값을 저장하면 현재 화면에도 적용돼요. 그 뒤 학생이 고른 모드는 이 기기에 기억됩니다.</p><div class="parent-choice"><label>움직임 <select id="motionMode"><option value="normal">보통 · 순서대로 등장</option><option value="reduce">최소 · 바로 표시</option></select></label></div><label for="favoriteStar">아이가 좋아하는 연예인·캐릭터</label><div class="parent-choice"><input id="favoriteStar" maxlength="24" placeholder="예: 흔한남매, 아이유" style="width:280px"><button class="pri" id="saveLearningPrefs">화면·예문 설정 저장</button></div><p class="muted">입력한 이름은 상상 예문에만 사용합니다. 빈칸이면 ‘좋아하는 가수’로 표시돼요.</p><div class="parent-choice"><label>기본 관심사 <select id="interestDefault"><option value="star">스타</option><option value="game">게임</option><option value="sport">운동</option><option value="food">음식</option><option value="school">학교</option><option value="life">생활</option></select></label><label><input id="speechEnabled" type="checkbox" style="width:auto"> 문장 듣기 사용</label><label>읽기 속도 <input type="number" id="speechRate" min="0.7" max="1.15" step="0.05" style="width:90px"></label></div><p class="muted">선택한 주제의 예문이 없는 단어는 생활 또는 상상 예문을 사용합니다. 낭독은 등록한 해인 음성을 우선 사용하며, 별도 설정에서 기기 한국어 음성을 허용할 수 있습니다.</p>';
   v.firstElementChild.prepend(panel);panel.querySelector('#defaultMode').value=preferences.defaultTheme;panel.querySelector('#studentChoice').checked=preferences.studentChoice;panel.querySelector('#motionMode').value=preferences.motion;panel.querySelector('#favoriteStar').value=preferences.favorite;panel.querySelector('#interestDefault').value=preferences.interest;panel.querySelector('#speechEnabled').checked=preferences.speech;panel.querySelector('#speechRate').value=preferences.speechRate;
   panel.querySelector('#saveLearningPrefs').onclick=()=>{preferences.defaultTheme=panel.querySelector('#defaultMode').value;preferences.theme=preferences.defaultTheme;preferences.studentChoice=panel.querySelector('#studentChoice').checked;preferences.motion=panel.querySelector('#motionMode').value;preferences.favorite=panel.querySelector('#favoriteStar').value.trim().slice(0,24);preferences.interest=panel.querySelector('#interestDefault').value;preferences.speech=panel.querySelector('#speechEnabled').checked;preferences.speechRate=Math.min(1.15,Math.max(.7,Number(panel.querySelector('#speechRate').value)||.9));if(savePreferences())toast('공부 화면과 상상 예문 설정을 저장했어요.')};
 }

@@ -99,3 +99,9 @@ jsdom 통합 검사 13개를 통과했습니다.
 - 187종 고정 획순의 교재 획수, strokes/medians 개수, 각 경로 구조 및 좌표 유효성 검사 통과. 중복 5항목의 획수 충돌 없음. 한국용 175자 일치, 나머지 12자 출처를 명시해 수록. 기존 5개 수동 예외 원본 경로 일치 확인. 교육용 교재 실물의 필순 187종 수동 검증 및 실제 태블릿 쓰기 판정 검증은 미실시.
 - oneCharEraseRange 10개 단위 테스트 통과: 빈 입력, 첫/중간/끝 커서, 선택 영역, 한글 결합자모, 이모지 및 결합 악센트. 실제 iPad/S Pen의 Scribble 및 캔버스 동작 테스트는 미실시.
 - 음성 견적 조회 3회: 각각 40/39/65 credits, 입력 문자당 1 credit 확인. 유료 생성 0건. 실제 계정 잔여 크레딧 조회 불가. 추가 음성은 비용 검토만 진행, 현재 낭독 기능은 변경하지 않음.
+
+## V4.8 검사 (2026-12-06)
+- 전체 inline JS 및 sw.js 함수 컴파일 통과. BASE_WORDS, KID_CHARS/KID_WORDS, HAEIN_LINES, PREF_KEY/WALLET_KEY, 학습 KEY 원문 일치.
+- 실제 원본 데이터·낭독 함수 추출, 모의 Blob/base64로 순수 함수 검증 24개 통과: source corpus 96 / 192; catalog 1039; unique IDs; 187 char meanings; 187 char examples; 96 shared introductions; 96 life examples; 192 original text clips; complete metadata; no unresolved Han characters; Korean reading normalization; favorite change invalidates source; correct source and pack acceptance; stale source rejected; wrong book rejected; wrong pack book; wrong revision; duplicate IDs; wrong source; unreviewed pronunciation; wrong mime; invalid base64; empty and oversized batch; cost total.
+- 1,039개 원고, 미치환 한자 0개. 실제 발음·음색은 수동 청취 검수 필요.
+- V4.7 획순/삭제 로직 변경 없음. 실제 브라우저, IndexedDB, MP3 팩 등록·재생, iPad/Galaxy, 음성 생성 및 계정 잔액은 미실시.

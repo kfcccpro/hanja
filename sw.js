@@ -2,7 +2,7 @@
    - index.html: 인터넷 먼저(최신 버전 우선), 안 되면 저장본
    - 글꼴·획순 데이터(jsdelivr, Google Fonts): 저장본 먼저, 뒤에서 새로 받아 갱신
    앱 파일 구성을 바꾸면 VERSION 숫자를 올릴 것 */
-const VERSION = 'hanja-v4.7-ko-strokes-erase';
+const VERSION = 'hanja-v4.8-lesson-narration';
 const CORE = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/icon-maskable-512.png', './icons/haein-placeholder.svg', './strokes/base-ko-v1.json'];
 
